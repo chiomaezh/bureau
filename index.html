@@ -287,6 +287,8 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-go[hidden]{display:none}
 .lb-form{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30ch;display:flex;flex-direction:column;gap:18px}
 .lb-form[hidden]{display:none}
+.lb-form{transition:opacity .25s ease}
+.lb-form.dim{opacity:0;pointer-events:none}   /* fades out while a Directory/Calendar description is showing, so they never overlap */
 .lb-form input{font-family:var(--font-body);font-weight:300;font-size:15px;color:var(--lb-fg);background:transparent;border:0;border-bottom:1px solid var(--lb-line);border-radius:0;padding:8px 0;outline:0;width:100%}
 .lb-form input::placeholder{color:var(--lb-fg);opacity:.55}
 .lb-form input:focus{border-bottom-color:var(--lb-fg)}
@@ -942,17 +944,18 @@ function showHome(on){
   function placeAbout(){
     if(narrow()||!d.classList.contains('just')){ d.style.removeProperty('--ab-bottom'); return }
     var body=document.querySelector('.lb-body').getBoundingClientRect(), mt=document.querySelector('.lb-menu').getBoundingClientRect().top, lg=document.querySelector('.lb-logo').getBoundingClientRect().bottom, th=$('lbDescT').offsetHeight;
-    var gap=Math.max(24,Math.min(120,mt-th-lg-16));
+    var gap=Math.max(24,Math.min(84,mt-th-lg-16));
     d.style.setProperty('--ab-bottom',Math.round(body.bottom-mt+gap)+'px');
   }
   addEventListener('resize',placeAbout);
   var form=$('lbForm'), ITEMS=['lbAbout','lbDir','lbCal','lbLogin3'];
   function setSel(id){ ITEMS.forEach(function(k){ var el=$(k); el.classList.toggle('sel',k===id); el.setAttribute('aria-expanded',k===id?'true':'false') }) }
-  window.lbClearSel=function(){ setSel(null); form.hidden=true };
-  function say(e){ if(narrow())return; var b=e.target.closest('.lb-item'); if(!b||!b.hasAttribute('data-desc')) return; if(b.id==='lbAbout'&&!form.hidden) return; showDesc(b); starSnap() }
+  window.lbClearSel=function(){ setSel(null); form.hidden=true; form.classList.remove('dim') };
+  function say(e){ if(narrow())return; var b=e.target.closest('.lb-item'); if(!b||!b.hasAttribute('data-desc')) return; form.classList.toggle('dim',b.id!=='lbAbout'); if(b.id==='lbAbout'&&!form.hidden) return; showDesc(b); starSnap() }
   function hush(e){
     if(narrow())return;
     if(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.lb-item')) return;
+    form.classList.remove('dim');
     if(lbPin) showDesc($(lbPin)); else d.classList.remove('on');
   }
   /* click / tap: the item underlines; About and (on phone) every item shows its text; Log in shows the sign-in fields; on PC Directory opens */
