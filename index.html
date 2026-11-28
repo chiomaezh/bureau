@@ -249,6 +249,9 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lightbox-overlay.on{visibility:visible;clip-path:inset(0 0 0 0);transition:clip-path .5s cubic-bezier(.7,0,.2,1),visibility 0s}
 html.lb-open,html.lb-open body{overflow:hidden;background:#170006}
 html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
+/* colour backdrop behind the lightbox, taller than the screen so it also fills the strip under the iPhone toolbar (the lightbox itself stays screen-sized so the footer keeps its place) */
+html.lb-open::before{content:"";position:fixed;left:0;right:0;top:-300px;height:calc(100lvh + 700px);z-index:99;background:#170006;pointer-events:none}
+html.lb-open.lb-pagelight::before{background:#FAFBE3}
 .lightbox-overlay.lb-light{--lb-bg:var(--bg);--lb-fg:var(--text);--lb-line:rgba(33,29,29,.35)}
 .lightbox-overlay:focus{outline:0}
 .lightbox-overlay a,.lightbox-overlay button{color:var(--lb-fg)}
@@ -280,7 +283,7 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 #lbDescT{display:block}
 .lb-desc.just{left:var(--gutter)}
 .lb-desc.just #lbDescT{text-align:justify;hyphens:auto}
-.lb-go{display:inline-block;margin-top:14px;font-family:var(--font-mono);font-style:normal;font-weight:300;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
+.lb-go{display:inline-block;margin-top:14px;font-family:var(--font-mono);font-style:normal;font-weight:300;font-size:12px;letter-spacing:1.4px;text-transform:lowercase;text-decoration:underline;text-underline-offset:3px}
 .lb-go[hidden]{display:none}
 .lb-login-li{display:none}
 .lb-desc.on{opacity:1}
@@ -385,13 +388,13 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
       </ul>
     </div>
     <div class="lb-stage"><div class="lb-star" id="lbStar" aria-hidden="true"></div></div>
-    <div class="lb-desc" id="lbDesc" aria-live="polite"><span id="lbDescT"></span><a class="lb-go" id="lbGo" href="#/directory" hidden>Enter the directory →</a></div>
+    <div class="lb-desc" id="lbDesc" aria-live="polite"><span id="lbDescT"></span><a class="lb-go" id="lbGo" href="#/directory" hidden>start your search →</a></div>
     <div class="lb-clockbox"><span class="lb-clock" id="lbClock"></span><button type="button" class="lb-mode" id="lbMode">Light mode</button></div>
     <nav class="lb-nav" aria-label="Account"><button type="button" class="lb-login" id="lbLogin"><span>Log in</span></button></nav>
   </div>
   <div class="lb-foot">
     <div>
-      <p>+bureau is a directory curated by SABI<br class="br-ph"> for the world of consumer enterprise and luxury.<br>Selected by hand, not exhaustive.</p>
+      <p>+bureau is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling</p>
       <p class="c">© 2026 SABI LDN</p>
     </div>
   </div>
@@ -400,7 +403,7 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 
 <footer class="foot">
   <div>
-    <p>+bureau is a directory curated by SABI<br class="br-ph"> for the world of consumer enterprise and luxury.<br>Selected by hand, not exhaustive.</p>
+    <p>+bureau is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling</p>
     <p class="c">© 2026 SABI LDN</p>
   </div>
 </footer>
