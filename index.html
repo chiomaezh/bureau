@@ -275,8 +275,9 @@ html.lb-open,html.lb-open body{overflow:hidden}
 .lightbox-overlay.lb-light .lb-star svg{fill:#000}
 .lb-star svg{width:100%;height:100%;fill:var(--lb-fg);transition:transform .7s cubic-bezier(.3,1.5,.4,1)}
 @keyframes lbSpin{to{transform:rotate(360deg)}}
-.lb-desc{position:absolute;left:var(--gutter);top:50%;transform:translateY(-50%);width:30ch;min-height:16em;display:flex;flex-direction:column;justify-content:center;text-align:left;color:var(--lb-fg);font-style:italic;font-family:var(--font-body);font-weight:300;font-size:14px;line-height:1.5;opacity:0;transition:opacity .25s ease;pointer-events:none}
+.lb-desc{position:absolute;left:50%;top:50%;transform:translateY(-50%);width:30ch;min-height:16em;display:flex;flex-direction:column;justify-content:center;text-align:left;color:var(--lb-fg);font-style:italic;font-family:var(--font-body);font-weight:300;font-size:14px;line-height:1.5;opacity:0;transition:opacity .25s ease;pointer-events:none}
 #lbDescT{display:block}
+.lb-desc.just{left:var(--gutter)}
 .lb-desc.just #lbDescT{text-align:justify;hyphens:auto}
 .lb-go{display:inline-block;margin-top:14px;font-family:var(--font-mono);font-style:normal;font-weight:300;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
 .lb-go[hidden]{display:none}
@@ -307,7 +308,7 @@ html.lb-open,html.lb-open body{overflow:hidden}
   .lb-item{font-size:12px;padding:4px 0}
   .lb-d{display:none}
   .lb-star{width:min(13.65vw,56px)}
-  .lb-desc{width:50vw;min-height:12em;top:44%;font-size:12px;line-height:1.55}
+  .lb-desc,.lb-desc.just{left:var(--gutter);width:50vw;min-height:12em;top:44%;font-size:12px;line-height:1.55}
   .lb-desc.on{pointer-events:auto}
   .lb-clockbox{position:static;grid-area:3/2/4/3;align-self:end;margin:0;padding:0}
   .lb-foot{flex-direction:column;align-items:flex-start;gap:20px;margin-top:auto;padding:28px var(--gutter)}   /* footer sits at the bottom of the screen with the same 28px under it as the other pages */
