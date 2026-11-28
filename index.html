@@ -275,7 +275,12 @@ html.lb-open,html.lb-open body{overflow:hidden}
 .lightbox-overlay.lb-light .lb-star svg{fill:#000}
 .lb-star svg{width:100%;height:100%;fill:var(--lb-fg);transition:transform .7s cubic-bezier(.3,1.5,.4,1)}
 @keyframes lbSpin{to{transform:rotate(360deg)}}
-.lb-desc{position:absolute;left:50%;top:50%;transform:translateY(-50%);width:30ch;min-height:8em;text-align:left;color:var(--lb-fg);font-style:italic;font-family:var(--font-body);font-weight:300;font-size:14px;line-height:1.5;opacity:0;transition:opacity .25s ease;pointer-events:none}
+.lb-desc{position:absolute;left:var(--gutter);top:50%;transform:translateY(-50%);width:30ch;min-height:16em;display:flex;flex-direction:column;justify-content:center;text-align:left;color:var(--lb-fg);font-style:italic;font-family:var(--font-body);font-weight:300;font-size:14px;line-height:1.5;opacity:0;transition:opacity .25s ease;pointer-events:none}
+#lbDescT{display:block}
+.lb-desc.just #lbDescT{text-align:justify;hyphens:auto}
+.lb-go{display:inline-block;margin-top:14px;font-family:var(--font-mono);font-style:normal;font-weight:300;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
+.lb-go[hidden]{display:none}
+.lb-login-top{display:none}
 .lb-desc.on{opacity:1}
 .lb-nav{align-self:start;display:flex;justify-content:center;padding-top:20px}
 .lb-login{writing-mode:vertical-rl;white-space:nowrap;font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1.6px;text-transform:uppercase;padding:0}
@@ -291,21 +296,20 @@ html.lb-open,html.lb-open body{overflow:hidden}
   .lightbox-overlay{overflow-y:auto}
   .lb-top{position:sticky;top:0;background:var(--lb-bg);z-index:2;font-size:12.5px;letter-spacing:1.4px;box-shadow:0 .5px 0 var(--lb-line)}   /* hairline under the top row, where the strip ends on the other pages */
   .lb-top .lb-pw,.lb-top .lb-tag{display:none}
+  .lb-login-top{display:inline-flex;font-size:12.5px;letter-spacing:1.4px;writing-mode:horizontal-tb;height:22px;align-items:center}
   .lb-close{margin-left:auto}
-  .lb-body{display:flex;flex-direction:column;gap:0;padding:0 var(--gutter) 8px;overflow:visible;flex:1 0 auto;border-top:0}
+  .lb-nav{display:none}
+  .lb-body{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;gap:0;padding:0 var(--gutter) 20px;overflow:visible;flex:1 0 auto;border-top:0}
   .lb-left{display:contents}
-  .lb-logo{order:1;font-size:26px;margin:13px 0 40px}
-  .lb-menu{order:2}
-  .lb-menu{gap:22px;margin-top:0}
-  .lb-item{font-size:12px;padding:6px 0 8px}
-  .lb-d{display:block;font-style:italic;font-family:var(--font-body);font-weight:300;font-size:12px;line-height:1.55;width:50vw;max-width:none}   /* text box is half the width of the screen */
-  .lb-stage{order:3;padding:44px 0 36px;display:flex;flex-direction:column;align-items:center}
+  .lb-logo{grid-area:1/1/2/3;font-size:26px;margin:13px 0 0}
+  .lb-stage{grid-area:2/1/3/3;min-height:220px;padding:0}
+  .lb-menu{grid-area:3/1/4/2;align-self:end;gap:14px;margin:0}
+  .lb-item{font-size:12px;padding:4px 0}
+  .lb-d{display:none}
   .lb-star{width:min(13.65vw,56px)}
-  .lb-desc{display:none}
-  .lb-body{position:relative}
-  .lb-nav{position:absolute;top:13px;right:var(--gutter);margin:0;height:26px;padding:0;align-items:center}
-  .lb-login{writing-mode:horizontal-tb;font-size:12.5px;letter-spacing:1.4px}
-  .lb-clockbox{position:static;order:5;align-self:flex-end;margin-top:auto;padding-bottom:20px}
+  .lb-desc{width:50vw;min-height:12em;top:44%;font-size:12px;line-height:1.55}
+  .lb-desc.on{pointer-events:auto}
+  .lb-clockbox{position:static;grid-area:3/2/4/3;align-self:end;margin:0;padding:0}
   .lb-foot{flex-direction:column;align-items:flex-start;gap:20px;margin-top:auto;padding:28px var(--gutter)}   /* footer sits at the bottom of the screen with the same 28px under it as the other pages */
 }
 </style>
@@ -361,6 +365,7 @@ html.lb-open,html.lb-open body{overflow:hidden}
 <!-- ═══ Homepage lightbox (route #/): the +bureau front door. Opens over whichever page the visitor was on; × returns there ═══ -->
 <div class="lightbox-overlay" id="home" tabindex="-1" role="dialog" aria-modal="true" aria-label="+bureau home" aria-hidden="true">
   <div class="lb-top">
+    <button type="button" class="lb-login lb-login-top" id="lbLogin2"><span>Log in</span></button>
     <span class="lb-tag">A resource for consumer enterprise and luxury</span>
     <span class="lb-pw">Powered by <a href="https://www.sabi.london">sabi.london</a></span>
     <button type="button" class="lb-close" id="homeClose"><span>Close</span><i aria-hidden="true">×</i></button>
@@ -369,12 +374,13 @@ html.lb-open,html.lb-open body{overflow:hidden}
     <div class="lb-left">
       <div class="lb-logo">+bureau</div>
       <ul class="lb-menu" id="lbMenu">
+        <li class="lb-about"><button type="button" class="lb-item" id="lbAbout" aria-expanded="false" data-desc="+bureau is for brands that want to grow their cultural currency while staying distinct, elusive and exclusive. It connects them with the resources and people on the inside, going beyond the biggest names and the usual industry functions to something more specialised."><span class="lb-name">About</span></button><p class="lb-d">+bureau is for brands that want to grow their cultural currency while staying distinct, elusive and exclusive. It connects them with the resources and people on the inside, going beyond the biggest names and the usual industry functions to something more specialised.</p></li>
         <li><button type="button" class="lb-item" id="lbDir" data-desc="Find companies, services and resources across consumer enterprise and luxury."><span class="lb-name">Directory</span></button><p class="lb-d">Find companies, services and resources across consumer enterprise and luxury.</p></li>
         <li><button type="button" class="lb-item" id="lbCal" aria-disabled="true" data-desc="A calendar of the industry’s events, launches and key dates."><span class="lb-name">Calendar</span><span class="lb-meta">Coming soon</span></button><p class="lb-d">A calendar of the industry’s events, launches and key dates.</p></li>
       </ul>
     </div>
     <div class="lb-stage"><div class="lb-star" id="lbStar" aria-hidden="true"></div></div>
-    <p class="lb-desc" id="lbDesc" aria-live="polite"></p>
+    <div class="lb-desc" id="lbDesc" aria-live="polite"><span id="lbDescT"></span><a class="lb-go" id="lbGo" href="#/directory" hidden>Enter the directory →</a></div>
     <div class="lb-clockbox"><span class="lb-clock" id="lbClock"></span><button type="button" class="lb-mode" id="lbMode">Light mode</button></div>
     <nav class="lb-nav" aria-label="Account"><button type="button" class="lb-login" id="lbLogin"><span>Log in</span></button></nav>
   </div>
@@ -810,7 +816,7 @@ function tickClock(){
 var starTurn=0;
 function starSnap(){ var s=$('lbStar').firstChild; if(!s)return; starTurn+=30; s.style.transform='rotate('+starTurn+'deg)'; }
 /* the asterisk drifts gently and is nudged away when the cursor comes near */
-var floatRaf=0, mouse=null, fp={x:0,y:0,vx:0,vy:0,wx:0,wy:0,wt:0,last:0,init:false,ang:0,om:6,pm:null,pt:0,ms:-1,mr:0};
+var lbPin=null, floatRaf=0, mouse=null, fp={x:0,y:0,vx:0,vy:0,wx:0,wy:0,wt:0,last:0,init:false,ang:0,om:6,pm:null,pt:0,ms:-1,mr:0};
 function edgeOut(o,ax,ay){   /* unit direction and distance to the nearest side of a box that contains the point */
   var c=[[ -1,0,ax-o.l ],[ 1,0,o.r-ax ],[ 0,-1,ay-o.t ],[ 0,1,o.b-ay ]], m=c[0];
   for(var i=1;i<4;i++) if(c[i][2]<m[2]) m=c[i];
@@ -825,7 +831,7 @@ function floatStep(t){
   if(x1<x0) x0=x1=(x0+x1)/2; if(y1<y0) y0=y1=(y0+y1)/2;
   /* things it must float around, never over */
   var obs=[];
-  if(wide) [['.lb-logo',22],['.lb-menu',22],['.lb-clockbox',22],['#lbDesc',28],['.lb-nav button',22]].forEach(function(o){
+  (wide?[['.lb-logo',22],['.lb-menu',22],['.lb-clockbox',22],['#lbDesc',28],['.lb-nav button',22]]:[['#lbDesc',16]]).forEach(function(o){
     var n=document.querySelector(o[0]); if(!n||getComputedStyle(n).display==='none') return;
     var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:o[1]});
   });
@@ -892,7 +898,7 @@ function showHome(on){
   document.documentElement.classList.toggle('lb-open',on);
   clearInterval(clockT); floatOn(on);
   if(on){ buildHome(); lbMode(h.classList.contains('lb-light')); tickClock(); clockT=setInterval(tickClock,1000); setTimeout(function(){h.focus({preventScroll:true})},60); }
-  else { $('lbDesc').classList.remove('on'); var mb=$('menuBtn'); if(mb) try{mb.focus({preventScroll:true})}catch(e){} window.dispatchEvent(new Event('scroll')); }
+  else { lbPin=null; $('lbDesc').classList.remove('on'); var mb=$('menuBtn'); if(mb) try{mb.focus({preventScroll:true})}catch(e){} window.dispatchEvent(new Event('scroll')); }
 }
 (function(){
   try{ if(localStorage.getItem('bureau.lbMode')==='light') $('home').classList.add('lb-light') }catch(e){}
@@ -901,15 +907,37 @@ function showHome(on){
   $('menuBtn').addEventListener('click',openHome);
   $('homeClose').addEventListener('click',closeHome);
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('home').classList.contains('on')) closeHome() });
-  $('lbDir').addEventListener('click',function(){ homeReturn=DIR; closeHome() });
   $('lbMode').addEventListener('click',function(){
     var light=!$('home').classList.contains('lb-light'); lbMode(light);
     try{ localStorage.setItem('bureau.lbMode',light?'light':'dark') }catch(e){}
   });
   /* hovering (or focusing) a menu item shows what it is */
   var d=$('lbDesc');
-  function say(e){ var b=e.target.closest('.lb-item'); if(!b)return; d.textContent=b.getAttribute('data-desc'); d.classList.add('on'); starSnap() }
-  function hush(e){ if(!e.relatedTarget||!e.relatedTarget.closest||!e.relatedTarget.closest('.lb-item')) d.classList.remove('on') }
+  function narrow(){ return innerWidth<=1000 }
+  function showDesc(b){
+    $('lbDescT').textContent=b.getAttribute('data-desc');
+    d.classList.toggle('just',b.id==='lbAbout');
+    $('lbGo').hidden=!(narrow()&&b.id==='lbDir');
+    d.classList.add('on');
+  }
+  function say(e){ if(narrow())return; var b=e.target.closest('.lb-item'); if(!b)return; showDesc(b); starSnap() }
+  function hush(e){
+    if(narrow())return;
+    if(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.lb-item')) return;
+    if(lbPin) showDesc($(lbPin)); else d.classList.remove('on');
+  }
+  /* click: PC - Directory opens, About pins its text; phone - any item shows/hides its description */
+  $('lbMenu').addEventListener('click',function(e){
+    var b=e.target.closest('.lb-item'); if(!b) return;
+    if(!narrow()){
+      if(b.id==='lbDir'){ homeReturn=DIR; closeHome() }
+      else if(b.id==='lbAbout'){ lbPin=lbPin==='lbAbout'?null:'lbAbout'; if(lbPin) showDesc(b); else d.classList.remove('on') }
+    } else {
+      if(lbPin===b.id){ lbPin=null; d.classList.remove('on') } else { lbPin=b.id; showDesc(b) }
+      ['lbAbout','lbDir','lbCal'].forEach(function(k){ $(k).setAttribute('aria-expanded',lbPin===k?'true':'false') });
+    }
+  });
+  $('lbGo').addEventListener('click',function(e){ e.preventDefault(); homeReturn=DIR; closeHome() });
   $('lbMenu').addEventListener('pointerover',say); $('lbMenu').addEventListener('focusin',say);
   $('lbMenu').addEventListener('pointerout',hush); $('lbMenu').addEventListener('focusout',hush);
 })();
