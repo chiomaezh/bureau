@@ -238,6 +238,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .menu-btn i::after{transform:rotate(90deg)}
 .lb-close i::before{transform:rotate(45deg)}.lb-close i::after{transform:rotate(-45deg)}
 .menu-btn i,.lb-close i{top:-1px}
+.lb-close i{width:13.5px;height:13.5px}   /* the × is 50% bigger than the + on the Menu button */
 .menu-btn:hover{opacity:1}
 @media(min-width:1001px){.strip .s2{margin-left:auto;margin-right:28px}}
 @media(max-width:1000px){.menu-btn{position:absolute;right:var(--gutter);top:50%;transform:translateY(-50%)}}
@@ -284,7 +285,16 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-desc.just #lbDescT{text-align:justify;hyphens:auto}
 .lb-go{display:inline-block;margin-top:14px;font-family:var(--font-mono);font-style:normal;font-weight:300;font-size:12px;letter-spacing:1.4px;text-transform:lowercase;text-decoration:underline;text-underline-offset:3px}
 .lb-go[hidden]{display:none}
-.lb-login-li{display:none}
+.lb-form{position:absolute;left:var(--gutter);top:50%;transform:translateY(-50%);width:30ch;display:flex;flex-direction:column;gap:18px}
+.lb-form[hidden]{display:none}
+.lb-form input{font-family:var(--font-body);font-weight:300;font-size:15px;color:var(--lb-fg);background:transparent;border:0;border-bottom:1px solid var(--lb-line);border-radius:0;padding:8px 0;outline:0;width:100%}
+.lb-form input::placeholder{color:var(--lb-fg);opacity:.55}
+.lb-form input:focus{border-bottom-color:var(--lb-fg)}
+.lb-form .lb-submit{align-self:flex-start;margin:4px 0 0;background:none;border:0;padding:0;color:var(--lb-fg);cursor:pointer}
+/* underline draws left to right on the menu item you select (same as Close) */
+.lb-name{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .35s ease}
+.lb-item.sel .lb-name{background-size:100% 1px}
+.lb-login-li{display:block}
 .lb-desc.on{opacity:1}
 .lb-nav{align-self:start;display:flex;justify-content:center;padding-top:20px}
 .lb-login{writing-mode:vertical-rl;white-space:nowrap;font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1.6px;text-transform:uppercase;padding:0}
@@ -314,6 +324,8 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
   .lb-item{font-size:12px;padding:4px 0}
   .lb-d{display:none}
   .lb-star{width:min(13.65vw,56px)}
+  .lb-form{width:50vw;top:calc(44% - 64px)}
+  .lb-form input{font-size:16px}
   .lb-desc,.lb-desc.just{left:var(--gutter);width:50vw;min-height:12em;top:calc(44% - 64px);font-size:14px;line-height:1.55}
   .lb-desc.on{pointer-events:auto}
   .lb-clockbox{position:static;grid-area:3/2/4/3;align-self:end;margin:0;padding:0}
@@ -388,8 +400,8 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
     </div>
     <div class="lb-stage"><div class="lb-star" id="lbStar" aria-hidden="true"></div></div>
     <div class="lb-desc" id="lbDesc" aria-live="polite"><span id="lbDescT"></span><a class="lb-go" id="lbGo" href="#/directory" hidden>start your search →</a></div>
+    <form class="lb-form" id="lbForm" hidden autocomplete="on"><input type="text" name="username" id="lbUser" placeholder="username" autocomplete="username" aria-label="Username" autocapitalize="none" spellcheck="false"><input type="password" name="password" placeholder="password" autocomplete="current-password" aria-label="Password"><button type="submit" class="lb-go lb-submit">log in →</button></form>
     <div class="lb-clockbox"><span class="lb-clock" id="lbClock"></span><button type="button" class="lb-mode" id="lbMode">Light mode</button></div>
-    <nav class="lb-nav" aria-label="Account"><button type="button" class="lb-login" id="lbLogin"><span>Log in</span></button></nav>
   </div>
   <div class="lb-foot">
     <div>
@@ -838,7 +850,7 @@ function floatStep(t){
   if(x1<x0) x0=x1=(x0+x1)/2; if(y1<y0) y0=y1=(y0+y1)/2;
   /* things it must float around, never over */
   var obs=[];
-  (wide?[['.lb-logo',22],['.lb-menu',22],['.lb-clockbox',22],['#lbDesc',28],['.lb-nav button',22]]:[['#lbDesc',16]]).forEach(function(o){
+  (wide?[['.lb-logo',22],['.lb-menu',22],['.lb-clockbox',22],['#lbDesc',28],['#lbForm',28]]:[['#lbDesc',16],['#lbForm',16]]).forEach(function(o){
     var n=document.querySelector(o[0]); if(!n||getComputedStyle(n).display==='none') return;
     var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:o[1]});
   });
@@ -905,7 +917,7 @@ function showHome(on){
   document.documentElement.classList.toggle('lb-open',on);
   clearInterval(clockT); floatOn(on);
   if(on){ buildHome(); lbMode(h.classList.contains('lb-light')); tickClock(); clockT=setInterval(tickClock,1000); setTimeout(function(){h.focus({preventScroll:true})},60); }
-  else { lbPin=null; $('lbDesc').classList.remove('on'); ['lbAbout','lbDir','lbCal'].forEach(function(k){ $(k).setAttribute('aria-expanded','false') }); var mb=$('menuBtn'); if(mb) try{mb.focus({preventScroll:true})}catch(e){} window.dispatchEvent(new Event('scroll')); }
+  else { lbPin=null; $('lbDesc').classList.remove('on'); if(window.lbClearSel) lbClearSel(); var mb=$('menuBtn'); if(mb) try{mb.focus({preventScroll:true})}catch(e){} window.dispatchEvent(new Event('scroll')); }
 }
 (function(){
   try{ if(localStorage.getItem('bureau.lbMode')==='light') $('home').classList.add('lb-light') }catch(e){}
@@ -927,23 +939,33 @@ function showHome(on){
     $('lbGo').hidden=!(narrow()&&b.id==='lbDir');
     d.classList.add('on');
   }
-  function say(e){ if(narrow())return; var b=e.target.closest('.lb-item'); if(!b)return; showDesc(b); starSnap() }
+  var form=$('lbForm'), ITEMS=['lbAbout','lbDir','lbCal','lbLogin3'];
+  function setSel(id){ ITEMS.forEach(function(k){ var el=$(k); el.classList.toggle('sel',k===id); el.setAttribute('aria-expanded',k===id?'true':'false') }) }
+  window.lbClearSel=function(){ setSel(null); form.hidden=true };
+  function say(e){ if(narrow())return; var b=e.target.closest('.lb-item'); if(!b||!b.hasAttribute('data-desc')) return; if(b.id==='lbAbout'&&!form.hidden) return; showDesc(b); starSnap() }
   function hush(e){
     if(narrow())return;
     if(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.lb-item')) return;
     if(lbPin) showDesc($(lbPin)); else d.classList.remove('on');
   }
-  /* click: PC - Directory opens, About pins its text; phone - any item shows/hides its description */
+  /* click / tap: the item underlines; About and (on phone) every item shows its text; Log in shows the sign-in fields; on PC Directory opens */
   $('lbMenu').addEventListener('click',function(e){
-    var b=e.target.closest('.lb-item'); if(!b||!b.hasAttribute('data-desc')) return;
-    if(!narrow()){
-      if(b.id==='lbDir'){ homeReturn=DIR; closeHome() }
-      else if(b.id==='lbAbout'){ lbPin=lbPin==='lbAbout'?null:'lbAbout'; if(lbPin) showDesc(b); else d.classList.remove('on') }
-    } else {
-      if(lbPin===b.id){ lbPin=null; d.classList.remove('on') } else { lbPin=b.id; showDesc(b) }
-      ['lbAbout','lbDir','lbCal'].forEach(function(k){ $(k).setAttribute('aria-expanded',lbPin===k?'true':'false') });
+    var b=e.target.closest('.lb-item'); if(!b) return;
+    var was=b.classList.contains('sel');
+    if(b.id==='lbLogin3'){
+      lbPin=null; d.classList.remove('on');
+      setSel(was?null:b.id); form.hidden=was;
+      if(!was&&!narrow()) setTimeout(function(){ $('lbUser').focus({preventScroll:true}) },30);
+      return;
     }
+    form.hidden=true;
+    if(b.id==='lbDir'&&!narrow()){ setSel(b.id); homeReturn=DIR; closeHome(); return }
+    setSel(was?null:b.id);
+    if(narrow()||b.id==='lbAbout'){
+      if(was){ lbPin=null; d.classList.remove('on') } else { lbPin=b.id; showDesc(b) }
+    } else { lbPin=null; d.classList.remove('on') }
   });
+  form.addEventListener('submit',function(e){ e.preventDefault() });
   $('lbGo').addEventListener('click',function(e){ e.preventDefault(); homeReturn=DIR; closeHome() });
   $('lbMenu').addEventListener('pointerover',say); $('lbMenu').addEventListener('focusin',say);
   $('lbMenu').addEventListener('pointerout',hush); $('lbMenu').addEventListener('focusout',hush);
