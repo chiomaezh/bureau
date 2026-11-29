@@ -925,6 +925,22 @@ function floatStep(t){
       dvx+=tvx*(.25+.5*fall); dvy+=tvy*(.25+.5*fall); pushed=tm>2;
     }
   }
+  /* words or a form appearing over the star: it is carried, steadily and slowly, to the nearest empty space and only then drifts on again */
+  var EVAC=45, evacuating=false, ax0=sx+fp.x, ay0=sy+fp.y;
+  function gapOf(o,x,y){ var qx=Math.max(o.l,Math.min(o.r,x)), qy=Math.max(o.t,Math.min(o.b,y)); return Math.hypot(x-qx,y-qy)-(rad+o.p) }
+  var worst=obs.reduce(function(m,o){ return Math.min(m,gapOf(o,ax0,ay0)) },1e9);
+  if(worst<-6||(fp.evac&&worst<.5)){
+    var X0=sx+x0,X1=sx+x1,Y0=sy+y0,Y1=sy+y1;
+    var isFree=function(x,y){ return x>=X0-.5&&x<=X1+.5&&y>=Y0-.5&&y<=Y1+.5&&obs.every(function(o){ return gapOf(o,x,y)>=1 }) };
+    if(!fp.evac||!isFree(fp.evac.x,fp.evac.y)){
+      var best=null, bd=1e9, tryPt=function(x,y){ x=Math.max(X0,Math.min(X1,x)); y=Math.max(Y0,Math.min(Y1,y)); var d=Math.hypot(x-ax0,y-ay0); if(d<bd&&isFree(x,y)){ bd=d; best={x:x,y:y} } };
+      obs.forEach(function(o){ var nd=rad+o.p+2; tryPt(o.l-nd,ay0); tryPt(o.r+nd,ay0); tryPt(ax0,o.t-nd); tryPt(ax0,o.b+nd) });
+      if(!best) for(var gx=X0;gx<=X1;gx+=16) for(var gy=Y0;gy<=Y1;gy+=16) tryPt(gx,gy);
+      fp.evac=best;
+    }
+    if(fp.evac){ var edx=fp.evac.x-ax0, edy=fp.evac.y-ay0, edd=Math.hypot(edx,edy);
+      if(edd<3) fp.evac=null; else { evacuating=true; dvx=edx/edd*EVAC; dvy=edy/edd*EVAC; fp.vx=dvx; fp.vy=dvy; fp.h=Math.atan2(edy,edx); fp.hv=0; pushed=false } }
+  } else fp.evac=null;
   var e=Math.min(1,dt*2.5); fp.vx+=(dvx-fp.vx)*e; fp.vy+=(dvy-fp.vy)*e;
   if(pushed) fp.h=Math.atan2(dvy,dvx);   /* after being nudged it carries on the way it was pushed */
   fp.x+=fp.vx*dt; fp.y+=fp.vy*dt;
@@ -936,13 +952,13 @@ function floatStep(t){
   if(fp.x>x1){ fp.x=x1; bounce(-1,0) } else if(fp.x<x0){ fp.x=x0; bounce(1,0) }
   if(fp.y>y1){ fp.y=y1; bounce(0,-1) } else if(fp.y<y0){ fp.y=y0; bounce(0,1) }
   /* things on the page: it never goes over them, it rebounds off them */
-  obs.forEach(function(o){
+  if(!evacuating) obs.forEach(function(o){
     var ax=sx+fp.x, ay=sy+fp.y, qx=Math.max(o.l,Math.min(o.r,ax)), qy=Math.max(o.t,Math.min(o.b,ay));
     var gx=ax-qx, gy=ay-qy, gd=Math.sqrt(gx*gx+gy*gy), need=rad+o.p;
     if(gd===0){   /* centre is inside the box: slide out through the nearest side */
-      var nr=exitSide(o,ax,ay,need), stp=Math.min(nr[2],Math.max(1,90*dt)); fp.x+=nr[0]*stp; fp.y+=nr[1]*stp; fp.vx=nr[0]*REST; fp.vy=nr[1]*REST; fp.h=Math.atan2(nr[1],nr[0]);   /* water carries it clear of words that appear over it, gently */
+      var nr=exitSide(o,ax,ay,need), stp=Math.min(nr[2],Math.max(1,45*dt)); fp.x+=nr[0]*stp; fp.y+=nr[1]*stp; fp.vx=nr[0]*REST; fp.vy=nr[1]*REST; fp.h=Math.atan2(nr[1],nr[0]);   /* water carries it clear of words that appear over it, gently */
     } else if(gd<need){
-      var nx=gx/gd, ny=gy/gd, pen=Math.min(need-gd,Math.max(1,90*dt)); fp.x+=nx*pen; fp.y+=ny*pen; bounce(nx,ny);
+      var nx=gx/gd, ny=gy/gd, pen=Math.min(need-gd,Math.max(1,45*dt)); fp.x+=nx*pen; fp.y+=ny*pen; bounce(nx,ny);
     }
   });
   el.style.translate=fp.x.toFixed(1)+'px '+fp.y.toFixed(1)+'px';
