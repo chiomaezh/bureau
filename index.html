@@ -330,7 +330,6 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
   .lb-item{font-size:12px;padding:4px 0}
   .lb-d{display:none}
   .lb-star{width:min(13.65vw,56px)}
-  .lb-desc2{display:none}
   .lb-form{left:var(--gutter);width:68vw;top:calc(44% - 64px);transform:translateY(-50%)}
   .lb-row{flex-wrap:nowrap;white-space:nowrap}
   .lb-form input{font-size:16px}
@@ -408,7 +407,6 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
     </div>
     <div class="lb-stage"><div class="lb-star" id="lbStar" aria-hidden="true"></div></div>
     <div class="lb-desc" id="lbDesc" aria-live="polite"><span id="lbDescT"></span><a class="lb-go" id="lbGo" href="#/directory" hidden>start your search →</a></div>
-    <div class="lb-desc lb-desc2" id="lbDesc2" aria-hidden="true"><span id="lbDescT2"></span></div>
     <form class="lb-form" id="lbForm" hidden autocomplete="on"><input type="email" name="email" id="lbUser" placeholder="email" autocomplete="email" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email"><input type="password" name="password" placeholder="password" autocomplete="current-password" aria-label="Password"><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbCreate">create an account</button><span class="lb-or">or</span><button type="submit" class="lb-go lb-submit">log in →</button></div><div class="lb-alt"><button type="button" class="lb-go lb-submit" id="lbForgot">forgot password?</button></div></form>
     <div class="lb-clockbox"><span class="lb-clock" id="lbClock"></span><button type="button" class="lb-mode" id="lbMode">Light mode</button></div>
   </div>
@@ -859,7 +857,7 @@ function floatStep(t){
   if(x1<x0) x0=x1=(x0+x1)/2; if(y1<y0) y0=y1=(y0+y1)/2;
   /* things it must float around, never over */
   var obs=[];
-  (wide?[['.lb-logo',22],['.lb-menu',22],['.lb-clockbox',22],['#lbDesc',28],['#lbDesc2',28],['#lbForm',28]]:[['#lbDesc',16],['#lbForm',16]]).forEach(function(o){
+  (wide?[['.lb-logo',22],['.lb-menu',22],['.lb-clockbox',22],['#lbDesc',28],['#lbForm',28]]:[['#lbDesc',16],['#lbForm',16]]).forEach(function(o){
     var n=document.querySelector(o[0]); if(!n||getComputedStyle(n).display==='none') return;
     var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:o[1]});
   });
@@ -955,17 +953,14 @@ function showHome(on){
     d.style.setProperty('--ab-bottom',Math.round(body.bottom-mt+gap)+'px');
   }
   addEventListener('resize',placeAbout);
-  var d2=$('lbDesc2');
   var form=$('lbForm'), ITEMS=['lbAbout','lbDir','lbCal','lbLogin3'];
   function setSel(id){ ITEMS.forEach(function(k){ var el=$(k); el.classList.toggle('sel',k===id); el.setAttribute('aria-expanded',k===id?'true':'false') }) }
-  window.lbClearSel=function(){ setSel(null); form.hidden=true; form.classList.remove('dim'); d2.classList.remove('on') };
-  function say(e){ if(narrow())return; var b=e.target.closest('.lb-item'); if(b&&!b.hasAttribute('data-desc')){ d2.classList.remove('on'); if(!lbPin) d.classList.remove('on'); return } if(!b) return; form.classList.toggle('dim',b.id!=='lbAbout'); if(b.id==='lbAbout'&&!form.hidden) return;
-    if(lbPin==='lbAbout'&&b.id!=='lbAbout'){ /* About stays up; this description shows beside it */ $('lbDescT2').textContent=b.getAttribute('data-desc'); d2.classList.add('on'); starSnap(); return }
-    showDesc(b); starSnap() }
+  window.lbClearSel=function(){ setSel(null); form.hidden=true; form.classList.remove('dim') };
+  function say(e){ if(narrow())return; var b=e.target.closest('.lb-item'); if(!b||!b.hasAttribute('data-desc')) return; form.classList.toggle('dim',b.id!=='lbAbout'); if(b.id==='lbAbout'&&!form.hidden) return; showDesc(b); starSnap() }
   function hush(e){
     if(narrow())return;
     if(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.lb-item')) return;
-    form.classList.remove('dim'); d2.classList.remove('on');
+    form.classList.remove('dim');
     if(lbPin) showDesc($(lbPin)); else d.classList.remove('on');
   }
   /* click / tap: the item underlines; About and (on phone) every item shows its text; Log in shows the sign-in fields; on PC Directory opens */
