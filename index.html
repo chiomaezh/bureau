@@ -895,10 +895,15 @@ function floatStep(t){
   } else { fp.pm=null; fp.mr=0 }
   if(spinTo!==null) fp.om+=(spinTo-fp.om)*Math.min(1,dt*4); else fp.om+=(7.2-fp.om)*Math.min(1,dt*.45);
   fp.ang+=fp.om*dt; el.style.rotate=fp.ang.toFixed(1)+'deg';
-  /* cursor near: pushed away, gently, but quicker than the resting drift */
-  if(mouse){
-    var mx=sx+fp.x-mouse.x, my=sy+fp.y-mouse.y, d=Math.sqrt(mx*mx+my*my)||1, R=sz*.9+70;
-    if(d<R){ var k=(1-d/R)*90; dvx+=mx/d*k; dvy+=my/d*k; pushed=true }
+  /* tide: the empty space is water. Move the cursor through it, within 4 asterisk-radii of the asterisk's centre, and it is carried
+     along in the direction you moved, more strongly the closer you are; when you stop, the water settles and it drifts on again */
+  if(mouse&&mouse.t){
+    var tx=sx+fp.x-mouse.x, ty=sy+fp.y-mouse.y, td=Math.sqrt(tx*tx+ty*ty), TR=rad*4, live=Math.max(0,1-(t-mouse.t)/140);
+    if(td<TR&&live>0){
+      var fall=1-td/TR, tvx=mouse.vx*live, tvy=mouse.vy*live, tm=Math.hypot(tvx,tvy), cap=170;
+      if(tm>cap){ tvx*=cap/tm; tvy*=cap/tm }
+      dvx+=tvx*(.25+.5*fall); dvy+=tvy*(.25+.5*fall); pushed=tm>2;
+    }
   }
   var e=Math.min(1,dt*2.5); fp.vx+=(dvx-fp.vx)*e; fp.vy+=(dvy-fp.vy)*e;
   if(pushed) fp.h=Math.atan2(dvy,dvx);   /* after being nudged it carries on the way it was pushed */
@@ -937,7 +942,11 @@ function showHome(on){
 (function(){
   try{ if(localStorage.getItem('bureau.lbMode')==='light') $('home').classList.add('lb-light') }catch(e){}
   if(document.documentElement.classList.contains('lb-boot')){ lbMode($('home').classList.contains('lb-light')); try{tickClock()}catch(e){} }   /* lightbox already showing while the sheet loads */
-  $('home').addEventListener('pointermove',function(e){mouse={x:e.clientX,y:e.clientY,s:(mouse?mouse.s:0)+1}});
+  $('home').addEventListener('pointermove',function(e){
+    var n=e.timeStamp, vx=0, vy=0;
+    if(mouse&&mouse.t&&n>mouse.t){ var dtm=Math.max(8,n-mouse.t)/1000; vx=(e.clientX-mouse.x)/dtm; vy=(e.clientY-mouse.y)/dtm; vx=mouse.vx*.5+vx*.5; vy=mouse.vy*.5+vy*.5 }
+    mouse={x:e.clientX,y:e.clientY,s:(mouse?mouse.s:0)+1,t:n,vx:vx,vy:vy};   /* t/vx/vy: cursor speed, for the tide */
+  });
   $('home').addEventListener('pointerleave',function(){mouse=null});
   $('menuBtn').addEventListener('click',openHome);
   $('homeClose').addEventListener('click',closeHome);
