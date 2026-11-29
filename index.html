@@ -272,7 +272,7 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-item{display:flex;justify-content:flex-start;align-items:baseline;gap:14px;text-align:left;padding:4px 0;font-family:var(--font-body);font-weight:500;font-size:11px;line-height:1.4;letter-spacing:1.4px;text-transform:uppercase}
 .lb-meta{opacity:.55}
 .lb-item[aria-disabled=true]{cursor:default}
-@media(hover:hover){.lb-meta{opacity:0;transition:opacity .25s ease}.lb-item:hover .lb-meta,.lb-item:focus-visible .lb-meta{opacity:.55}}   /* "soon" appears on hover (always shown on touch screens) */
+@media(hover:hover){.lb-meta{opacity:0;transition:opacity .25s ease}.lb-item:hover .lb-meta,.lb-item:focus-visible .lb-meta,.lb-item[aria-expanded=true] .lb-meta{opacity:.55}}   /* "soon" appears on hover (always shown on touch screens) */
 .lightbox-overlay .lb-item:hover{opacity:1}
 .lb-d{display:none}
 .lb-stage{position:relative;display:grid;place-items:center;min-width:0}
@@ -344,7 +344,7 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 </head>
 <body>
 
-<div class="strip"><span class="s1">A curated directory<span class="ph-x"> for consumer enterprise and luxury</span></span><span class="s2">Powered by <a href="https://www.sabi.london">sabi.london</a></span><button type="button" class="menu-btn" id="menuBtn" aria-haspopup="dialog" aria-controls="home"><span>Menu</span><i aria-hidden="true">+</i></button></div>
+<div class="strip"><span class="s1">A curated directory<span class="ph-x"> for consumer enterprise and luxury</span></span><span class="s2">Powered by <a href="https://www.sabi.london" target="_blank" rel="noopener">sabi.london</a></span><button type="button" class="menu-btn" id="menuBtn" aria-haspopup="dialog" aria-controls="home"><span>Menu</span><i aria-hidden="true">+</i></button></div>
 
 <header class="head">
   <a class="logo" href="#/" aria-label="+bureau">+bureau</a>
@@ -394,7 +394,7 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 <div class="lightbox-overlay" id="home" tabindex="-1" role="dialog" aria-modal="true" aria-label="+bureau home" aria-hidden="true">
   <div class="lb-top">
     <span class="lb-tag">A resource for consumer enterprise and luxury</span>
-    <span class="lb-pw">Powered by <a href="https://www.sabi.london">sabi.london</a></span>
+    <span class="lb-pw">Powered by <a href="https://www.sabi.london" target="_blank" rel="noopener">sabi.london</a></span>
     <button type="button" class="lb-close" id="homeClose"><span>Close</span><i aria-hidden="true">×</i></button>
   </div>
   <div class="lb-body">
@@ -988,7 +988,7 @@ function showHome(on){
     form.hidden=true;
     if(b.id==='lbDir'&&!narrow()){ setSel(b.id); homeReturn=DIR; closeHome(); return }
     setSel(was?null:b.id);
-    if(narrow()||b.id==='lbAbout'){
+    if(narrow()||b.id==='lbAbout'||b.id==='lbCal'){   /* PC: Calendar stays up (with "coming soon") once clicked, like About */
       if(was){ lbPin=null; d.classList.remove('on') } else { lbPin=b.id; showDesc(b) }
     } else { lbPin=null; d.classList.remove('on') }
   });
