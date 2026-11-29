@@ -251,6 +251,8 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lightbox-overlay.on{visibility:visible;clip-path:inset(0 0 0 0);transition:clip-path .5s cubic-bezier(.7,0,.2,1),visibility 0s}
 html.lb-open,html.lb-open body{overflow:hidden;background:#170006}
 html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
+/* phone: while the lightbox is open the page behind it is hidden (layout and scroll position kept), so nothing can peek out below the lightbox / under the iPhone toolbar */
+@media(max-width:1000px){html.lb-open body>*:not(#home){visibility:hidden}}
 /* the lightbox is as tall as the whole screen (so its colour fills under the iPhone toolbar); the bottom padding lifts the content back up above the toolbar so the footer keeps its place */
 @supports(height:100lvh){.lightbox-overlay{box-sizing:border-box;bottom:auto;height:calc(100lvh + 12px);padding-bottom:calc(100lvh - 100svh + 12px)}   /* 12px overshoot so no hairline of the page shows at the bottom; padding matches so the content does not move */}
 .lightbox-overlay.lb-light{--lb-bg:var(--bg);--lb-fg:var(--text);--lb-line:rgba(33,29,29,.35)}
