@@ -868,7 +868,7 @@ function floatStep(t){
   if(x1<x0) x0=x1=(x0+x1)/2; if(y1<y0) y0=y1=(y0+y1)/2;
   /* things it must float around, never over */
   var obs=[];
-  (wide?[['.lb-logo',22],['.lb-menu',22],['.lb-clockbox',22],['#lbDesc',28],['#lbDesc2',28],['#lbForm',28]]:[['#lbDesc',16],['#lbForm',16]]).forEach(function(o){
+  (wide?[['.lb-clockbox',22],['#lbDesc',28],['#lbDesc2',28],['#lbForm',28]]:[['#lbDesc',16],['#lbForm',16]]).forEach(function(o){
     var n=document.querySelector(o[0]); if(!n||getComputedStyle(n).display==='none') return;
     var q;
     if(o[0].indexOf('lbDesc')>-1){   /* a description only blocks the star while it is showing, and only where its words actually are */
@@ -880,6 +880,11 @@ function floatStep(t){
     }
     q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:o[1]});
   });
+  if(wide){   /* the logo and each menu word get their own tight box (just the words), so it can float right up to them; "coming soon" only counts while it is showing */
+    var lr=document.createRange(); lr.selectNodeContents(document.querySelector('.lb-logo')); var lq=lr.getBoundingClientRect(); if(lq.width>0) obs.push({l:lq.left,r:lq.right,t:lq.top,b:lq.bottom,p:22});
+    [].forEach.call(document.querySelectorAll('.lb-menu .lb-name'),function(n){ var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:22}) });
+    [].forEach.call(document.querySelectorAll('.lb-menu .lb-meta'),function(n){ if(parseFloat(getComputedStyle(n).opacity)<.05) return; var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:22}) });
+  }
   var dt=Math.min((t-(fp.last||t))/1000,.05); fp.last=t;
   function clearOf(px,py){ var X=sx+px, Y=sy+py; for(var i=0;i<obs.length;i++){ var o=obs[i]; if(X>o.l-rad-o.p&&X<o.r+rad+o.p&&Y>o.t-rad-o.p&&Y<o.b+rad+o.p) return false } return true }
   /* resting drift: it floats at a steady, slow pace along a gently wandering heading (no fixed direction), covers the whole empty space,
@@ -937,6 +942,20 @@ function floatStep(t){
   el.style.translate=fp.x.toFixed(1)+'px '+fp.y.toFixed(1)+'px';
   floatRaf=requestAnimationFrame(floatStep);
 }
+/* the × on Close: centre it on the middle of the capital letters (measured from the real font, so it holds whichever font loads) */
+function alignClose(){
+  try{
+    var b=$('homeClose'), sp=b.querySelector('span'), i=b.querySelector('i'), cs=getComputedStyle(sp);
+    var cx=alignClose.c||(alignClose.c=document.createElement('canvas').getContext('2d'));
+    cx.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+    var m=cx.measureText((sp.textContent||'').toUpperCase()), capMid=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+    var pr=document.createElement('span'); pr.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline'; sp.appendChild(pr);
+    var base=pr.getBoundingClientRect().bottom; pr.remove();
+    i.style.top='0px'; var r=i.getBoundingClientRect();
+    i.style.top=((base-capMid)-(r.top+r.height/2)).toFixed(2)+'px';
+  }catch(e){}
+}
+addEventListener('resize',alignClose); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(alignClose);
 function floatOn(on){
   cancelAnimationFrame(floatRaf); fp.last=0;
   if(on&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)) floatRaf=requestAnimationFrame(floatStep);
@@ -945,12 +964,12 @@ function showHome(on){
   var h=$('home'); h.classList.toggle('on',on); h.setAttribute('aria-hidden',on?'false':'true');
   document.documentElement.classList.toggle('lb-open',on); if(on) document.documentElement.classList.remove('lb-boot');
   clearInterval(clockT); floatOn(on);
-  if(on){ buildHome(); lbMode(h.classList.contains('lb-light')); tickClock(); clockT=setInterval(tickClock,1000); setTimeout(function(){h.focus({preventScroll:true})},60); }
+  if(on){ buildHome(); alignClose(); lbMode(h.classList.contains('lb-light')); tickClock(); clockT=setInterval(tickClock,1000); setTimeout(function(){h.focus({preventScroll:true})},60); }
   else { lbPin=null; $('lbDesc').classList.remove('on'); if(window.lbClearSel) lbClearSel(); var mb=$('menuBtn'); if(mb) try{mb.focus({preventScroll:true})}catch(e){} window.dispatchEvent(new Event('scroll')); }
 }
 (function(){
   try{ if(localStorage.getItem('bureau.lbMode')==='light') $('home').classList.add('lb-light') }catch(e){}
-  if(document.documentElement.classList.contains('lb-boot')){ lbMode($('home').classList.contains('lb-light')); try{tickClock()}catch(e){} }   /* lightbox already showing while the sheet loads */
+  if(document.documentElement.classList.contains('lb-boot')){ alignClose(); lbMode($('home').classList.contains('lb-light')); try{tickClock()}catch(e){} }   /* lightbox already showing while the sheet loads */
   $('home').addEventListener('pointermove',function(e){
     var n=e.timeStamp, vx=0, vy=0;
     if(mouse&&mouse.t&&n>mouse.t){ var dtm=Math.max(8,n-mouse.t)/1000; vx=(e.clientX-mouse.x)/dtm; vy=(e.clientY-mouse.y)/dtm; vx=mouse.vx*.5+vx*.5; vy=mouse.vy*.5+vy*.5 }
