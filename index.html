@@ -863,13 +863,22 @@ function floatStep(t){
   var wide=innerWidth>1000;   /* PC: the whole page. Phone: just the star's own band, so it never floats over the text */
   var area=wide?document.querySelector('.lb-body').getBoundingClientRect():sr;
   var sx=sr.left+sr.width/2, sy=sr.top+sr.height/2;
-  var x0=area.left+rad+10-sx, x1=area.right-rad-10-sx, y0=area.top+rad+10-sy, y1=area.bottom-rad-10-sy;
+  var rb=rad*.94;   /* the arm tips are a little inside the box, so the star can touch the lines at the edges of the space */
+  var x0=area.left+rb-sx, x1=area.right-rb-sx, y0=area.top+rb-sy, y1=area.bottom-rb-sy;
   if(x1<x0) x0=x1=(x0+x1)/2; if(y1<y0) y0=y1=(y0+y1)/2;
   /* things it must float around, never over */
   var obs=[];
   (wide?[['.lb-logo',22],['.lb-menu',22],['.lb-clockbox',22],['#lbDesc',28],['#lbDesc2',28],['#lbForm',28]]:[['#lbDesc',16],['#lbForm',16]]).forEach(function(o){
     var n=document.querySelector(o[0]); if(!n||getComputedStyle(n).display==='none') return;
-    var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:o[1]});
+    var q;
+    if(o[0].indexOf('lbDesc')>-1){   /* a description only blocks the star while it is showing, and only where its words actually are */
+      if(!n.classList.contains('on')) return;
+      q=null; [].slice.call(n.children).forEach(function(c){ if(c.hidden) return; var cr=c.getBoundingClientRect(); if(cr.width<=0||cr.height<=0) return;
+        q=q?{left:Math.min(q.left,cr.left),right:Math.max(q.right,cr.right),top:Math.min(q.top,cr.top),bottom:Math.max(q.bottom,cr.bottom)}:{left:cr.left,right:cr.right,top:cr.top,bottom:cr.bottom} });
+      if(!q) return;
+      obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:o[1]}); return;
+    }
+    q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:o[1]});
   });
   var dt=Math.min((t-(fp.last||t))/1000,.05); fp.last=t;
   function clearOf(px,py){ var X=sx+px, Y=sy+py; for(var i=0;i<obs.length;i++){ var o=obs[i]; if(X>o.l-rad-o.p&&X<o.r+rad+o.p&&Y>o.t-rad-o.p&&Y<o.b+rad+o.p) return false } return true }
@@ -920,9 +929,9 @@ function floatStep(t){
     var ax=sx+fp.x, ay=sy+fp.y, qx=Math.max(o.l,Math.min(o.r,ax)), qy=Math.max(o.t,Math.min(o.b,ay));
     var gx=ax-qx, gy=ay-qy, gd=Math.sqrt(gx*gx+gy*gy), need=rad+o.p;
     if(gd===0){   /* centre is inside the box: slide out through the nearest side */
-      var nr=edgeOut(o,ax,ay); fp.x+=nr[0]*(nr[2]+need); fp.y+=nr[1]*(nr[2]+need); fp.vx=nr[0]*REST; fp.vy=nr[1]*REST; fp.h=Math.atan2(nr[1],nr[0]);
+      var nr=edgeOut(o,ax,ay), stp=Math.min(nr[2]+need,Math.max(2,180*dt)); fp.x+=nr[0]*stp; fp.y+=nr[1]*stp; fp.vx=nr[0]*REST; fp.vy=nr[1]*REST; fp.h=Math.atan2(nr[1],nr[0]);   /* water carries it clear of words that appear over it */
     } else if(gd<need){
-      var nx=gx/gd, ny=gy/gd; fp.x+=nx*(need-gd); fp.y+=ny*(need-gd); bounce(nx,ny);
+      var nx=gx/gd, ny=gy/gd, pen=Math.min(need-gd,Math.max(2,180*dt)); fp.x+=nx*pen; fp.y+=ny*pen; bounce(nx,ny);
     }
   });
   el.style.translate=fp.x.toFixed(1)+'px '+fp.y.toFixed(1)+'px';
