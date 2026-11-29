@@ -292,9 +292,9 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-form input{font-family:var(--font-body);font-weight:300;font-size:15px;color:var(--lb-fg);background:transparent;border:0;border-bottom:1px solid var(--lb-line);border-radius:0;padding:8px 0;outline:0;width:100%}
 .lb-form input::placeholder{color:var(--lb-fg);opacity:.55}
 .lb-form input:focus{border-bottom-color:var(--lb-fg)}
-.lb-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-top:4px}
-.lb-row .lb-submit{margin:0}
-.lb-or{font-family:var(--font-body);font-weight:300;font-size:13px}
+.lb-row{display:block;margin-top:4px;line-height:18px}   /* plain inline flow: "or" shares the buttons' text baseline whatever font loads */
+.lb-row .lb-submit{display:inline-block;margin:0;vertical-align:baseline;line-height:18px}
+.lb-or{display:inline;margin:0 12px;font-family:var(--font-body);font-weight:300;font-size:13px;line-height:18px;vertical-align:baseline}
 .lb-alt{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:0}
 .lb-form .lb-submit{align-self:flex-start;margin:4px 0 0;background:none;border:0;padding:0;color:var(--lb-fg);cursor:pointer}
 /* underline draws left to right on the menu item you select (same as Close) */
@@ -407,7 +407,7 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
     </div>
     <div class="lb-stage"><div class="lb-star" id="lbStar" aria-hidden="true"></div></div>
     <div class="lb-desc" id="lbDesc" aria-live="polite"><span id="lbDescT"></span><a class="lb-go" id="lbGo" href="#/directory" hidden>start your search →</a></div>
-    <form class="lb-form" id="lbForm" hidden autocomplete="on"><input type="email" name="email" id="lbUser" placeholder="email" autocomplete="email" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email"><input type="password" name="password" placeholder="password" autocomplete="current-password" aria-label="Password"><div class="lb-row"><button type="submit" class="lb-go lb-submit">log in →</button><span class="lb-or">or</span><button type="button" class="lb-go lb-submit" id="lbCreate">create an account</button></div><div class="lb-alt"><button type="button" class="lb-go lb-submit" id="lbForgot">forgot password?</button></div></form>
+    <form class="lb-form" id="lbForm" hidden autocomplete="on"><input type="email" name="email" id="lbUser" placeholder="email" autocomplete="email" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email"><input type="password" name="password" placeholder="password" autocomplete="current-password" aria-label="Password"><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbCreate">create an account</button><span class="lb-or">or</span><button type="submit" class="lb-go lb-submit">log in →</button></div><div class="lb-alt"><button type="button" class="lb-go lb-submit" id="lbForgot">forgot password?</button></div></form>
     <div class="lb-clockbox"><span class="lb-clock" id="lbClock"></span><button type="button" class="lb-mode" id="lbMode">Light mode</button></div>
   </div>
   <div class="lb-foot">
@@ -949,7 +949,7 @@ function showHome(on){
   function placeAbout(){
     if(narrow()||!d.classList.contains('just')){ d.style.removeProperty('--ab-bottom'); return }
     var body=document.querySelector('.lb-body').getBoundingClientRect(), mt=document.querySelector('.lb-menu').getBoundingClientRect().top, lg=document.querySelector('.lb-logo').getBoundingClientRect().bottom, th=$('lbDescT').offsetHeight;
-    var gap=Math.max(24,Math.min(84,mt-th-lg-16));
+    var gap=Math.max(24,Math.min(55,mt-th-lg-16));
     d.style.setProperty('--ab-bottom',Math.round(body.bottom-mt+gap)+'px');
   }
   addEventListener('resize',placeAbout);
