@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* arriving on the homepage: show the lightbox straight away, before the sheet has loaded */(function(){var h=location.hash;if(h===""||h==="#"||h==="#/"||h==="#/home"){var d=document.documentElement;d.classList.add("lb-boot","lb-open");try{if(localStorage.getItem("bureau.lbMode")==="light")d.classList.add("lb-pagelight")}catch(e){}}})()</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#170006" id="themeColor" />
@@ -247,6 +248,10 @@ body.is-search main,body.is-search .view.on{min-height:0}
 @media(max-width:1000px){.strip{font-size:12.5px;letter-spacing:1.4px;justify-items:start;text-align:left}.strip .s1{display:none}.strip .s2{animation:none;opacity:1;visibility:visible}}
 
 .lightbox-overlay{position:fixed;inset:0;z-index:100;--lb-bg:var(--dark);--lb-fg:var(--bg);--lb-line:rgba(250,251,227,.35);background:var(--lb-bg);color:var(--lb-fg);font-family:var(--font-mono);font-weight:300;display:flex;flex-direction:column;overflow:hidden;visibility:hidden;clip-path:inset(0 0 100% 0);transition:clip-path .5s cubic-bezier(.7,0,.2,1),visibility 0s .5s}
+html.lb-boot .lightbox-overlay{visibility:visible;clip-path:inset(0 0 0 0)}
+html.lb-boot .lightbox-overlay,html.lb-boot .lightbox-overlay *{transition:none!important}
+html.lb-boot .lb-body,html.lb-boot .lb-foot{opacity:1}
+html.lb-boot.lb-pagelight .lightbox-overlay{--lb-bg:var(--bg);--lb-fg:var(--text);--lb-line:rgba(33,29,29,.35)}
 .lightbox-overlay.instant,.lightbox-overlay.instant *{transition:none!important}   /* arriving straight on the homepage: no drop-down */
 .lightbox-overlay.on{visibility:visible;clip-path:inset(0 0 0 0);transition:clip-path .5s cubic-bezier(.7,0,.2,1),visibility 0s}
 html.lb-open,html.lb-open body{overflow:hidden;background:#170006}
@@ -926,13 +931,14 @@ function floatOn(on){
 }
 function showHome(on){
   var h=$('home'); h.classList.toggle('on',on); h.setAttribute('aria-hidden',on?'false':'true');
-  document.documentElement.classList.toggle('lb-open',on);
+  document.documentElement.classList.toggle('lb-open',on); if(on) document.documentElement.classList.remove('lb-boot');
   clearInterval(clockT); floatOn(on);
   if(on){ buildHome(); lbMode(h.classList.contains('lb-light')); tickClock(); clockT=setInterval(tickClock,1000); setTimeout(function(){h.focus({preventScroll:true})},60); }
   else { lbPin=null; $('lbDesc').classList.remove('on'); if(window.lbClearSel) lbClearSel(); var mb=$('menuBtn'); if(mb) try{mb.focus({preventScroll:true})}catch(e){} window.dispatchEvent(new Event('scroll')); }
 }
 (function(){
   try{ if(localStorage.getItem('bureau.lbMode')==='light') $('home').classList.add('lb-light') }catch(e){}
+  if(document.documentElement.classList.contains('lb-boot')){ lbMode($('home').classList.contains('lb-light')); try{tickClock()}catch(e){} }   /* lightbox already showing while the sheet loads */
   $('home').addEventListener('pointermove',function(e){mouse={x:e.clientX,y:e.clientY,s:(mouse?mouse.s:0)+1}});
   $('home').addEventListener('pointerleave',function(){mouse=null});
   $('menuBtn').addEventListener('click',openHome);
