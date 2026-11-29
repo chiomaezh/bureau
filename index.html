@@ -852,7 +852,7 @@ function tickClock(){
 var starTurn=0;
 function starSnap(){ var s=$('lbStar').firstChild; if(!s)return; starTurn+=30; s.style.transform='rotate('+starTurn+'deg)'; }
 /* the asterisk drifts gently and is nudged away when the cursor comes near */
-var lbPin=null, floatRaf=0, mouse=null, fp={x:0,y:0,vx:0,vy:0,wx:0,wy:0,wt:0,last:0,init:false,ang:0,om:6,pm:null,pt:0,ms:-1,mr:0};
+var lbPin=null, floatRaf=0, mouse=null, fp={x:0,y:0,vx:0,vy:0,wx:0,wy:0,wt:0,last:0,init:false,ang:0,om:7.2,h:0,hv:0,pm:null,pt:0,ms:-1,mr:0};
 function edgeOut(o,ax,ay){   /* unit direction and distance to the nearest side of a box that contains the point */
   var c=[[ -1,0,ax-o.l ],[ 1,0,o.r-ax ],[ 0,-1,ay-o.t ],[ 0,1,o.b-ay ]], m=c[0];
   for(var i=1;i<4;i++) if(c[i][2]<m[2]) m=c[i];
@@ -873,13 +873,11 @@ function floatStep(t){
   });
   var dt=Math.min((t-(fp.last||t))/1000,.05); fp.last=t;
   function clearOf(px,py){ var X=sx+px, Y=sy+py; for(var i=0;i<obs.length;i++){ var o=obs[i]; if(X>o.l-rad-o.p&&X<o.r+rad+o.p&&Y>o.t-rad-o.p&&Y<o.b+rad+o.p) return false } return true }
-  function way(){ fp.wt=t; for(var i=0;i<40;i++){ fp.wx=x0+Math.random()*(x1-x0); fp.wy=y0+Math.random()*(y1-y0); if(clearOf(fp.wx,fp.wy)&&Math.hypot(fp.wx-fp.x,fp.wy-fp.y)>Math.min(420,(x1-x0)*.4)) break } }
-  if(!fp.init){ fp.init=true; way() }
-  if(t-fp.wt>25000) way();
-  /* resting drift: a slow wander towards random spots across the whole empty space */
-  var rx=fp.wx-fp.x, ry=fp.wy-fp.y, rd=Math.sqrt(rx*rx+ry*ry)||1;
-  if(rd<30) way();
-  var dvx=rx/rd*36, dvy=ry/rd*36;
+  /* resting drift: it floats at a steady, slow pace along a gently wandering heading (no fixed direction), covers the whole empty space,
+     and when it touches an edge of the space or one of the things on the page it rebounds and carries on until it meets the next one */
+  if(!fp.init){ fp.init=true; fp.h=Math.random()*6.2832; fp.hv=0 }
+  fp.hv+=(-fp.hv*.5+(Math.random()-.5)*1.5)*dt; fp.hv=Math.max(-.4,Math.min(.4,fp.hv)); fp.h+=fp.hv*dt;
+  var REST=28.8, dvx=Math.cos(fp.h)*REST, dvy=Math.sin(fp.h)*REST, pushed=false;
   /* spin: it turns slowly on its own; trace a circle round it with the cursor and it is dragged round like a wheel,
      in your direction and at roughly your speed (capped so it still feels like it is floating), then eases back */
   var cxs=sx+fp.x, cys=sy+fp.y, spinTo=null;
@@ -895,31 +893,31 @@ function floatStep(t){
       }
     } else { fp.pm=null; fp.mr=0 }
   } else { fp.pm=null; fp.mr=0 }
-  if(spinTo!==null) fp.om+=(spinTo-fp.om)*Math.min(1,dt*4); else fp.om+=(6-fp.om)*Math.min(1,dt*.45);
+  if(spinTo!==null) fp.om+=(spinTo-fp.om)*Math.min(1,dt*4); else fp.om+=(7.2-fp.om)*Math.min(1,dt*.45);
   fp.ang+=fp.om*dt; el.style.rotate=fp.ang.toFixed(1)+'deg';
   /* cursor near: pushed away, gently, but quicker than the resting drift */
   if(mouse){
     var mx=sx+fp.x-mouse.x, my=sy+fp.y-mouse.y, d=Math.sqrt(mx*mx+my*my)||1, R=sz*.9+70;
-    if(d<R){ var k=(1-d/R)*90; dvx+=mx/d*k; dvy+=my/d*k; }
+    if(d<R){ var k=(1-d/R)*90; dvx+=mx/d*k; dvy+=my/d*k; pushed=true }
   }
-  /* steer round the obstacles */
-  obs.forEach(function(o){
-    var ax=sx+fp.x, ay=sy+fp.y, qx=Math.max(o.l,Math.min(o.r,ax)), qy=Math.max(o.t,Math.min(o.b,ay));
-    var ex=ax-qx, ey=ay-qy, ed=Math.sqrt(ex*ex+ey*ey); if(ed===0){ var nr=edgeOut(o,ax,ay); ex=nr[0]; ey=nr[1]; ed=1 }
-    var reach=rad+o.p+60; if(ed<reach){ var kk=(1-ed/reach)*70; dvx+=ex/ed*kk; dvy+=ey/ed*kk }
-  });
   var e=Math.min(1,dt*2.5); fp.vx+=(dvx-fp.vx)*e; fp.vy+=(dvy-fp.vy)*e;
+  if(pushed) fp.h=Math.atan2(dvy,dvx);   /* after being nudged it carries on the way it was pushed */
   fp.x+=fp.vx*dt; fp.y+=fp.vy*dt;
-  if(fp.x>x1||fp.x<x0){ fp.x=Math.max(x0,Math.min(x1,fp.x)); fp.vx*=-.3; way() }
-  if(fp.y>y1||fp.y<y0){ fp.y=Math.max(y0,Math.min(y1,fp.y)); fp.vy*=-.3; way() }
-  /* hard stop: if it is ever too close to something, move it out */
+  function bounce(nx,ny){   /* mirror the heading off a surface with unit normal (nx,ny), with a little random give */
+    var dot=fp.vx*nx+fp.vy*ny; if(dot>=0) return;
+    fp.vx-=2*dot*nx; fp.vy-=2*dot*ny; fp.h=Math.atan2(fp.vy,fp.vx)+(Math.random()-.5)*.5; fp.hv=0;
+    var sp=Math.hypot(fp.vx,fp.vy)||1; fp.vx=fp.vx/sp*REST; fp.vy=fp.vy/sp*REST;
+  }
+  if(fp.x>x1){ fp.x=x1; bounce(-1,0) } else if(fp.x<x0){ fp.x=x0; bounce(1,0) }
+  if(fp.y>y1){ fp.y=y1; bounce(0,-1) } else if(fp.y<y0){ fp.y=y0; bounce(0,1) }
+  /* things on the page: it never goes over them, it rebounds off them */
   obs.forEach(function(o){
     var ax=sx+fp.x, ay=sy+fp.y, qx=Math.max(o.l,Math.min(o.r,ax)), qy=Math.max(o.t,Math.min(o.b,ay));
     var gx=ax-qx, gy=ay-qy, gd=Math.sqrt(gx*gx+gy*gy), need=rad+o.p;
     if(gd===0){   /* centre is inside the box: slide out through the nearest side */
-      var nr=edgeOut(o,ax,ay); fp.x+=nr[0]*(nr[2]+need); fp.y+=nr[1]*(nr[2]+need); fp.vx=0; fp.vy=0; way();
+      var nr=edgeOut(o,ax,ay); fp.x+=nr[0]*(nr[2]+need); fp.y+=nr[1]*(nr[2]+need); fp.vx=nr[0]*REST; fp.vy=nr[1]*REST; fp.h=Math.atan2(nr[1],nr[0]);
     } else if(gd<need){
-      fp.x+=gx/gd*(need-gd); fp.y+=gy/gd*(need-gd); var inn=fp.vx*gx/gd+fp.vy*gy/gd; if(inn<0){fp.vx-=inn*gx/gd; fp.vy-=inn*gy/gd} way()
+      var nx=gx/gd, ny=gy/gd; fp.x+=nx*(need-gd); fp.y+=ny*(need-gd); bounce(nx,ny);
     }
   });
   el.style.translate=fp.x.toFixed(1)+'px '+fp.y.toFixed(1)+'px';
