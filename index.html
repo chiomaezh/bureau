@@ -61,7 +61,7 @@ main{flex:1;display:flex;flex-direction:column}
 body.is-search{height:100vh;height:100dvh;overflow:hidden;overscroll-behavior-x:none}
 body.is-search>.foot{display:none}
 body.is-search main,body.is-search .view.on{min-height:0}
-@media(max-width:720px){.fields .foot{display:none}}   /* phone: no footer on the search page */
+.fields .foot{display:none}   /* no footer on the search page (phone and PC); results and lead pages keep theirs */
 .search{display:grid;grid-template-columns:minmax(278px,25.4%) 1fr;grid-template-rows:minmax(0,1fr);flex:1;width:100%;min-height:0;overflow:hidden}
 .rail{border-right:.5px solid var(--border);padding:0 var(--gutter);overflow-y:hidden;overflow-x:hidden;overscroll-behavior-x:none;min-height:0}
 .rail-in{padding:32px 0 28px;display:flex;flex-direction:column;gap:28px}
@@ -277,9 +277,9 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-logo{align-self:flex-start;font-family:var(--font-logo);font-weight:400;font-size:30px;line-height:1;text-transform:lowercase;margin:0;letter-spacing:0;text-decoration:none}   /* same size and place as the +bureau on the directory header */
 .lb-menu{list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:auto;align-self:flex-start}
 .lb-item{display:flex;justify-content:flex-start;align-items:baseline;gap:14px;text-align:left;padding:4px 0;font-family:var(--font-body);font-weight:500;font-size:11px;line-height:1.4;letter-spacing:1.4px;text-transform:uppercase}
-.lb-meta{opacity:.55}
+.lb-meta{opacity:1;color:rgba(139,140,120,.5)}   /* same colour as the inactive links in the SABI site's top nav */
 .lb-item[aria-disabled=true]{cursor:default}
-@media(hover:hover){.lb-meta{opacity:0;transition:opacity .25s ease}.lb-item:hover .lb-meta,.lb-item:focus-visible .lb-meta,.lb-item[aria-expanded=true] .lb-meta{opacity:.55}}   /* "soon" appears on hover (always shown on touch screens) */
+@media(hover:hover){.lb-meta{opacity:0;transition:opacity .25s ease}.lb-item:hover .lb-meta,.lb-item:focus-visible .lb-meta,.lb-item[aria-expanded=true] .lb-meta{opacity:1}}   /* "soon" appears on hover (always shown on touch screens) */
 .lightbox-overlay .lb-item:hover{opacity:1}
 .lb-d{display:none}
 .lb-stage{position:relative;display:grid;place-items:center;min-width:0}
@@ -327,7 +327,7 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
   .lb-top .lb-pw{margin:0}
   .lb-login-li{display:block}
   .lb-meta,.lb-item:hover .lb-meta{opacity:0}
-  .lb-item[aria-expanded=true] .lb-meta{opacity:.55}
+  .lb-item[aria-expanded=true] .lb-meta{opacity:1}
   .lb-close{margin-left:auto}
   .lb-nav{display:none}
   .lb-body{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;gap:0;padding:0 var(--gutter) 20px;overflow:visible;flex:1 0 auto;border-top:0}
@@ -884,6 +884,7 @@ function floatStep(t){
     [].forEach.call(document.querySelectorAll('.lb-menu .lb-name'),function(n){ var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:wide?22:16}) });
     [].forEach.call(document.querySelectorAll('.lb-menu .lb-meta'),function(n){ if(parseFloat(getComputedStyle(n).opacity)<.05) return; var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:wide?22:16}) });
   }
+  obs.forEach(function(o){ o.p*=.35 });   /* the gap it keeps from things it rebounds off: 65% smaller than before */
   /* if words appear over the star, which side to leave by: the nearest side that is still inside the space (so it can never be pinned against an edge behind the words) */
   function exitSide(o,ax,ay,need){
     var c=[[-1,0,ax-(o.l-need),o.l-need>=sx+x0],[1,0,(o.r+need)-ax,o.r+need<=sx+x1],[0,-1,ay-(o.t-need),o.t-need>=sy+y0],[0,1,(o.b+need)-ay,o.b+need<=sy+y1]], best=null;
