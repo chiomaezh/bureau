@@ -877,6 +877,10 @@ function floatStep(t){
         [].forEach.call(rg.getClientRects(),function(cr){ if(cr.width>1&&cr.height>1) obs.push({l:cr.left,r:cr.right,t:cr.top,b:cr.bottom,p:o[1]}) }) });
       return;
     }
+    if(o[0]==='#lbForm'){   /* the form is the same: a box per field and per word, not one big rectangle */
+      [].forEach.call(n.querySelectorAll('input,.lb-submit,.lb-or'),function(c){ var cr=c.getBoundingClientRect(); if(cr.width>1&&cr.height>1) obs.push({l:cr.left,r:cr.right,t:cr.top,b:cr.bottom,p:o[1]}) });
+      return;
+    }
     q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:o[1]});
   });
   {   /* the logo and each menu word get their own tight box (just the words), so it can float right up to them; "coming soon" only counts while it is showing */
