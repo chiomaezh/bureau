@@ -298,6 +298,13 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-form{transition:opacity .25s ease}
 .lb-form.dim{opacity:0;pointer-events:none}   /* fades out while a Directory/Calendar description is showing, so they never overlap */
 .lb-form input{font-family:var(--font-body);font-weight:300;font-size:15px;color:var(--lb-fg);background:transparent;border:0;border-bottom:1px solid var(--lb-line);border-radius:0;padding:8px 0;outline:0;width:100%}
+.lb-pwwrap{position:relative}
+.lb-pwwrap input{padding-right:30px}
+.lb-eye{position:absolute;right:0;top:50%;transform:translateY(-50%);width:24px;height:24px;padding:0;background:none;border:0;color:var(--lb-fg);opacity:.6;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lb-eye:hover,.lb-eye[aria-pressed=true]{opacity:1}
+.lb-eye svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.lb-eye .lb-eye-slash{display:block}
+.lb-eye[aria-pressed=true] .lb-eye-slash{display:none}   /* eye open = password showing; eye with a line through it = hidden */
 .lb-form input::placeholder{color:var(--lb-fg);opacity:.55}
 .lb-form input:focus{border-bottom-color:var(--lb-fg)}
 .lb-row{display:block;margin-top:4px;line-height:18px}   /* plain inline flow: "or" shares the buttons' text baseline whatever font loads */
@@ -417,7 +424,7 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
     <div class="lb-stage"><div class="lb-star" id="lbStar" aria-hidden="true"></div></div>
     <div class="lb-desc" id="lbDesc" aria-live="polite"><span id="lbDescT"></span><a class="lb-go" id="lbGo" href="#/directory" hidden>start your search →</a></div>
     <div class="lb-desc lb-desc2" id="lbDesc2" aria-hidden="true"><span id="lbDescT2"></span></div>
-    <form class="lb-form" id="lbForm" hidden autocomplete="on"><input type="email" name="email" id="lbUser" placeholder="email" autocomplete="email" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email"><input type="password" name="password" placeholder="password" autocomplete="current-password" aria-label="Password"><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbCreate">create an account</button><span class="lb-or">or</span><button type="submit" class="lb-go lb-submit">log in →</button></div><div class="lb-alt"><button type="button" class="lb-go lb-submit" id="lbForgot">forgot password?</button></div></form>
+    <form class="lb-form" id="lbForm" hidden autocomplete="on"><input type="email" name="email" id="lbUser" placeholder="email" autocomplete="email" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email"><div class="lb-pwwrap"><input type="password" name="password" id="lbPass" placeholder="password" autocomplete="current-password" aria-label="Password"><button type="button" class="lb-eye" id="lbEye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.5 7.7 5.2 12 5.2S20 7.5 22.5 12C20 16.5 16.3 18.8 12 18.8S4 16.5 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="lb-eye-slash" d="M3.5 3.5L20.5 20.5"/></svg></button></div><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbCreate">create an account</button><span class="lb-or">or</span><button type="submit" class="lb-go lb-submit">log in →</button></div><div class="lb-alt"><button type="button" class="lb-go lb-submit" id="lbForgot">forgot password?</button></div></form>
     <div class="lb-clockbox"><span class="lb-clock" id="lbClock"></span><button type="button" class="lb-mode" id="lbMode">Light mode</button></div>
   </div>
   <div class="lb-foot">
@@ -1066,6 +1073,10 @@ function showHome(on){
     } else { lbPin=null; d.classList.remove('on') }
   });
   form.addEventListener('submit',function(e){ e.preventDefault() });
+  $('lbEye').addEventListener('click',function(){
+    var pw=$('lbPass'), show=pw.type==='password'; pw.type=show?'text':'password';
+    this.setAttribute('aria-pressed',show?'true':'false'); this.setAttribute('aria-label',show?'Hide password':'Show password');
+  });
   $('lbGo').addEventListener('click',function(e){ e.preventDefault(); homeReturn=DIR; closeHome() });
   $('lbMenu').addEventListener('pointerover',say); $('lbMenu').addEventListener('focusin',say);
   $('lbMenu').addEventListener('pointerout',hush); $('lbMenu').addEventListener('focusout',hush);
