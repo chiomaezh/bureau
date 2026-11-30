@@ -872,10 +872,10 @@ function floatStep(t){
     var q;
     if(o[0].indexOf('lbDesc')>-1){   /* a description only blocks the star while it is showing, and only where its words actually are */
       if(!n.classList.contains('on')) return;
-      q=null; [].slice.call(n.children).forEach(function(c){ if(c.hidden) return; var cr=c.getBoundingClientRect(); if(cr.width<=0||cr.height<=0) return;
-        q=q?{left:Math.min(q.left,cr.left),right:Math.max(q.right,cr.right),top:Math.min(q.top,cr.top),bottom:Math.max(q.bottom,cr.bottom)}:{left:cr.left,right:cr.right,top:cr.top,bottom:cr.bottom} });
-      if(!q) return;
-      obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:o[1]}); return;
+      /* one box per line of words, so the star follows the real shape of the text (ragged edges, a short last line) and not one big rectangle */
+      [].slice.call(n.children).forEach(function(c){ if(c.hidden) return; var rg=document.createRange(); rg.selectNodeContents(c);
+        [].forEach.call(rg.getClientRects(),function(cr){ if(cr.width>1&&cr.height>1) obs.push({l:cr.left,r:cr.right,t:cr.top,b:cr.bottom,p:o[1]}) }) });
+      return;
     }
     q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:o[1]});
   });
@@ -884,7 +884,7 @@ function floatStep(t){
     [].forEach.call(document.querySelectorAll('.lb-menu .lb-name'),function(n){ var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:wide?22:16}) });
     [].forEach.call(document.querySelectorAll('.lb-menu .lb-meta'),function(n){ if(parseFloat(getComputedStyle(n).opacity)<.05) return; var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:wide?22:16}) });
   }
-  obs.forEach(function(o){ o.p*=.35 });   /* the gap it keeps from things it rebounds off: 65% smaller than before */
+  obs.forEach(function(o){ o.p*=.1225 });   /* the gap it keeps from things it rebounds off: 65% smaller, twice (so 12% of the original) */
   /* if words appear over the star, which side to leave by: the nearest side that is still inside the space (so it can never be pinned against an edge behind the words) */
   function exitSide(o,ax,ay,need){
     var c=[[-1,0,ax-(o.l-need),o.l-need>=sx+x0],[1,0,(o.r+need)-ax,o.r+need<=sx+x1],[0,-1,ay-(o.t-need),o.t-need>=sy+y0],[0,1,(o.b+need)-ay,o.b+need<=sy+y1]], best=null;
