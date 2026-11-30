@@ -293,11 +293,24 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-desc.just #lbDescT{text-align:justify;hyphens:auto}
 .lb-go{display:inline-block;margin-top:14px;font-family:var(--font-mono);font-style:normal;font-weight:300;font-size:12px;letter-spacing:1.4px;text-transform:lowercase;text-decoration:underline;text-underline-offset:3px}
 .lb-go[hidden]{display:none}
-.lb-form{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30ch;display:flex;flex-direction:column;gap:18px}
+.lb-form{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30ch;display:grid;grid-template-columns:minmax(0,1fr)}   /* the login fields and the two create-an-account steps sit in the same grid cell, so the form is always as tall as the tallest of them and nothing moves when you switch */
 .lb-form[hidden]{display:none}
 .lb-form{transition:opacity .25s ease}
 .lb-form.dim{opacity:0;pointer-events:none}   /* fades out while a Directory/Calendar description is showing, so they never overlap */
 .lb-form input{font-family:var(--font-body);font-weight:300;font-size:15px;color:var(--lb-fg);background:transparent;border:0;border-bottom:1px solid var(--lb-line);border-radius:0;padding:8px 0;outline:0;width:100%}
+.lb-step{grid-area:1/1;align-self:start;display:flex;flex-direction:column;gap:18px;border:0;padding:0;margin:0;min-width:0}
+.lb-step.off{visibility:hidden;pointer-events:none}   /* the inactive steps still take up room (same height) but cannot be seen, focused or clicked */
+.lb-q{font-family:var(--font-body);font-weight:300;font-size:15px;padding:8px 0;border-bottom:1px solid transparent;opacity:.55}   /* sits where a field would: same height as an input */
+.lb-choices{display:flex;align-items:center;gap:24px;margin-top:4px;line-height:18px}
+.lb-choice{position:relative;display:inline-block;cursor:pointer}
+.lb-form .lb-choice input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;padding:0;border:0;pointer-events:none}   /* real radio buttons (keyboard and validation for free), drawn as the words below */
+.lb-choice span{display:inline-block;margin:0 -7px;padding:1px 7px;font-family:var(--font-mono);font-weight:300;font-size:12px;line-height:16px;letter-spacing:1.4px;text-transform:lowercase;text-decoration:underline;text-underline-offset:3px}
+.lb-choice input:checked+span{background:var(--lb-fg);color:var(--lb-bg);text-decoration:none}
+.lb-choice input:focus-visible+span{outline:1px solid var(--lb-fg);outline-offset:2px}
+.lb-form input:not([type=radio]){line-height:20px;height:37px}   /* every field is exactly the same height, whatever is typed in it */
+@media(min-width:1001px){.lb-form input[type=password]:not(:placeholder-shown){padding-top:5px;padding-bottom:5px}}   /* the larger dots get the room they need inside that same height */
+.lb-form{--lb-dot-pc:23px}   /* PC: size of the text while the password is hidden, so each dot is close to the size of a letter; raise or lower to taste */
+@media(min-width:1001px){.lb-form input[type=password]:not(:placeholder-shown){font-size:var(--lb-dot-pc)}}   /* only while hidden dots are showing: the placeholder and the revealed letters stay the normal size */
 .lb-pwwrap{position:relative}
 .lb-pwwrap input{padding-right:30px}
 .lb-eye{position:absolute;right:0;top:50%;transform:translateY(-50%);width:24px;height:24px;padding:0;background:none;border:0;color:var(--lb-fg);opacity:.6;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -346,7 +359,8 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
   .lb-d{display:none}
   .lb-star{width:min(13.65vw,56px)}
   .lb-desc2{display:none}
-  .lb-form{left:var(--gutter);width:61.2vw;top:calc(44% - 64px);transform:translateY(-50%)}
+  .lb-form{left:var(--gutter);width:67.32vw;top:calc(44% - 64px);transform:translateY(-50%)}   /* 10% wider than before: room for 16 dots */
+  .lb-form input[type=password]:not(:placeholder-shown){width:111.12%;transform:scale(.9);transform-origin:left bottom}   /* dots 10% smaller. Scaled rather than given a smaller font so the field stays at 16px and iPhones do not zoom in on it */
   .lb-row{flex-wrap:nowrap;white-space:nowrap}
   .lb-form input{font-size:16px}
   .lb-desc,.lb-desc.just{left:var(--gutter);width:50vw;min-height:12em;top:calc(44% - 64px);bottom:auto;transform:translateY(-50%);justify-content:center;font-size:14px;line-height:1.55}
@@ -424,7 +438,7 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
     <div class="lb-stage"><div class="lb-star" id="lbStar" aria-hidden="true"></div></div>
     <div class="lb-desc" id="lbDesc" aria-live="polite"><span id="lbDescT"></span><a class="lb-go" id="lbGo" href="#/directory" hidden>start your search →</a></div>
     <div class="lb-desc lb-desc2" id="lbDesc2" aria-hidden="true"><span id="lbDescT2"></span></div>
-    <form class="lb-form" id="lbForm" hidden autocomplete="on"><input type="email" name="email" id="lbUser" placeholder="email" autocomplete="email" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email"><div class="lb-pwwrap"><input type="password" name="password" id="lbPass" placeholder="password" autocomplete="current-password" aria-label="Password"><button type="button" class="lb-eye" id="lbEye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.5 7.7 5.2 12 5.2S20 7.5 22.5 12C20 16.5 16.3 18.8 12 18.8S4 16.5 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="lb-eye-slash" d="M3.5 3.5L20.5 20.5"/></svg></button></div><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbCreate">create an account</button><span class="lb-or">or</span><button type="submit" class="lb-go lb-submit">log in →</button></div><div class="lb-alt"><button type="button" class="lb-go lb-submit" id="lbForgot">forgot password?</button></div></form>
+    <form class="lb-form" id="lbForm" hidden autocomplete="on" data-step="login"><fieldset class="lb-step" data-step="login"><input type="email" name="email" id="lbUser" placeholder="email" autocomplete="email" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email"><div class="lb-pwwrap"><input type="password" name="password" id="lbPass" placeholder="password" autocomplete="current-password" aria-label="Password"><button type="button" class="lb-eye" id="lbEye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.5 7.7 5.2 12 5.2S20 7.5 22.5 12C20 16.5 16.3 18.8 12 18.8S4 16.5 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="lb-eye-slash" d="M3.5 3.5L20.5 20.5"/></svg></button></div><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbCreate">create an account</button><span class="lb-or">or</span><button type="submit" class="lb-go lb-submit">log in →</button></div><div class="lb-alt"><button type="button" class="lb-go lb-submit" id="lbForgot">forgot password?</button></div></fieldset><fieldset class="lb-step off" data-step="su1" disabled><input type="email" name="email" id="lbSuEmail" placeholder="email" autocomplete="email" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email" required><div class="lb-pwwrap"><input type="password" name="new-password" id="lbSuPass" placeholder="password" autocomplete="new-password" aria-label="Password" minlength="8" required><button type="button" class="lb-eye" id="lbEye2" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.5 7.7 5.2 12 5.2S20 7.5 22.5 12C20 16.5 16.3 18.8 12 18.8S4 16.5 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="lb-eye-slash" d="M3.5 3.5L20.5 20.5"/></svg></button></div><div class="lb-pwwrap"><input type="password" name="confirm-password" id="lbSuPass2" placeholder="confirm password" autocomplete="new-password" aria-label="Confirm password" required><button type="button" class="lb-eye" id="lbEye3" aria-label="Show confirm password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.5 7.7 5.2 12 5.2S20 7.5 22.5 12C20 16.5 16.3 18.8 12 18.8S4 16.5 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="lb-eye-slash" d="M3.5 3.5L20.5 20.5"/></svg></button></div><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbSuBack">back to login</button><span class="lb-or">or</span><button type="button" class="lb-go lb-submit" id="lbSuNext">next →</button></div></fieldset><fieldset class="lb-step off" data-step="su2" disabled><div class="lb-q" id="lbSuQ">business or individual?</div><div class="lb-choices" role="radiogroup" aria-labelledby="lbSuQ"><label class="lb-choice"><input type="radio" name="kind" value="business" required><span>business</span></label><label class="lb-choice"><input type="radio" name="kind" value="individual"><span>individual</span></label></div><input type="text" name="name" id="lbSuName" placeholder="name" autocomplete="name" aria-label="Name" required><div class="lb-row"><button type="submit" class="lb-go lb-submit" id="lbSuSubmit">submit →</button></div></fieldset></form>
     <div class="lb-clockbox"><span class="lb-clock" id="lbClock"></span><button type="button" class="lb-mode" id="lbMode">Light mode</button></div>
   </div>
   <div class="lb-foot">
@@ -885,7 +899,7 @@ function floatStep(t){
       return;
     }
     if(o[0]==='#lbForm'){   /* the form is the same: a box per field and per word, not one big rectangle */
-      [].forEach.call(n.querySelectorAll('input,.lb-submit,.lb-or'),function(c){ var cr=c.getBoundingClientRect(); if(cr.width>1&&cr.height>1) obs.push({l:cr.left,r:cr.right,t:cr.top,b:cr.bottom,p:o[1]}) });
+      [].forEach.call(n.querySelectorAll('input,.lb-submit,.lb-or,.lb-q,.lb-choice span'),function(c){ if(getComputedStyle(c).visibility==='hidden') return; var cr=c.getBoundingClientRect(); if(cr.width>1&&cr.height>1) obs.push({l:cr.left,r:cr.right,t:cr.top,b:cr.bottom,p:o[1]}) });
       return;
     }
     q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:o[1]});
@@ -1039,7 +1053,7 @@ function showHome(on){
   var d2=$('lbDesc2');
   var form=$('lbForm'), ITEMS=['lbAbout','lbDir','lbCal','lbLogin3'];
   function setSel(id){ ITEMS.forEach(function(k){ var el=$(k); el.classList.toggle('sel',k===id); el.setAttribute('aria-expanded',k===id?'true':'false') }) }
-  window.lbClearSel=function(){ setSel(null); form.hidden=true; form.classList.remove('dim'); d2.classList.remove('on') };
+  window.lbClearSel=function(){ setSel(null); form.hidden=true; form.classList.remove('dim'); d2.classList.remove('on'); lbStep('login') };
   var formHover=false;   /* PC: with About open, hovering Log in previews the form */
   function say(e){ if(narrow())return; var b=e.target.closest('.lb-item');
     if(formHover&&(!b||b.id!=='lbLogin3')){ form.hidden=true; formHover=false }
@@ -1061,7 +1075,7 @@ function showHome(on){
     if(b.id==='lbLogin3'){
       if(formHover){ formHover=false; was=false; form.hidden=true }   /* click on a previewed form: now it is chosen */
       lbPin=null; d.classList.remove('on'); d2.classList.remove('on');
-      setSel(was?null:b.id); form.hidden=was;
+      setSel(was?null:b.id); form.hidden=was; if(!was) lbStep('login');   /* always opens on the login fields */
       if(!was&&!narrow()) setTimeout(function(){ $('lbUser').focus({preventScroll:true}) },30);
       return;
     }
@@ -1072,7 +1086,47 @@ function showHome(on){
       if(was){ lbPin=null; d.classList.remove('on') } else { lbPin=b.id; showDesc(b) }
     } else { lbPin=null; d.classList.remove('on') }
   });
-  form.addEventListener('submit',function(e){ e.preventDefault() });
+  /* ── create an account ──
+     Log in, step 1 (email, password, confirm) and step 2 (business or individual, name) are stacked in the same spot; only one is live at a time. */
+  function lbStep(n){
+    [].forEach.call(form.querySelectorAll('.lb-step'),function(s){ var on=s.getAttribute('data-step')===n; s.disabled=!on; s.classList.toggle('off',!on) });
+    form.setAttribute('data-step',n);
+  }
+  function lbFocus(n){ if(narrow()) return; setTimeout(function(){ var f=form.querySelector('.lb-step[data-step="'+n+'"] input'); if(f) f.focus({preventScroll:true}) },30) }
+  function stepOk(n){ var ok=true; [].some.call(form.querySelectorAll('.lb-step[data-step="'+n+'"] input'),function(i){ if(i.reportValidity()) return false; ok=false; return true }); return ok }
+  var suP=$('lbSuPass'), suC=$('lbSuPass2');
+  function same(){ suC.setCustomValidity(suC.value&&suC.value!==suP.value?'Passwords do not match':'') }
+  suP.addEventListener('input',same); suC.addEventListener('input',same);
+  $('lbCreate').addEventListener('click',function(){ carry(true); lbStep('su1'); lbFocus('su1') });
+  $('lbSuBack').addEventListener('click',function(){ carry(false); lbStep('login'); lbFocus('login') });
+  $('lbSuNext').addEventListener('click',function(){ same(); if(stepOk('su1')){ lbStep('su2'); lbFocus('su2') } });
+  function eye(btn,inp,word){ btn.addEventListener('click',function(){   /* each password field has its own eye */
+    var show=inp.type==='password'; inp.type=show?'text':'password';
+    this.setAttribute('aria-pressed',show?'true':'false'); this.setAttribute('aria-label',(show?'Hide ':'Show ')+word);
+  }) }
+  eye($('lbEye2'),suP,'password'); eye($('lbEye3'),suC,'confirm password');
+  /* what they have typed in the email and password fields travels with them between log in and create an account */
+  var liU=$('lbUser'), liP=$('lbPass'), suE=$('lbSuEmail');
+  function link(a,b,cb){ a.addEventListener('input',function(){ b.value=a.value; if(cb) cb() }); b.addEventListener('input',function(){ a.value=b.value }) }
+  link(liU,suE); link(liP,suP,same);
+  function carry(toSignup){ if(toSignup){ suE.value=liU.value; suP.value=liP.value } else { liU.value=suE.value; liP.value=suP.value } same() }
+  [].forEach.call(form.querySelectorAll('input[name="kind"]'),function(r){   /* the name field follows the choice */
+    r.addEventListener('change',function(){ var biz=r.value==='business', nm=$('lbSuName');
+      nm.placeholder=biz?'company name':'name'; nm.setAttribute('aria-label',biz?'Company name':'Name'); nm.setAttribute('autocomplete',biz?'organization':'name'); nm.name=biz?'company':'name' });
+  });
+  form.addEventListener('keydown',function(e){   /* Enter does the live step's main action (the hidden login button would otherwise swallow it) */
+    if(e.key!=='Enter'||e.target.tagName!=='INPUT') return;
+    var st=form.getAttribute('data-step');
+    if(st==='su1'){ e.preventDefault(); $('lbSuNext').click() }
+    else if(st==='su2'){ e.preventDefault(); if(form.requestSubmit) form.requestSubmit($('lbSuSubmit')); else $('lbSuSubmit').click() }
+  });
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(form.getAttribute('data-step')!=='su2') return;
+    /* nothing to send it to yet: listen for this event when the account service exists */
+    var kind=form.querySelector('input[name="kind"]:checked');
+    window.dispatchEvent(new CustomEvent('bureau:signup',{detail:{email:$('lbSuEmail').value,password:suP.value,kind:kind?kind.value:'',name:$('lbSuName').value}}));
+  });
   $('lbEye').addEventListener('click',function(){
     var pw=$('lbPass'), show=pw.type==='password'; pw.type=show?'text':'password';
     this.setAttribute('aria-pressed',show?'true':'false'); this.setAttribute('aria-label',show?'Hide password':'Show password');
