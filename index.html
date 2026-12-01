@@ -299,6 +299,8 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-form.dim{opacity:0;pointer-events:none}   /* fades out while a Directory/Calendar description is showing, so they never overlap */
 .lb-form input{font-family:var(--font-body);font-weight:300;font-size:15px;color:var(--lb-fg);background:transparent;border:0;border-bottom:1px solid var(--lb-line);border-radius:0;padding:8px 0;outline:0;width:100%}
 .lb-step{grid-area:1/1;align-self:start;display:flex;flex-direction:column;gap:18px;border:0;padding:0;margin:0;min-width:0}
+.lb-form.fit .lb-step:not([data-step="login"]){gap:0;justify-content:space-between}   /* create-an-account steps: first row stays put, last row lands exactly where "forgot password?" is, and the fields in between are spaced evenly (see lbFit) */
+.lb-step:not([data-step="login"])>*{position:relative}
 .lb-step.off{visibility:hidden;pointer-events:none}   /* the inactive steps still take up room (same height) but cannot be seen, focused or clicked */
 .lb-q{font-family:var(--font-body);font-weight:300;font-size:15px;white-space:nowrap;padding:8px 0;border-bottom:1px solid transparent;color:var(--lb-fg)}   /* sits where a field would: same height as an input */
 .lb-choices{display:flex;align-items:center;gap:24px;margin-top:4px;line-height:18px}
@@ -1116,6 +1118,32 @@ function showHome(on){
     r.addEventListener('change',function(){ var biz=r.value==='business', nm=$('lbSuName');
       nm.placeholder=biz?'company name':'name'; nm.setAttribute('aria-label',biz?'Company name':'Name'); nm.setAttribute('autocomplete',biz?'organization':'name'); nm.name=biz?'company':'name' });
   });
+  /* The login fields set the height the create-an-account steps are squeezed into, so their last buttons sit level with "forgot password?".
+     The form itself keeps the height of the tallest step, so the fields at the top do not move. */
+  function lbFit(){
+    if(!form.offsetWidth) return;
+    var st=form.querySelectorAll('.lb-step'), L, H=0, i;
+    form.classList.remove('fit'); form.style.minHeight='';
+    for(i=0;i<st.length;i++) st[i].style.height='';
+    L=st[0].offsetHeight;
+    for(i=0;i<st.length;i++) H=Math.max(H,st[i].offsetHeight);
+    form.style.minHeight=H+'px';
+    for(i=1;i<st.length;i++) st[i].style.height=L+'px';
+    form.classList.add('fit');
+    /* Rows are then placed by their visible centres: the first stays where it is, the last sits level with "forgot password?", the ones between are spaced evenly. */
+    var mid=function(el){ var r=el.getBoundingClientRect(); return (r.top+r.bottom)/2 }, fg=form.querySelector('.lb-alt .lb-submit');
+    [].forEach.call(form.querySelectorAll('.lb-step:not([data-step="login"])'),function(step){
+      var rows=[].slice.call(step.children), n=rows.length-1, k, c0, cF, btn=rows[n].querySelector('.lb-submit');
+      rows.forEach(function(r){ r.style.top='' });
+      if(!fg||!btn||n<2) return;
+      c0=mid(rows[0]); cF=mid(fg);
+      for(k=1;k<n;k++) rows[k].style.top=(c0+k*(cF-c0)/n-mid(rows[k]))+'px';
+      rows[n].style.top=(cF-mid(btn))+'px';
+    });
+  }
+  if(window.ResizeObserver){ var fitRO=new ResizeObserver(lbFit); fitRO.observe(form); fitRO.observe(form.querySelector('.lb-step')) }
+  window.addEventListener('resize',lbFit);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(lbFit);
   form.addEventListener('keydown',function(e){   /* Enter does the live step's main action (the hidden login button would otherwise swallow it) */
     if(e.key!=='Enter'||e.target.tagName!=='INPUT') return;
     var st=form.getAttribute('data-step');
