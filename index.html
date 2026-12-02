@@ -262,7 +262,7 @@ html.lb-boot.lb-pagelight .lightbox-overlay{--lb-bg:var(--bg);--lb-fg:var(--text
 html.lb-open,html.lb-open body{overflow:hidden;background:#170006}
 html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 /* phone: while the lightbox is open the page behind it is hidden (layout and scroll position kept), so nothing can peek out below the lightbox / under the iPhone toolbar */
-@media(max-width:1000px){html.lb-open body>*:not(#home){visibility:hidden}}
+@media(max-width:1000px){html.lb-open body>*:not(#home):not(#wall){visibility:hidden}}
 /* the lightbox is as tall as the whole screen (so its colour fills under the iPhone toolbar); the bottom padding lifts the content back up above the toolbar so the footer keeps its place */
 @supports(height:100lvh){.lightbox-overlay{box-sizing:border-box;bottom:auto;height:calc(100lvh + 12px);padding-bottom:calc(100lvh - 100svh + 12px)}   /* 12px overshoot so no hairline of the page shows at the bottom; padding matches so the content does not move */}
 .lightbox-overlay.lb-light{--lb-bg:var(--bg);--lb-fg:var(--text);--lb-line:rgba(33,29,29,.35)}
@@ -337,6 +337,16 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-item.sel .lb-name{background-size:100% 1px}
 .lb-login-li{display:block}
 .lb-desc.on{opacity:1}
+/* weekly search limit: the lightbox opens in wine with a short message and a membership interest form */
+#wall{--lb-bg:#170006;--lb-fg:#FAFBE3;--lb-line:rgba(250,251,227,.35)}
+#wall .lb-top .lb-pw{margin-left:auto;margin-right:42px}
+.wall-body{flex:1 1 0;min-height:0;display:grid;place-items:center;padding:0 var(--gutter);border-top:.5px solid var(--lb-line);overflow:hidden}
+.wall-in{width:min(100%,520px)}
+.wall-msg{font-family:var(--font-body);font-weight:400;font-size:28px;line-height:1.3;font-style:normal;margin:0 0 22px}   /* same face and weight as the footer text, larger, upright */
+.wall-sub{font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5;margin:0 0 26px;max-width:34ch}
+#wall .wall-form{position:static;left:auto;top:auto;transform:none;width:min(100%,34ch)}
+#wall .wall-form .lb-row{margin-top:14px}
+.wall-thanks{font-family:var(--font-body);font-weight:400;font-size:18px;line-height:1.4;margin:0}
 .lb-desc.on a.lb-mail{pointer-events:auto;font-style:normal;color:inherit;text-decoration:underline;text-underline-offset:3px}
 .lb-nav{align-self:start;display:flex;justify-content:center;padding-top:20px}
 .lb-login{writing-mode:vertical-rl;white-space:nowrap;font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1.6px;text-transform:uppercase;padding:0}
@@ -367,6 +377,8 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
   .lb-d{display:none}
   .lb-star{width:min(13.65vw,56px)}
   .lb-desc2{display:none}
+  .wall-msg{font-size:22px}
+  #wall .wall-in{align-self:center}
   .lightbox-overlay{overscroll-behavior:none}
 }
 @media(max-width:1000px) and (orientation:portrait){   /* phone, upright: the lightbox never scrolls; everything is sized to fit the screen */
@@ -465,6 +477,28 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
   </div>
 </div>
 
+<!-- ═══ Weekly search limit: opens in wine in place of the results ═══ -->
+<div class="lightbox-overlay" id="wall" tabindex="-1" role="dialog" aria-modal="true" aria-label="Search limit" aria-hidden="true">
+  <div class="lb-top">
+    <span class="lb-tag">A resource for consumer enterprise and luxury</span>
+    <span class="lb-pw">Powered by <a href="https://www.sabi.london" target="_blank" rel="noopener">sabi.london</a></span>
+    <button type="button" class="lb-close" id="wallClose"><span>Close</span><i aria-hidden="true">×</i></button>
+  </div>
+  <div class="wall-body">
+    <div class="wall-in">
+      <p class="wall-msg">You’ve reached this week’s search limit. Searches renew on Sunday.</p>
+      <p class="wall-sub">Register your interest in a paid membership for unlimited searches.</p>
+      <form class="lb-form wall-form" id="wallForm" autocomplete="on"><input type="email" name="email" id="wallEmail" placeholder="email" autocomplete="email" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email" required><div class="lb-row"><button type="submit" class="lb-go lb-submit">register interest →</button></div></form>
+      <p class="wall-thanks" id="wallThanks" hidden>Thank you, we’ll be in touch.</p>
+    </div>
+  </div>
+  <div class="lb-foot">
+    <div>
+      <p>+bureau is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling</p>
+      <p class="c">© 2026 SABI LDN</p>
+    </div>
+  </div>
+</div>
 
 <footer class="foot">
   <div>
@@ -489,6 +523,7 @@ var CONFIG = {
   PAGE_SIZE: 10,
   MAX_BOOKMARKS: 50
 };
+var FREE_SEARCHES=5;   /* searches per week before the membership wall */
 var DIR='#/directory';   /* the directory's own address; '#/' is the +bureau homepage */
 
 var CATS = ['Public Relations & Communications', 'Media', 'Creative Content & Production', 'Events', 'Space', 'Networking & Community', 'Human Resources & Education', 'Consulting & Mentoring', 'Consumer & Market Insights', 'Sales & Merchandising', 'Curation & Sourcing', 'Finance', 'Legal', 'Environment & Sustainability'];
@@ -715,7 +750,36 @@ function toggle(type,v){
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-type]'); if(!b||b.disabled)return;
   if(b.closest('#v-search')) toggle(b.dataset.type,b.dataset.v);
-  else if(b.closest('#resultsBox')&&b.classList.contains('chip')) { toggle(b.dataset.type,b.dataset.v); if(keys(selCats).length>=CONFIG.MIN_CATEGORIES){ shown=CONFIG.PAGE_SIZE; renderResults(); } else location.hash=DIR; }
+  else if(b.closest('#resultsBox')&&b.classList.contains('chip')) { var sc=Object.assign({},selCats), st=Object.assign({},selTags); toggle(b.dataset.type,b.dataset.v); if(keys(selCats).length>=CONFIG.MIN_CATEGORIES){ if(!searchAllowed()){ selCats=sc; selTags=st; saveSel(); renderSearch(); showWall(true); return } shown=CONFIG.PAGE_SIZE; renderResults(); } else location.hash=DIR; }
+});
+/* ═══ Weekly search limit ═══
+   A search is a distinct set of categories and tags. The same set again in the same week is free (going back, reloading,
+   reopening); a new set uses one of the FREE_SEARCHES. The week starts on Sunday 00:00 in the visitor's own time zone.
+   The count is kept in this browser (there are no accounts yet), so it is a soft limit. */
+function weekStart(){ var d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-d.getDay()); return d.getTime() }
+function searchAllowed(){
+  var w=weekStart(), s=null, k=keys(selCats).sort().join('~')+'|'+keys(selTags).sort().join('~');
+  try{ s=JSON.parse(localStorage.getItem('bureau.searches')||'null') }catch(e){ s=window.__srch||null }
+  if(!s||s.w!==w) s={w:w,k:[]};
+  if(s.k.indexOf(k)>-1) return true;
+  if(s.k.length>=FREE_SEARCHES) return false;
+  s.k.push(k); window.__srch=s; try{ localStorage.setItem('bureau.searches',JSON.stringify(s)) }catch(e){}
+  return true;
+}
+function showWall(on){
+  var w=$('wall'); w.classList.toggle('on',on); w.setAttribute('aria-hidden',on?'false':'true');
+  document.documentElement.classList.toggle('lb-open',on);
+  if(on){ $('wallForm').hidden=false; $('wallThanks').hidden=true; $('wallForm').reset(); setTimeout(function(){ w.focus({preventScroll:true}) },60) }
+}
+$('wallClose').addEventListener('click',function(){ if(location.hash==='#/limit') location.hash=DIR; else showWall(false) });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('wall').classList.contains('on')){ if(location.hash==='#/limit') location.hash=DIR; else showWall(false) } });
+$('wallForm').addEventListener('submit',function(e){
+  e.preventDefault(); var em=$('wallEmail').value.trim(); if(!em) return;
+  var list=[]; try{ list=JSON.parse(localStorage.getItem('bureau.interest')||'[]') }catch(x){}
+  list.push({email:em,at:new Date().toISOString()}); try{ localStorage.setItem('bureau.interest',JSON.stringify(list)) }catch(x){}
+  /* nothing to send it to yet: listen for this event when the membership list exists */
+  window.dispatchEvent(new CustomEvent('bureau:interest',{detail:{email:em}}));
+  $('wallForm').hidden=true; $('wallThanks').hidden=false;
 });
 /* ═══ "See results" transition: the SABI asterisk spins (gently speeding up) for 1.3s under the header, slowing to a stop, then fades out to the results ═══ */
 var loading=false;
@@ -745,6 +809,7 @@ function showLoader(done){
 }
 $('goBtn').addEventListener('click',function(){
   if($('goBtn').disabled||loading) return;
+  if(!searchAllowed()){ showWall(true); return }
   loading=true;
   showLoader(function(){ newSeed(); shown=CONFIG.PAGE_SIZE; location.hash='#/results'; loading=false });
 });
@@ -1187,6 +1252,12 @@ function showHome(on){
 function route(){
   saveSel();
   var h=location.hash, m, wasHome=$('home').classList.contains('on');
+  if(h==='#/limit'){   /* preview of the search-limit lightbox: open index.html#/limit */
+    if(underHash===null){ renderSearch(); document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')}); document.body.classList.add('is-search'); $('v-search').classList.add('on'); underHash=DIR }
+    if(wasHome) showHome(false);
+    showWall(true); return;
+  }
+  if($('wall').classList.contains('on')) showWall(false);
   if(isHomeHash(h)){
     var firstOpen=(underHash===null);
     if(underHash===null){ renderSearch(); document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')}); document.body.classList.add('is-search'); $('v-search').classList.add('on'); underHash=DIR; }
