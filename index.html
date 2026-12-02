@@ -294,6 +294,7 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 @keyframes lbSpin{to{transform:rotate(360deg)}}
 .lb-desc{position:absolute;left:50%;top:50%;transform:translateY(-50%);width:30ch;min-height:16em;display:flex;flex-direction:column;justify-content:center;text-align:left;color:var(--lb-fg);font-style:italic;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5;opacity:0;transition:opacity .25s ease;pointer-events:none}
 #lbDescT{display:block}
+.lb-nw{white-space:nowrap}
 .lb-desc.just{left:var(--gutter);top:auto;transform:none;bottom:var(--ab-bottom,40%);width:36ch;min-height:0;justify-content:flex-end}   /* PC: the About text sits a good distance above the menu (set in placeAbout) */
 .lb-desc.just #lbDescT{text-align:justify;hyphens:auto}
 .lb-go{display:inline-block;margin-top:14px;font-family:var(--font-mono);font-style:normal;font-weight:300;font-size:12px;letter-spacing:1.4px;text-transform:lowercase;text-decoration:underline;text-underline-offset:3px}
@@ -473,7 +474,7 @@ html.wall-open.wall-light,html.wall-open.wall-light body{background:#FAFBE3}
         <li><button type="button" class="lb-item" id="lbDir" data-desc="A curated directory of people, companies, services and resources to support consumer brands in the masstige to luxury segment."><span class="lb-name">Directory</span></button><p class="lb-d">Find companies, services and resources across consumer enterprise and luxury.</p></li>
         <li><button type="button" class="lb-item" id="lbCal" aria-disabled="true" data-desc="A calendar for the major global events and key dates across the consumer industries."><span class="lb-name">Calendar</span><span class="lb-meta">Coming soon</span></button><p class="lb-d">A calendar of the industry’s events, launches and key dates.</p></li>
         <li class="lb-login-li"><button type="button" class="lb-item lb-loginitem" id="lbLogin3"><span class="lb-name">Log in</span></button></li>
-        <li><button type="button" class="lb-item" id="lbContact" data-desc="Send enquiries and feedback to office@sabi.london"><span class="lb-name">Contact</span></button></li>
+        <li><button type="button" class="lb-item" id="lbContact" data-desc="Send questions, feedback, and support queries to office@sabi.london"><span class="lb-name">Contact</span></button></li>
       </ul>
     </div>
     <div class="lb-stage"><div class="lb-star" id="lbStar" aria-hidden="true"></div></div>
@@ -1151,7 +1152,9 @@ function showHome(on){
   function descText(el,b){   /* the email in the Contact text is a mail link */
     var t=b.getAttribute('data-desc'), m='office@sabi.london', i=t.indexOf(m);
     if(i<0){ el.textContent=t; return }
-    el.textContent=t.slice(0,i); var a=document.createElement('a'); a.className='lb-mail'; a.href='mailto:'+m; a.textContent=m; el.appendChild(a);
+    /* the sentence stays on one line, the email goes on the line below */
+    el.textContent=''; var pre=document.createElement('span'); pre.className='lb-nw'; pre.textContent=t.slice(0,i).replace(/\s+$/,''); el.appendChild(pre); el.appendChild(document.createElement('br'));
+    var a=document.createElement('a'); a.className='lb-mail'; a.href='mailto:'+m; a.textContent=m; el.appendChild(a);
   }
   function showDesc(b){
     descText($('lbDescT'),b);
