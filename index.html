@@ -295,7 +295,7 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-desc{position:absolute;left:50%;top:50%;transform:translateY(-50%);width:30ch;min-height:16em;display:flex;flex-direction:column;justify-content:center;text-align:left;color:var(--lb-fg);font-style:italic;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5;opacity:0;transition:opacity .25s ease;pointer-events:none}
 #lbDescT{display:block}
 .lb-nw{white-space:nowrap}
-.lb-desc.just{left:var(--gutter);top:auto;transform:none;bottom:var(--ab-bottom,40%);width:36ch;min-height:0;justify-content:flex-end}   /* PC: the About text sits a good distance above the menu (set in placeAbout) */
+.lb-desc.just{left:var(--gutter);top:auto;transform:none;bottom:var(--ab-bottom,40%);width:var(--ab-w,36ch);min-height:0;justify-content:flex-end}   /* PC: the About text sits a good distance above the menu (set in placeAbout) */
 .lb-desc.just #lbDescT{text-align:justify;hyphens:auto}
 .lb-go{display:inline-block;margin-top:14px;font-family:var(--font-mono);font-style:normal;font-weight:300;font-size:12px;letter-spacing:1.4px;text-transform:lowercase;text-decoration:underline;text-underline-offset:3px}
 .lb-go[hidden]{display:none}
@@ -1163,10 +1163,15 @@ function showHome(on){
     d.classList.add('on'); placeAbout();
   }
   function placeAbout(){
-    if(narrow()||!d.classList.contains('just')){ d.style.removeProperty('--ab-bottom'); return }
-    var body=document.querySelector('.lb-body').getBoundingClientRect(), mt=document.querySelector('.lb-menu').getBoundingClientRect().top, lg=document.querySelector('.lb-logo').getBoundingClientRect().bottom, th=$('lbDescT').offsetHeight;
-    var gap=Math.max(24,Math.min(55,mt-th-lg-16));
-    d.style.setProperty('--ab-bottom',Math.round(body.bottom-mt+gap)+'px');
+    if(narrow()||!d.classList.contains('just')){ d.style.removeProperty('--ab-bottom'); d.style.removeProperty('--ab-w'); return }
+    /* the paragraph is centred in the space between the logo and the top of the menu; if that space is tight (short window,
+       five menu links) the box widens a little, up to 48ch, so it sets in fewer lines and still has air above and below */
+    var body=document.querySelector('.lb-body').getBoundingClientRect(), mt=document.querySelector('.lb-menu').getBoundingClientRect().top, lg=document.querySelector('.lb-logo').getBoundingClientRect().bottom;
+    var w=36, th; d.style.setProperty('--ab-w',w+'ch');
+    th=$('lbDescT').offsetHeight;
+    while(w<48 && (mt-lg-th)<56){ w+=2; d.style.setProperty('--ab-w',w+'ch'); th=$('lbDescT').offsetHeight }
+    var free=Math.max(0,mt-lg-th);
+    d.style.setProperty('--ab-bottom',Math.round(body.bottom-mt+free/2)+'px');
   }
   addEventListener('resize',placeAbout);
   var d2=$('lbDesc2');
