@@ -503,7 +503,7 @@ html.wall-open.wall-light,html.wall-open.wall-light body{background:#FAFBE3}
   <div class="lb-top">
     <span class="lb-tag">A resource for consumer enterprise and luxury</span>
     <span class="lb-pw"><span class="pw-ph">The Directory, </span>Powered by <a href="https://www.sabi.london" target="_blank" rel="noopener">sabi.london</a></span>
-    <button type="button" class="menu-btn" id="wallMenu"><span>Close</span><i aria-hidden="true">×</i></button>
+    <button type="button" class="menu-btn" id="wallClose"><span>Close</span><i aria-hidden="true">×</i></button>
   </div>
   <div class="lb-body">
     <div class="lb-left"><div class="lb-logo">+bureau</div></div>
@@ -799,10 +799,10 @@ function showWall(on){
   if(on){
     wallLight(false);   /* the limit lightbox always opens wine */
     $('wallForm').hidden=false; $('wallThanks').hidden=true; $('wallForm').reset(); $('wallName').placeholder='company name'; $('wallName').setAttribute('aria-label','Company name');
-    wallTick(); wallT=setInterval(wallTick,1000); alignMark('wallMenu'); setTimeout(function(){ w.focus({preventScroll:true}) },60);
+    wallTick(); wallT=setInterval(wallTick,1000); alignMark('wallClose'); setTimeout(function(){ w.focus({preventScroll:true}) },60);
   }
 }
-$('wallMenu').addEventListener('click',openHome);
+$('wallClose').addEventListener('click',openHome);
 $('wallMode').addEventListener('click',function(){
   wallLight(!$('wall').classList.contains('lb-light'));
 });
@@ -1135,7 +1135,7 @@ function floatStep(t){
   floatRaf=requestAnimationFrame(floatStep);
 }
 /* the × on Close and the + on Menu: centre each on the middle of the capital letters (measured from the real font, so it holds whichever font loads) */
-function alignClose(){ ['homeClose','menuBtn','wallMenu'].forEach(alignMark) }
+function alignClose(){ ['homeClose','menuBtn','wallClose'].forEach(alignMark) }
 function alignMark(id){
   try{
     var b=$(id); if(!b||!b.getBoundingClientRect().width) return;
