@@ -806,7 +806,7 @@ $('wallMenu').addEventListener('click',openHome);
 $('wallMode').addEventListener('click',function(){
   wallLight(!$('wall').classList.contains('lb-light'));
 });
-document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('wall').classList.contains('on')){ if(location.hash==='#/limit') location.hash=DIR; else showWall(false) } });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('wall').classList.contains('on')){ showWall(false) } });
 [].forEach.call(document.querySelectorAll('#wallForm input[name="wkind"]'),function(r){   /* the name field follows the choice, as in create an account */
   r.addEventListener('change',function(){ var biz=r.value==='business', nm=$('wallName');
     nm.placeholder=biz?'company name':'first name'; nm.setAttribute('aria-label',biz?'Company name':'First name'); nm.setAttribute('autocomplete',biz?'organization':'given-name'); nm.name=biz?'company':'first-name' });
@@ -1321,11 +1321,6 @@ function showHome(on){
 function route(){
   saveSel();
   var h=location.hash, m, wasHome=$('home').classList.contains('on');
-  if(h==='#/limit'){   /* preview of the search-limit lightbox: open index.html#/limit */
-    if(underHash===null){ renderSearch(); document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')}); document.body.classList.add('is-search'); $('v-search').classList.add('on'); underHash=DIR }
-    if(wasHome) showHome(false);
-    showWall(true); return;
-  }
   if($('wall').classList.contains('on')) showWall(false);
   if(isHomeHash(h)){
     var firstOpen=(underHash===null);
