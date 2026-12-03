@@ -253,10 +253,10 @@ body.is-search main,body.is-search .view.on{min-height:0}
 @media(max-width:1000px){.strip{font-size:12.5px;letter-spacing:1.4px;justify-items:start;text-align:left}.strip .s1{display:none}.strip .s2{animation:none;opacity:1;visibility:visible}}
 
 .lightbox-overlay{position:fixed;inset:0;z-index:100;--lb-bg:var(--dark);--lb-fg:var(--bg);--lb-line:rgba(250,251,227,.35);background:var(--lb-bg);color:var(--lb-fg);font-family:var(--font-mono);font-weight:300;display:flex;flex-direction:column;overflow:hidden;visibility:hidden;clip-path:inset(0 0 100% 0);transition:clip-path .5s cubic-bezier(.7,0,.2,1),visibility 0s .5s}
-html.lb-boot .lightbox-overlay{visibility:visible;clip-path:inset(0 0 0 0)}
-html.lb-boot .lightbox-overlay,html.lb-boot .lightbox-overlay *{transition:none!important}
-html.lb-boot .lb-body,html.lb-boot .lb-foot{opacity:1}
-html.lb-boot.lb-pagelight .lightbox-overlay{--lb-bg:var(--bg);--lb-fg:var(--text);--lb-line:rgba(33,29,29,.35)}
+html.lb-boot #home{visibility:visible;clip-path:inset(0 0 0 0)}   /* only the homepage lightbox: the search-limit one must never show on arrival */
+html.lb-boot #home,html.lb-boot #home *{transition:none!important}
+html.lb-boot #home .lb-body,html.lb-boot #home .lb-foot{opacity:1}
+html.lb-boot.lb-pagelight #home{--lb-bg:var(--bg);--lb-fg:var(--text);--lb-line:rgba(33,29,29,.35)}
 .lightbox-overlay.instant,.lightbox-overlay.instant *{transition:none!important}   /* arriving straight on the homepage: no drop-down */
 .lightbox-overlay.on{visibility:visible;clip-path:inset(0 0 0 0);transition:clip-path .5s cubic-bezier(.7,0,.2,1),visibility 0s}
 html.lb-open,html.lb-open body{overflow:hidden;background:#170006}
@@ -806,7 +806,7 @@ $('wallMenu').addEventListener('click',openHome);
 $('wallMode').addEventListener('click',function(){
   wallLight(!$('wall').classList.contains('lb-light'));
 });
-document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('wall').classList.contains('on')){ showWall(false) } });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('wall').classList.contains('on')){ if(location.hash==='#/limit') location.hash=DIR; else showWall(false) } });
 [].forEach.call(document.querySelectorAll('#wallForm input[name="wkind"]'),function(r){   /* the name field follows the choice, as in create an account */
   r.addEventListener('change',function(){ var biz=r.value==='business', nm=$('wallName');
     nm.placeholder=biz?'company name':'first name'; nm.setAttribute('aria-label',biz?'Company name':'First name'); nm.setAttribute('autocomplete',biz?'organization':'given-name'); nm.name=biz?'company':'first-name' });
@@ -1321,6 +1321,11 @@ function showHome(on){
 function route(){
   saveSel();
   var h=location.hash, m, wasHome=$('home').classList.contains('on');
+  if(h==='#/limit'){   /* preview of the search-limit lightbox: open index.html#/limit */
+    if(underHash===null){ renderSearch(); document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')}); document.body.classList.add('is-search'); $('v-search').classList.add('on'); underHash=DIR }
+    if(wasHome) showHome(false);
+    showWall(true); return;
+  }
   if($('wall').classList.contains('on')) showWall(false);
   if(isHomeHash(h)){
     var firstOpen=(underHash===null);
