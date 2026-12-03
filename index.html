@@ -1018,8 +1018,26 @@ function floatStep(t){
         [].forEach.call(rg.getClientRects(),function(cr){ if(cr.width>1&&cr.height>1) obs.push({l:cr.left,r:cr.right,t:cr.top,b:cr.bottom,p:o[1]}) }) });
       return;
     }
-    if(o[0]==='#lbForm'){   /* the form is the same: a box per field and per word, not one big rectangle */
-      [].forEach.call(n.querySelectorAll('input,.lb-submit,.lb-or,.lb-q,.lb-choice span'),function(c){ if(getComputedStyle(c).visibility==='hidden') return; var cr=c.getBoundingClientRect(); if(cr.width>1&&cr.height>1) obs.push({l:cr.left,r:cr.right,t:cr.top,b:cr.bottom,p:o[1]}) });
+    if(o[0]==='#lbForm'){   /* the form is the same: each field is just its line plus whatever is written in it (typed text, or the placeholder when empty); each question / word is its own tight box */
+      var mc=floatStep.mc||(floatStep.mc=document.createElement('canvas').getContext('2d'));
+      [].forEach.call(n.querySelectorAll('input:not([type=radio]):not([type=checkbox]),.lb-submit,.lb-or,.lb-q,.lb-choice span,.lb-eye'),function(c){
+        if(getComputedStyle(c).visibility==='hidden') return;
+        var cr=c.getBoundingClientRect(); if(cr.width<=1||cr.height<=1) return;
+        if(c.tagName==='INPUT'){
+          var cs=getComputedStyle(c), v=c.value||c.placeholder||'';
+          obs.push({l:cr.left,r:cr.right,t:cr.bottom-1.5,b:cr.bottom,p:o[1]});   /* the field's line */
+          if(!v) return;
+          mc.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+          var ls=parseFloat(cs.letterSpacing)||0, txt=(c.type==='password'&&c.value)?new Array(c.value.length+1).join('\u2022'):v;
+          var w=mc.measureText(txt).width+ls*txt.length, fs=parseFloat(cs.fontSize), pl=parseFloat(cs.paddingLeft)+parseFloat(cs.borderLeftWidth);
+          var ct=cr.top+parseFloat(cs.paddingTop)+parseFloat(cs.borderTopWidth), chh=cr.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-parseFloat(cs.borderTopWidth)-parseFloat(cs.borderBottomWidth);
+          var th=fs*1.3, tt=ct+(chh-th)/2;
+          obs.push({l:cr.left+pl,r:cr.left+pl+w,t:tt,b:tt+th,p:o[1]});
+        } else {
+          var rg=document.createRange(); rg.selectNodeContents(c);
+          [].forEach.call(rg.getClientRects(),function(r){ if(r.width>1&&r.height>1) obs.push({l:r.left,r:r.right,t:r.top,b:r.bottom,p:o[1]}) });
+        }
+      });
       return;
     }
     q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:o[1]});
@@ -1029,7 +1047,7 @@ function floatStep(t){
     [].forEach.call(document.querySelectorAll('.lb-menu .lb-name'),function(n){ var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:wide?22:16}) });
     [].forEach.call(document.querySelectorAll('.lb-menu .lb-meta'),function(n){ if(parseFloat(getComputedStyle(n).opacity)<.05) return; var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:wide?22:16}) });
   }
-  obs.forEach(function(o){ o.p*=.1225 });   /* the gap it keeps from things it rebounds off: 65% smaller, twice (so 12% of the original) */
+  obs.forEach(function(o){ o.p*=.06125 });   /* the gap it keeps from things it rebounds off: half of what it was (6% of the original) */
   /* if words appear over the star, which side to leave by: the nearest side that is still inside the space (so it can never be pinned against an edge behind the words) */
   function exitSide(o,ax,ay,need){
     var c=[[-1,0,ax-(o.l-need),o.l-need>=sx+x0],[1,0,(o.r+need)-ax,o.r+need<=sx+x1],[0,-1,ay-(o.t-need),o.t-need>=sy+y0],[0,1,(o.b+need)-ay,o.b+need<=sy+y1]], best=null;
