@@ -341,12 +341,12 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 /* weekly search limit: same lightbox as the homepage, 96% opaque, with a short message and a membership sign-up */
 #wall{--lb-bg:rgba(23,0,6,.96);--lb-fg:#FAFBE3;--lb-line:rgba(250,251,227,.35)}
 #wall.lb-light{--lb-bg:#FAFBE3;--lb-fg:var(--text);--lb-line:rgba(33,29,29,.35)}
-@media(min-width:1001px){#wall .lb-top .lb-pw{margin-right:54px}}   /* the Menu button is a little narrower than Close, so this keeps "powered by" exactly where it is on the homepage */
 /* phone / tablet: the strip reads "The Directory, powered by sabi.london" */
 .pw-ph{display:none}
 @media(max-width:1000px){.pw-ph{display:inline}}
 @media(max-width:1000px){.strip .s2,#wall .lb-pw{white-space:nowrap}}
-@media(max-width:460px){.strip .s2,#wall .lb-pw{font-size:min(12.5px,calc((100vw - 111px)/25.2));letter-spacing:.08em}}   /* the longer line shrinks just enough to fit beside Menu */
+@media(max-width:460px){.strip .s2,#wall .lb-pw{font-size:min(12.5px,calc((100vw - 111px)/25.2));letter-spacing:.08em}}
+@media(max-width:460px){#wall .lb-pw{font-size:min(12.5px,calc((100vw - 128px)/25.2))}}   /* Close is wider than Menu, so the line is a touch smaller still */   /* the longer line shrinks just enough to fit beside Menu */
 #wall .wall-form .lb-q{margin-top:30px}   /* gap above the question: 18px + 30px (1.8x the previous 27px) */
 @media(max-width:1000px){#wall .wall-form .lb-q{margin-top:20px}}   /* phone: 12px + 20px (1.8x the previous 18px) */
 #wall .menu-btn{position:static;transform:none;color:var(--lb-fg)}
@@ -503,7 +503,7 @@ html.wall-open.wall-light,html.wall-open.wall-light body{background:#FAFBE3}
   <div class="lb-top">
     <span class="lb-tag">A resource for consumer enterprise and luxury</span>
     <span class="lb-pw"><span class="pw-ph">The Directory, </span>Powered by <a href="https://www.sabi.london" target="_blank" rel="noopener">sabi.london</a></span>
-    <button type="button" class="menu-btn" id="wallMenu"><span>Menu</span><i aria-hidden="true">+</i></button>
+    <button type="button" class="lb-close" id="wallClose"><span>Close</span><i aria-hidden="true">×</i></button>
   </div>
   <div class="lb-body">
     <div class="lb-left"><div class="lb-logo">+bureau</div></div>
@@ -799,10 +799,10 @@ function showWall(on){
   if(on){
     wallLight(false);   /* the limit lightbox always opens wine */
     $('wallForm').hidden=false; $('wallThanks').hidden=true; $('wallForm').reset(); $('wallName').placeholder='company name'; $('wallName').setAttribute('aria-label','Company name');
-    wallTick(); wallT=setInterval(wallTick,1000); alignMark('wallMenu'); setTimeout(function(){ w.focus({preventScroll:true}) },60);
+    wallTick(); wallT=setInterval(wallTick,1000); alignMark('wallClose'); setTimeout(function(){ w.focus({preventScroll:true}) },60);
   }
 }
-$('wallMenu').addEventListener('click',openHome);
+$('wallClose').addEventListener('click',function(){ showWall(false) });
 $('wallMode').addEventListener('click',function(){
   wallLight(!$('wall').classList.contains('lb-light'));
 });
@@ -1135,7 +1135,7 @@ function floatStep(t){
   floatRaf=requestAnimationFrame(floatStep);
 }
 /* the × on Close and the + on Menu: centre each on the middle of the capital letters (measured from the real font, so it holds whichever font loads) */
-function alignClose(){ ['homeClose','menuBtn','wallMenu'].forEach(alignMark) }
+function alignClose(){ ['homeClose','menuBtn','wallClose'].forEach(alignMark) }
 function alignMark(id){
   try{
     var b=$(id); if(!b||!b.getBoundingClientRect().width) return;
