@@ -155,6 +155,9 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .p-note{font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1px;text-transform:lowercase;opacity:0;transition:opacity .2s;margin-right:6px}
 .p-note.on{opacity:.7}
 .p-act:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+.saved-note{font-family:var(--font-body);font-weight:inherit;font-size:14px;line-height:1.7;letter-spacing:0;opacity:1;color:var(--text)}
+.saved-login{font-family:var(--font-mono);font-weight:300;font-size:12.5px;letter-spacing:1px;text-transform:lowercase;text-decoration:underline;text-underline-offset:3px;color:var(--text)}
+.saved-login:hover{opacity:.6}
 .sec-title{font-family:var(--font-mono);font-weight:300;font-size:14px;line-height:1.1;letter-spacing:1.3px;text-transform:uppercase;color:var(--ink,#211D1D);opacity:1}
 .sim{margin-top:14px}
 .p-meta{margin-top:0}
@@ -983,12 +986,13 @@ document.addEventListener('click',function(e){
   }
 });
 
+document.addEventListener('click',function(e){ if(e.target.closest('#savedLogin')) window.lbWantLogin=true });   /* the saved-page link opens the lightbox with the log in fields showing */
 /* ═══ Saved view ═══ */
 function renderSaved(){
   var a=getSaved().map(function(i){return DB[i]}).filter(Boolean);
   $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Search</a><h1 class="r-title">Saved ('+a.length+'/'+CONFIG.MAX_BOOKMARKS+')</h1></div>'+
-    (a.length?'<div class="rows">'+a.map(function(c){return rowHtml(c)}).join('')+'</div>':'<p class="empty">Nothing saved on this device yet</p>')+
-    '<p class="mono" style="font-size:11px;letter-spacing:.8px;opacity:.6">Saved companies live on this device only.</p>';
+    (a.length?'<div class="rows"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c)}).join('')+'</div>':'<p class="empty">Nothing saved on this device yet</p>')+
+    '<p class="saved-note">Your saved leads live on this device only, and clear at 00:00 on Sundays.<br>To keep your library, <a href="#/" class="saved-login" id="savedLogin">create an account or log in</a>.</p>';
 }
 
 /* ═══ Router ═══ */
@@ -1195,7 +1199,8 @@ function showHome(on){
   var h=$('home'); h.classList.toggle('on',on); h.setAttribute('aria-hidden',on?'false':'true');
   document.documentElement.classList.toggle('lb-open',on); if(on) document.documentElement.classList.remove('lb-boot');
   clearInterval(clockT); floatOn(on);
-  if(on){ buildHome(); alignClose(); lbMode(h.classList.contains('lb-light')); tickClock(); clockT=setInterval(tickClock,1000); setTimeout(function(){h.focus({preventScroll:true})},60); }
+  if(on){ buildHome(); alignClose(); lbMode(h.classList.contains('lb-light')); tickClock(); clockT=setInterval(tickClock,1000); setTimeout(function(){h.focus({preventScroll:true})},60);
+    if(window.lbWantLogin){ window.lbWantLogin=false; setTimeout(function(){ var l=$('lbLogin3'); if(l&&!l.classList.contains('sel')) l.click() },120) } }
   else { lbPin=null; $('lbDesc').classList.remove('on'); if(window.lbClearSel) lbClearSel(); var mb=$('menuBtn'); if(mb) try{mb.focus({preventScroll:true})}catch(e){} window.dispatchEvent(new Event('scroll')); }
 }
 (function(){
