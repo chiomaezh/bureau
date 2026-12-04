@@ -143,6 +143,17 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .imprint .sp{height:12px;grid-column:1/-1}
 .bm{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:28px;font-weight:500;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;border:.5px solid var(--border);border-radius:6px;padding:13px 18px}
 .bm[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.p-main{display:flex;flex-direction:column}
+.p-main .back-top{align-self:flex-start}
+.p-actions{margin-top:auto;padding-top:48px;display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.p-act{display:inline-flex;align-items:center;justify-content:center;padding:8px;color:var(--text);opacity:.9;background:none;border:0;cursor:pointer}
+.p-act:hover{opacity:1}
+.p-act svg{display:block}
+.p-act.save path{fill:none;transition:fill .15s}
+.p-act.save[aria-pressed=true] path{fill:currentColor}
+.p-note{font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1px;text-transform:lowercase;opacity:0;transition:opacity .2s;margin-right:6px}
+.p-note.on{opacity:.7}
+.p-act:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .sec-title{font-family:var(--font-mono);font-weight:300;font-size:14px;line-height:1.1;letter-spacing:1.3px;text-transform:uppercase;color:var(--ink,#211D1D);opacity:1}
 .sim{margin-top:14px}
 .p-meta{margin-top:0}
@@ -189,7 +200,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
   #resetBtn{margin-top:-7px}   /* gap above = gap under 'search results' */
   #chosen{margin-top:-7px}   /* chips sit at exactly the same height as on the results page */
   #chosen,.r-top .chosen{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:8px;max-width:none}
-  .r-top{flex-direction:column;flex-wrap:nowrap;gap:40px}
+  .r-top{flex-direction:column;flex-wrap:nowrap;gap:30px}   /* space under 'XX results': 40px -> 30px (25% less) */
   #resultsBox{padding-top:16.8px}   /* 30% less again above 'refine search' */
   .r-title{margin-top:40px}   /* phone: selected filters sit side by side to save height */
   .counter-n{font-size:80px}
@@ -428,7 +439,7 @@ html.wall-open.wall-light,html.wall-open.wall-light body{background:#FAFBE3}
 <header class="head">
   <a class="logo" href="#/" aria-label="+bureau">+bureau</a>
   <div class="head-r">
-    <a class="bm-link" id="bmLink" href="#/saved" aria-label="Saved companies" hidden><svg viewBox="0 0 14 18" width="16.8" height="21.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 1.65H10.6A1.75 1.75 0 0 1 12.35 3.4V15.9Q12.35 16.6 11.8 16.2L7 12.5L2.2 16.2Q1.65 16.6 1.65 15.9V3.4A1.75 1.75 0 0 1 3.4 1.65Z"/></svg></a>
+    <a class="bm-link" id="bmLink" href="#/saved" aria-label="Saved companies" hidden><svg viewBox="0 0 14 18" width="16.8" height="21.6" fill="currentColor" stroke="currentColor" stroke-width="1.196" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 1.65H10.6A1.75 1.75 0 0 1 12.35 3.4V15.9Q12.35 16.6 11.8 16.2L7 12.5L2.2 16.2Q1.65 16.6 1.65 15.9V3.4A1.75 1.75 0 0 1 3.4 1.65Z"/></svg></a>
     <button class="go go-head" id="goBtn" type="button"><span>See results</span><svg class="mag" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.4" cy="5.6" r="4.2"/><path d="M7.3 8.7 1.5 14.5"/></svg></button>
   </div>
 </header>
@@ -943,12 +954,33 @@ function renderProfile(id){
   var rows=[['Website',site],['HQ',hqRaw(c)],['Categories',selC.join(', ')],['Tags',selT.join(', ')],['Of note',c.ethos.join(', ')],['Model',c.model||'']].filter(function(x){return String(x[1]).trim()}).map(function(x){return '<dt>'+x[0]+'</dt><dd>'+(x[0]==='Website'?x[1]:esc(x[1]))+'</dd>'});
   $('profBox').innerHTML=
     '<div'+(hasSearch?'':' class="no-search"')+'>'+back+(keys(selCats).length?'<div class="chosen p-chips">'+keys(selCats).concat(keys(selTags)).map(function(v){return '<span class="chip">'+esc(v)+'</span>'}).join('')+'</div>':'')+'</div>'+
-    '<div>'+back.replace('class="back"','class="back back-top"')+'<h1 class="p-name" style="margin-top:0">'+esc(c.name)+'</h1>'+
+    '<div class="p-main">'+back.replace('class="back"','class="back back-top"')+'<h1 class="p-name" style="margin-top:0">'+esc(c.name)+'</h1>'+
       '<p class="p-desc">'+c.dh+'</p>'+
       (rows.length?'<div class="imprint"><dl style="grid-template-columns:105px 1fr;margin-top:44px">'+rows.join('')+'</dl></div>':'')+
+      '<div class="p-actions"><span class="p-note" id="pNote" role="status"></span>'+
+        '<button type="button" class="p-act save" id="pSave" data-id="'+c.id+'" aria-pressed="'+(isSaved(c.id)?'true':'false')+'" aria-label="'+(isSaved(c.id)?'Remove from saved':'Save this lead')+'"><svg viewBox="0 0 14 18" width="16.8" height="21.6" stroke="currentColor" stroke-width="1.196" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 1.65H10.6A1.75 1.75 0 0 1 12.35 3.4V15.9Q12.35 16.6 11.8 16.2L7 12.5L2.2 16.2Q1.65 16.6 1.65 15.9V3.4A1.75 1.75 0 0 1 3.4 1.65Z"/></svg></button>'+
+        '<button type="button" class="p-act send" id="pSend" data-id="'+c.id+'" aria-label="Send this lead"><svg viewBox="0 0 18 18" width="21.6" height="21.6" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M16.3 1.7 1.7 7.6l5.6 2.2 2.2 5.6z"/><path d="M7.3 9.8 16.3 1.7"/></svg></button></div>'+
       '</div>'+
     '<div><span class="sec-title">Similar leads</span><div class="sim">'+(simHtml||'<p class="mono" style="font-size:12px">No credible matches yet.</p>')+'</div></div>';
 }
+
+
+/* ═══ Lead page: save (bottom right of the bio) and send ═══ */
+function pNote(t){var n=$('pNote'); if(!n)return; n.textContent=t; n.classList.add('on'); clearTimeout(pNote.t); pNote.t=setTimeout(function(){n.classList.remove('on')},1800)}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('#pSave,#pSend'); if(!b)return;
+  var id=+b.dataset.id, c=DB[id]; if(!c)return;
+  if(b.id==='pSave'){
+    toggleSaved(id); var on=isSaved(id);
+    b.setAttribute('aria-pressed',on?'true':'false'); b.setAttribute('aria-label',on?'Remove from saved':'Save this lead');
+    pNote(on?'saved':'removed');
+  } else {
+    var url=location.href.split('#')[0]+'#/c/'+id;
+    if(navigator.share){ navigator.share({title:c.name,text:c.name+' on SABI',url:url}).catch(function(){}) }
+    else if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(function(){pNote('link copied')},function(){pNote(url)}) }
+    else pNote(url);
+  }
+});
 
 /* ═══ Saved view ═══ */
 function renderSaved(){
