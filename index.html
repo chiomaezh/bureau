@@ -121,7 +121,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .back.back-top{display:none}
 .r-title{font-weight:400;font-size:clamp(15px,calc(3vw - 6px),19px);letter-spacing:2px;text-transform:uppercase;line-height:1.1;margin-top:20px}
 .rows{border-top:.5px solid var(--border)}
-.row{display:grid;grid-template-columns:minmax(150px,1fr) 2.2fr minmax(240px,1.6fr) minmax(190px,1fr) 44px;gap:var(--gutter);align-items:baseline;padding:18px 8px;border-bottom:.5px solid var(--border);text-decoration:none;width:100%;text-align:left}
+.row{display:grid;grid-template-columns:minmax(150px,1fr) 2.2fr minmax(240px,1.6fr) minmax(190px,1fr) 44px;gap:var(--gutter);align-items:baseline;padding:18px 8px;position:relative;border-bottom:.5px solid var(--border);text-decoration:none;width:100%;text-align:left}
 .row:hover{background:var(--tint);opacity:1}
 .row .m{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase}
 .row .nm{font-weight:500;font-size:15px;letter-spacing:.2px}
@@ -129,6 +129,8 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .row .m{opacity:.8;line-height:1.5}
 .row .hql{display:none}   /* the "HQ" label only shows on phone, where there is no column header */
 .row .bk{justify-self:end;font-family:var(--font-mono);font-size:16px}
+.row .del{grid-row:1;align-self:start;justify-self:end;margin-top:24px;width:22px;height:18px;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;opacity:.9}
+.row .del:hover{opacity:1}
 .rows .row.hd{font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase;opacity:.6;padding-top:12px;padding-bottom:12px;pointer-events:none}
 #sentinel{height:1px}
 .empty{font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:60px 0;text-align:center}
@@ -186,9 +188,10 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .foot nav a{font-weight:300;font-size:13px}
 
 @media(min-width:1001px){
-  .rows.saved .row{grid-template-columns:minmax(150px,1fr) 2.2fr minmax(190px,1fr) 44px}   /* saved table: no Categories & tags column, so the table is narrower */
+  .rows.saved .row{grid-template-columns:minmax(150px,.72fr) 2.2fr minmax(190px,1fr) 44px}   /* saved table: no Categories & tags column, so the table is narrower */
   .rows.saved .row .m:nth-child(3),.rows.saved .row.hd span:nth-child(3){display:none}
-  .rows.saved .row .ds{margin-right:0}
+  .rows.saved .row .bk,.rows.saved .row .del{grid-column:4;grid-row:1}
+  .rows.saved .row .ds{margin-right:66px}
   .rows.saved .row .m:nth-child(4),.rows.saved .row.hd span:nth-child(4){margin-left:0}
   .row .ds{margin-right:73px}   /* gap between Details and Categories & tags: 32px column gap + 73px = 105px */
   .row .m:nth-child(4),.row.hd span:nth-child(4){margin-left:10px}   /* Categories & tags to HQ: 32px column gap + 10px = 42px */
@@ -228,6 +231,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
   .row{grid-template-columns:1fr 36px;row-gap:6px}
   .row .ds,.row .m{grid-column:1/2}
   .row .bk{grid-row:1;grid-column:2}
+  .row .del{position:absolute;right:8px;top:42px;margin:0}   /* phone: bin sits under the arrow without making short rows taller */
   .row .ds{margin-bottom:18px}   /* details -> metadata gap: 24px */
   .row .nm{margin-bottom:3.5px}   /* space under the company name: 7px -> 10.5px (+50%) */
   .row .nm{order:-3}.row .ds{order:-2}.row .m:nth-child(4){order:-1}   /* phone: name, details, HQ, then categories & tags */
@@ -890,8 +894,8 @@ function filtersHtml(c){
   var a=filtersOf(c);
   return a.map(function(v,i){return '<span class="ct">'+esc(v)+(i<a.length-1?',':'')+'</span>'}).join(' ');
 }
-function rowHtml(c){
-  return '<a class="row" href="#/c/'+c.id+'"><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span></a>';
+function rowHtml(c,saved){
+  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?'<span class="del" role="button" tabindex="0" aria-label="Remove from saved" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span>':'')+'</a>';
 }
 function renderResults(){
   if(resultsObserver){resultsObserver.disconnect();resultsObserver=null}
@@ -995,10 +999,11 @@ document.addEventListener('click',function(e){
 
 document.addEventListener('click',function(e){ if(e.target.closest('.saved-login')) window.lbWantLogin=true });   /* the saved-page link opens the lightbox with the log in fields showing */
 /* ═══ Saved view ═══ */
+document.addEventListener('click',function(e){var d=e.target.closest&&e.target.closest('.row .del');if(!d)return;e.preventDefault();e.stopPropagation();var id=d.getAttribute('data-id');setSaved(getSaved().filter(function(x){return String(x)!==String(id)}));renderSaved()},true);
 function renderSaved(){
   var a=getSaved().map(function(i){return DB[i]}).filter(Boolean);
   $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title">Saved ('+a.length+'/'+CONFIG.MAX_BOOKMARKS+')</h1></div>'+
-    (a.length?'<div class="rows saved"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c)}).join('')+'</div>':'<p class="empty">Nothing saved on this device yet</p>')+
+    (a.length?'<div class="rows saved"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c,true)}).join('')+'</div>':'<p class="empty">Nothing saved on this device yet</p>')+
     '<p class="saved-note">Your saved leads live on this device only, and clear at 00:00 on Sundays. <br class="br-desk">To keep your library, <a href="#/" class="saved-login">create an account</a> or <a href="#/" class="saved-login">log in</a>.</p>';
 }
 
