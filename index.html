@@ -129,7 +129,11 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .row .m{opacity:.8;line-height:1.5}
 .row .hql{display:none}   /* the "HQ" label only shows on phone, where there is no column header */
 .row .bk{justify-self:end;font-family:var(--font-mono);font-size:16px}
-.row .del{grid-row:1;align-self:start;justify-self:end;margin-top:24px;width:22px;height:18px;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;opacity:.9}
+.row .del{grid-row:1;align-self:end;justify-self:end;width:22px;height:18px;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;color:#2E000D}
+.rows.saved .row:not(.hd){min-height:92px}
+.undo-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#2E000D;color:var(--bg);font-size:13px;padding:12px 18px;border-radius:6px;display:flex;gap:18px;align-items:center;white-space:nowrap}
+.undo-toast[hidden]{display:none}
+.undo-toast button{color:var(--bg);font:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
 .row .del:hover{opacity:1}
 .rows .row.hd{font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase;opacity:.6;padding-top:12px;padding-bottom:12px;pointer-events:none}
 #sentinel{height:1px}
@@ -214,7 +218,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
   #chosen{margin-top:-7px}   /* chips sit at exactly the same height as on the results page */
   #chosen,.r-top .chosen{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:8px;max-width:none}
   .r-top{flex-direction:column;flex-wrap:nowrap;gap:30px}   /* space under 'XX results': 40px -> 30px (25% less) */
-  #resultsBox{padding-top:16.8px}   /* 30% less again above 'refine search' */
+  #resultsBox,#savedBox{padding-top:16.8px}   /* 30% less again above 'refine search'; saved page matches */
   .r-title{margin-top:40px}   /* phone: selected filters sit side by side to save height */
   .counter-n{font-size:80px}
   .prof{grid-template-columns:1fr}
@@ -231,7 +235,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
   .row{grid-template-columns:1fr 36px;row-gap:6px}
   .row .ds,.row .m{grid-column:1/2}
   .row .bk{grid-row:1;grid-column:2}
-  .row .del{position:absolute;right:8px;top:42px;margin:0}   /* phone: bin sits under the arrow without making short rows taller */
+  .row .del{position:absolute;right:8px;bottom:18px;margin:0}   /* phone: bin at the bottom right of the row */
   .row .ds{margin-bottom:18px}   /* details -> metadata gap: 24px */
   .row .nm{margin-bottom:3.5px}   /* space under the company name: 7px -> 10.5px (+50%) */
   .row .nm{order:-3}.row .ds{order:-2}.row .m:nth-child(4){order:-1}   /* phone: name, details, HQ, then categories & tags */
@@ -999,7 +1003,17 @@ document.addEventListener('click',function(e){
 
 document.addEventListener('click',function(e){ if(e.target.closest('.saved-login')) window.lbWantLogin=true });   /* the saved-page link opens the lightbox with the log in fields showing */
 /* ═══ Saved view ═══ */
-document.addEventListener('click',function(e){var d=e.target.closest&&e.target.closest('.row .del');if(!d)return;e.preventDefault();e.stopPropagation();var id=d.getAttribute('data-id');setSaved(getSaved().filter(function(x){return String(x)!==String(id)}));renderSaved()},true);
+var undoState=null,undoTimer=null;
+function hideUndo(){var t=document.getElementById('undoToast');if(t)t.hidden=true;undoState=null;clearTimeout(undoTimer)}
+document.addEventListener('click',function(e){
+  var u=e.target.closest&&e.target.closest('#undoToast button');
+  if(u){e.preventDefault();if(undoState){var l=getSaved().slice();l.splice(Math.min(undoState.i,l.length),0,undoState.id);setSaved(l);hideUndo();renderSaved()}return}
+  var d=e.target.closest&&e.target.closest('.row .del');if(!d)return;e.preventDefault();e.stopPropagation();
+  var id=d.getAttribute('data-id'),l=getSaved(),i=l.findIndex(function(x){return String(x)===String(id)});if(i<0)return;
+  undoState={id:l[i],i:i};setSaved(l.filter(function(x,j){return j!==i}));renderSaved();
+  var t=document.getElementById('undoToast');if(!t){t=document.createElement('div');t.id='undoToast';t.className='undo-toast';t.setAttribute('role','status');t.innerHTML='<span>Removed from saved</span><button type="button">Undo</button>';document.body.appendChild(t)}
+  t.hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(hideUndo,7000)},true);
+window.addEventListener('hashchange',function(){hideUndo()});
 function renderSaved(){
   var a=getSaved().map(function(i){return DB[i]}).filter(Boolean);
   $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title">Saved ('+a.length+'/'+CONFIG.MAX_BOOKMARKS+')</h1></div>'+
@@ -1397,7 +1411,7 @@ function route(){
   else if(h==='#/saved'){ view='saved'; renderSaved(); }
   else renderSearch();
   if(view!=='search') $('goBtn').hidden=true;
-  $('bmLink').hidden=!(view==='results'||view==='profile'); updateBm();
+  $('bmLink').hidden=!(view==='results'||view==='profile'||view==='saved'); $('bmLink').style.visibility=(view==='saved')?'hidden':''; updateBm();
   document.body.classList.toggle('is-search',view==='search');
   $('v-'+view).classList.add('on');
   window.scrollTo(0,0);
