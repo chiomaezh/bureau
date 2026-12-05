@@ -132,9 +132,9 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .row .bk{justify-self:end;font-family:var(--font-mono);font-size:16px}
 .row .del{grid-row:1;align-self:end;justify-self:end;width:22px;height:18px;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;color:#2E000D}
 .rows.saved .row:not(.hd){min-height:92px}
-.undo-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#2E000D;color:var(--bg);font-size:13px;padding:12px 18px;border-radius:6px;display:flex;gap:9px;align-items:center;white-space:nowrap;text-transform:lowercase}
+.undo-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#2E000D;color:var(--bg);font-size:13px;padding:12px 18px;border-radius:6px;white-space:nowrap;text-transform:lowercase;font-family:var(--font-body)}
 .undo-toast[hidden]{display:none}
-.undo-toast button{color:var(--bg);font:inherit;font-family:var(--font-mono);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
+.undo-toast button{color:var(--bg);font:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
 .row .del:hover{opacity:1}
 .rows .row.hd{font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase;opacity:.6;padding-top:12px;padding-bottom:12px;pointer-events:none}
 #sentinel{height:1px}
@@ -1005,23 +1005,25 @@ document.addEventListener('click',function(e){
 document.addEventListener('click',function(e){ if(e.target.closest('.saved-login')) window.lbWantLogin=true });   /* the saved-page link opens the lightbox with the log in fields showing */
 /* ═══ Saved view ═══ */
 var undoStack=[],redoStack=[],undoTimer=null;
-function toast(msg,btn,fn){var t=document.getElementById('undoToast');if(!t){t=document.createElement('div');t.id='undoToast';t.className='undo-toast';t.setAttribute('role','status');document.body.appendChild(t)}
-  t.innerHTML='<span>'+msg+'</span>'+(btn?'<button type="button">'+btn+'</button>':'');var bt=t.querySelector('button');if(bt)bt.onclick=function(e){e.preventDefault();fn()};
+function toast(msg,btn,fn,arrow){var t=document.getElementById('undoToast');if(!t){t=document.createElement('div');t.id='undoToast';t.className='undo-toast';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.innerHTML='<span>'+msg+'</span>'+(btn?'<button type="button">'+btn+'</button>'+(arrow?'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-left:6px"><path d="M2.6 8A5.4 5.4 0 1 0 4.3 4.1"/><path d="M2.4 1.8V4.6H5.2"/></svg>':''):'');var bt=t.querySelector('button');if(bt)bt.onclick=function(e){e.preventDefault();fn()};
   t.hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(function(){t.hidden=true},7000)}
 function hideUndo(){var t=document.getElementById('undoToast');if(t)t.hidden=true;clearTimeout(undoTimer)}
-function doUndo(){var u=undoStack.pop();if(!u)return;var l=getSaved().slice();l.splice(Math.min(u.i,l.length),0,u.id);setSaved(l);redoStack.push(u);renderSaved();toast('Restored','redo<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-left:6px;transform:scaleX(-1)"><path d="M2.6 8A5.4 5.4 0 1 0 4.3 4.1"/><path d="M2.4 1.8V4.6H5.2"/></svg>',doRedo)}
-function doRedo(){var u=redoStack.pop();if(!u)return;var l=getSaved().filter(function(x){return String(x)!==String(u.id)});setSaved(l);undoStack.push(u);renderSaved();toast('Removed from library','undo<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-left:6px"><path d="M2.6 8A5.4 5.4 0 1 0 4.3 4.1"/><path d="M2.4 1.8V4.6H5.2"/></svg>',doUndo)}
+function doUndo(){var u=undoStack.pop();if(!u)return;var l=getSaved().slice();l.splice(Math.min(u.i,l.length),0,u.id);setSaved(l);redoStack.push(u);renderSaved();toast('restored to library')}
+function doRedo(){var u=redoStack.pop();if(!u)return;var l=getSaved().filter(function(x){return String(x)!==String(u.id)});setSaved(l);undoStack.push(u);renderSaved();toast('removed from library — tap to ','undo',doUndo,true)}
 document.addEventListener('click',function(e){
   var d=e.target.closest&&e.target.closest('.row .del');if(!d)return;e.preventDefault();e.stopPropagation();
   var id=d.getAttribute('data-id'),l=getSaved(),i=l.findIndex(function(x){return String(x)===String(id)});if(i<0)return;
-  undoStack.push({id:l[i],i:i});redoStack=[];setSaved(l.filter(function(x,j){return j!==i}));renderSaved();toast('Removed from library','undo<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-left:6px"><path d="M2.6 8A5.4 5.4 0 1 0 4.3 4.1"/><path d="M2.4 1.8V4.6H5.2"/></svg>',doUndo)},true);
+  undoStack.push({id:l[i],i:i});redoStack=[];setSaved(l.filter(function(x,j){return j!==i}));renderSaved();toast('removed from library — tap to ','undo',doUndo,true)},true);
 document.addEventListener('keydown',function(e){
   if(location.hash!=='#/library'||!(e.ctrlKey||e.metaKey)||e.altKey)return;
   var t=e.target,tag=t&&t.tagName; if(tag==='INPUT'||tag==='TEXTAREA'||(t&&t.isContentEditable))return;
   var k=(e.key||'').toLowerCase();
   if(k==='z'&&!e.shiftKey){e.preventDefault();doUndo()}
   else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();doRedo()}});
-window.addEventListener('hashchange',function(){hideUndo();undoStack=[];redoStack=[]});
+var navCount=0;
+window.addEventListener('hashchange',function(){navCount++;hideUndo();undoStack=[];redoStack=[]});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#savedBox .back');if(!b)return;if(navCount>0){e.preventDefault();history.back()}});   /* library back button returns to wherever the user was; falls back to the search page if the library was opened directly */
 function renderSaved(){
   var a=getSaved().map(function(i){return DB[i]}).filter(Boolean);
   $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span><span>('+a.length+'/'+CONFIG.MAX_BOOKMARKS+')</span></h1></div>'+
