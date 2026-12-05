@@ -132,7 +132,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .row .bk{justify-self:end;font-family:var(--font-mono);font-size:16px}
 .row .del{grid-row:1;align-self:end;justify-self:end;width:22px;height:18px;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;color:#2E000D}
 .rows.saved .row:not(.hd){min-height:92px}
-.undo-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#2E000D;color:var(--bg);font-size:13px;padding:12px 18px;border-radius:6px;white-space:nowrap;text-transform:lowercase;font-family:var(--font-body)}
+.undo-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#2E000D;color:var(--bg);font-size:14px;padding:12px 18px;border-radius:6px;white-space:nowrap;text-transform:lowercase;font-family:var(--font-body)}
 .undo-toast[hidden]{display:none}
 .undo-toast button{color:var(--bg);font:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
 .row .del:hover{opacity:1}
@@ -1005,11 +1005,11 @@ document.addEventListener('click',function(e){
 document.addEventListener('click',function(e){ if(e.target.closest('.saved-login')) window.lbWantLogin=true });   /* the saved-page link opens the lightbox with the log in fields showing */
 /* ═══ Saved view ═══ */
 var undoStack=[],redoStack=[],undoTimer=null;
-function toast(msg,btn,fn,arrow){var t=document.getElementById('undoToast');if(!t){t=document.createElement('div');t.id='undoToast';t.className='undo-toast';t.setAttribute('role','status');document.body.appendChild(t)}
-  t.innerHTML='<span>'+msg+'</span>'+(btn?'<button type="button">'+btn+'</button>'+(arrow?'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-left:6px"><path d="M2.6 8A5.4 5.4 0 1 0 4.3 4.1"/><path d="M2.4 1.8V4.6H5.2"/></svg>':''):'');var bt=t.querySelector('button');if(bt)bt.onclick=function(e){e.preventDefault();fn()};
-  t.hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(function(){t.hidden=true},7000)}
+function toast(msg,btn,fn,arrow,ms){var t=document.getElementById('undoToast');if(!t){t=document.createElement('div');t.id='undoToast';t.className='undo-toast';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.innerHTML='<span>'+msg+'</span>'+(btn?'<button type="button">'+btn+'</button>'+(arrow?'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-left:6px"><path d="M2.6 8A5.4 5.4 0 1 0 4.3 4.1"/><path d="M2.4 1.8V4.6H5.2"/></svg>':''):'');var bt=t.querySelector('button');if(bt)bt.onclick=function(e){e.preventDefault();fn()};
+  t.hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(function(){t.hidden=true},ms||7000)}
 function hideUndo(){var t=document.getElementById('undoToast');if(t)t.hidden=true;clearTimeout(undoTimer)}
-function doUndo(){var u=undoStack.pop();if(!u)return;var l=getSaved().slice();l.splice(Math.min(u.i,l.length),0,u.id);setSaved(l);redoStack.push(u);renderSaved();toast('restored to library')}
+function doUndo(){var u=undoStack.pop();if(!u)return;var l=getSaved().slice();l.splice(Math.min(u.i,l.length),0,u.id);setSaved(l);redoStack.push(u);renderSaved();toast('restored to library',null,null,false,5000)}
 function doRedo(){var u=redoStack.pop();if(!u)return;var l=getSaved().filter(function(x){return String(x)!==String(u.id)});setSaved(l);undoStack.push(u);renderSaved();toast('removed from library — tap to ','undo',doUndo,true)}
 document.addEventListener('click',function(e){
   var d=e.target.closest&&e.target.closest('.row .del');if(!d)return;e.preventDefault();e.stopPropagation();
@@ -1029,7 +1029,7 @@ document.addEventListener('keydown',function(e){
     var a=e.accelerationIncludingGravity;if(!a)return;
     var m=[a.x||0,a.y||0,a.z||0],now=Date.now();
     if(last!==null&&(Math.abs(m[0]-last[0])+Math.abs(m[1]-last[1])+Math.abs(m[2]-last[2]))>22){hits.push(now);hits=hits.filter(function(t){return now-t<900});
-      if(hits.length>=3&&now>cool){cool=now+1500;hits=[];toast('','undo',doUndo,true)}}
+      if(hits.length>=3&&now>cool){cool=now+1500;hits=[];toast('','undo delete',doUndo,true)}}
     last=m}
   if(typeof DeviceMotionEvent==='undefined')return;
   window.addEventListener('devicemotion',onMotion);
