@@ -119,6 +119,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .r-top .chosen{max-width:640px;align-items:flex-end}
 .back{font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1.5px;text-transform:lowercase;text-decoration:none;border-bottom:.5px solid var(--border);padding-bottom:2px;white-space:nowrap;display:inline-block}
 .back.back-top{display:none}
+.sv-title{display:flex;justify-content:space-between;align-items:baseline}
 .r-title{font-weight:400;font-size:clamp(15px,calc(3vw - 6px),19px);letter-spacing:2px;text-transform:uppercase;line-height:1.1;margin-top:20px}
 .rows{border-top:.5px solid var(--border)}
 .row{display:grid;grid-template-columns:minmax(150px,1fr) 2.2fr minmax(240px,1.6fr) minmax(190px,1fr) 44px;gap:var(--gutter);align-items:baseline;padding:18px 8px;position:relative;border-bottom:.5px solid var(--border);text-decoration:none;width:100%;text-align:left}
@@ -133,7 +134,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .rows.saved .row:not(.hd){min-height:92px}
 .undo-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#2E000D;color:var(--bg);font-size:13px;padding:12px 18px;border-radius:6px;display:flex;gap:18px;align-items:center;white-space:nowrap}
 .undo-toast[hidden]{display:none}
-.undo-toast button{color:var(--bg);font:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
+.undo-toast button{color:var(--bg);font:inherit;font-family:var(--font-mono);text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
 .row .del:hover{opacity:1}
 .rows .row.hd{font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase;opacity:.6;padding-top:12px;padding-bottom:12px;pointer-events:none}
 #sentinel{height:1px}
@@ -457,7 +458,7 @@ html.wall-open.wall-light,html.wall-open.wall-light body{background:#FAFBE3}
 <header class="head">
   <a class="logo" href="#/" aria-label="+bureau">+bureau</a>
   <div class="head-r">
-    <a class="bm-link" id="bmLink" href="#/saved" aria-label="Saved companies" hidden><span class="bm-n" id="bmN" aria-hidden="true">0</span><svg viewBox="0 0 14 18" width="16.8" height="21.6" fill="currentColor" stroke="currentColor" stroke-width="1.196" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 1.65H10.6A1.75 1.75 0 0 1 12.35 3.4V15.9Q12.35 16.6 11.8 16.2L7 12.5L2.2 16.2Q1.65 16.6 1.65 15.9V3.4A1.75 1.75 0 0 1 3.4 1.65Z"/></svg></a>
+    <a class="bm-link" id="bmLink" href="#/library" aria-label="Saved companies" hidden><span class="bm-n" id="bmN" aria-hidden="true">0</span><svg viewBox="0 0 14 18" width="16.8" height="21.6" fill="currentColor" stroke="currentColor" stroke-width="1.196" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 1.65H10.6A1.75 1.75 0 0 1 12.35 3.4V15.9Q12.35 16.6 11.8 16.2L7 12.5L2.2 16.2Q1.65 16.6 1.65 15.9V3.4A1.75 1.75 0 0 1 3.4 1.65Z"/></svg></a>
     <button class="go go-head" id="goBtn" type="button"><span>See results</span><svg class="mag" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.4" cy="5.6" r="4.2"/><path d="M7.3 8.7 1.5 14.5"/></svg></button>
   </div>
 </header>
@@ -510,7 +511,7 @@ html.wall-open.wall-light,html.wall-open.wall-light body{background:#FAFBE3}
     <div class="lb-left">
       <div class="lb-logo">+bureau</div>
       <ul class="lb-menu" id="lbMenu">
-        <li class="lb-about"><button type="button" class="lb-item" id="lbAbout" aria-expanded="false" data-desc="+bureau is for the brands seeking cultural currency while maintaining a distinct, exceptional quality. It connects people to specialists, resources and opportunities on the inside, looking beyond the most widely recognised names towards the more quiet but highly regarded influences in the business of consumer products."><span class="lb-name">About</span></button><p class="lb-d">+bureau is for brands that want to grow their cultural currency while staying distinct, elusive and exclusive. It connects them with the resources and people on the inside, going beyond the biggest names and the usual industry functions to something more specialised.</p></li>
+        <li class="lb-about"><button type="button" class="lb-item" id="lbAbout" aria-expanded="false" data-desc="+bureau is for the brands seeking cultural currency while maintaining a distinct, exceptional quality. It connects people to specialists, resources and opportunities on the inside, looking beyond the most widely recognised names towards the more quiet but highly regarded influences in the business of consumer experiences."><span class="lb-name">About</span></button><p class="lb-d">+bureau is for brands that want to grow their cultural currency while staying distinct, elusive and exclusive. It connects them with the resources and people on the inside, going beyond the biggest names and the usual industry functions to something more specialised.</p></li>
         <li><button type="button" class="lb-item" id="lbDir" data-desc="A curated directory of people, companies, services and resources to support consumer brands in the masstige to luxury segment."><span class="lb-name">Directory</span></button><p class="lb-d">Find companies, services and resources across consumer enterprise and luxury.</p></li>
         <li><button type="button" class="lb-item" id="lbCal" aria-disabled="true" data-desc="A calendar for the major global events and key dates across the consumer industries."><span class="lb-name">Calendar</span><span class="lb-meta">Coming soon</span></button><p class="lb-d">A calendar of the industry’s events, launches and key dates.</p></li>
         <li class="lb-login-li"><button type="button" class="lb-item lb-loginitem" id="lbLogin3"><span class="lb-name">Log in</span></button></li>
@@ -1003,21 +1004,28 @@ document.addEventListener('click',function(e){
 
 document.addEventListener('click',function(e){ if(e.target.closest('.saved-login')) window.lbWantLogin=true });   /* the saved-page link opens the lightbox with the log in fields showing */
 /* ═══ Saved view ═══ */
-var undoState=null,undoTimer=null;
-function hideUndo(){var t=document.getElementById('undoToast');if(t)t.hidden=true;undoState=null;clearTimeout(undoTimer)}
+var undoStack=[],redoStack=[],undoTimer=null;
+function toast(msg,btn,fn){var t=document.getElementById('undoToast');if(!t){t=document.createElement('div');t.id='undoToast';t.className='undo-toast';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.innerHTML='<span>'+msg+'</span>'+(btn?'<button type="button">'+btn+'</button>':'');var bt=t.querySelector('button');if(bt)bt.onclick=function(e){e.preventDefault();fn()};
+  t.hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(function(){t.hidden=true},7000)}
+function hideUndo(){var t=document.getElementById('undoToast');if(t)t.hidden=true;clearTimeout(undoTimer)}
+function doUndo(){var u=undoStack.pop();if(!u)return;var l=getSaved().slice();l.splice(Math.min(u.i,l.length),0,u.id);setSaved(l);redoStack.push(u);renderSaved();toast('Restored','<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px;transform:scaleX(-1)"><path d="M2.6 8A5.4 5.4 0 1 0 4.3 4.1"/><path d="M2.4 1.8V4.6H5.2"/></svg>redo',doRedo)}
+function doRedo(){var u=redoStack.pop();if(!u)return;var l=getSaved().filter(function(x){return String(x)!==String(u.id)});setSaved(l);undoStack.push(u);renderSaved();toast('Removed from library','<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="M2.6 8A5.4 5.4 0 1 0 4.3 4.1"/><path d="M2.4 1.8V4.6H5.2"/></svg>undo',doUndo)}
 document.addEventListener('click',function(e){
-  var u=e.target.closest&&e.target.closest('#undoToast button');
-  if(u){e.preventDefault();if(undoState){var l=getSaved().slice();l.splice(Math.min(undoState.i,l.length),0,undoState.id);setSaved(l);hideUndo();renderSaved()}return}
   var d=e.target.closest&&e.target.closest('.row .del');if(!d)return;e.preventDefault();e.stopPropagation();
   var id=d.getAttribute('data-id'),l=getSaved(),i=l.findIndex(function(x){return String(x)===String(id)});if(i<0)return;
-  undoState={id:l[i],i:i};setSaved(l.filter(function(x,j){return j!==i}));renderSaved();
-  var t=document.getElementById('undoToast');if(!t){t=document.createElement('div');t.id='undoToast';t.className='undo-toast';t.setAttribute('role','status');t.innerHTML='<span>Removed from saved</span><button type="button">Undo</button>';document.body.appendChild(t)}
-  t.hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(hideUndo,7000)},true);
-window.addEventListener('hashchange',function(){hideUndo()});
+  undoStack.push({id:l[i],i:i});redoStack=[];setSaved(l.filter(function(x,j){return j!==i}));renderSaved();toast('Removed from library','<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="M2.6 8A5.4 5.4 0 1 0 4.3 4.1"/><path d="M2.4 1.8V4.6H5.2"/></svg>undo',doUndo)},true);
+document.addEventListener('keydown',function(e){
+  if(location.hash!=='#/library'||!(e.ctrlKey||e.metaKey)||e.altKey)return;
+  var t=e.target,tag=t&&t.tagName; if(tag==='INPUT'||tag==='TEXTAREA'||(t&&t.isContentEditable))return;
+  var k=(e.key||'').toLowerCase();
+  if(k==='z'&&!e.shiftKey){e.preventDefault();doUndo()}
+  else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();doRedo()}});
+window.addEventListener('hashchange',function(){hideUndo();undoStack=[];redoStack=[]});
 function renderSaved(){
   var a=getSaved().map(function(i){return DB[i]}).filter(Boolean);
-  $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title">Saved ('+a.length+'/'+CONFIG.MAX_BOOKMARKS+')</h1></div>'+
-    (a.length?'<div class="rows saved"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c,true)}).join('')+'</div>':'<p class="empty">Nothing saved on this device yet</p>')+
+  $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span><span>('+a.length+'/'+CONFIG.MAX_BOOKMARKS+')</span></h1></div>'+
+    (a.length?'<div class="rows saved"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c,true)}).join('')+'</div>':'<p class="empty">Your library is empty</p>')+
     '<p class="saved-note">Your saved leads live on this device only, and clear at 00:00 on Sundays. <br class="br-desk">To keep your library, <a href="#/" class="saved-login">create an account</a> or <a href="#/" class="saved-login">log in</a>.</p>';
 }
 
@@ -1030,7 +1038,7 @@ function loadSel(){try{var v=JSON.parse(sessionStorage.getItem('bureauSel')||'nu
 function checkExpiry(){
   if(hasSel()&&Date.now()-lastActive>SEARCH_TTL){
     selCats={};selTags={};saveSel();renderSearch();
-    if(location.hash==='#/results'||location.hash==='#/saved') location.hash=DIR;
+    if(location.hash==='#/results'||location.hash==='#/library') location.hash=DIR;
   }
 }
 function touch(){checkExpiry(); lastActive=Date.now(); if(hasSel()) saveSel()}
@@ -1408,7 +1416,8 @@ function route(){
   var view='search';
   if(h==='#/results'){ if(keys(selCats).length<CONFIG.MIN_CATEGORIES){location.hash=DIR;return} view='results'; renderResults(); }
   else if(m=h.match(/^#\/c\/(\d+)$/)){ view='profile'; renderProfile(+m[1]); }
-  else if(h==='#/saved'){ view='saved'; renderSaved(); }
+  else if(h==='#/saved'){ location.replace('#/library'); return }
+  else if(h==='#/library'){ view='saved'; renderSaved(); }
   else renderSearch();
   if(view!=='search') $('goBtn').hidden=true;
   $('bmLink').hidden=!(view==='results'||view==='profile'||view==='saved'); $('bmLink').style.visibility=(view==='saved')?'hidden':''; updateBm();
