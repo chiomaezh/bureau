@@ -80,6 +80,8 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .go[hidden]{display:none}
 .go .mag{flex:none;display:block}
 .bm-link{display:inline-flex;align-items:center;justify-content:center;padding:8px 0 8px 12px;color:var(--text)}   /* bookmark: opens the saved list; only on the results and lead pages */
+.bm-link{gap:8px}
+.bm-n{font-family:var(--font-body);font-weight:400;font-size:14px;line-height:1;letter-spacing:.3px;font-variant-numeric:tabular-nums}   /* how many are saved */
 .bm-link:hover{opacity:.6}
 .bm-link[hidden]{display:none}
 .head-r .go-head{font-weight:400;text-transform:lowercase;padding:8px 13px;gap:5.5px;font-size:12.1px;letter-spacing:1.05px;border-radius:4px}   /* 70% of the previous 13px / 11px-padding button */
@@ -145,14 +147,14 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .bm[aria-pressed=true]{background:var(--text);color:var(--bg)}
 .p-main{display:flex;flex-direction:column}
 .p-main .back-top{align-self:flex-start}
-.p-actions{margin-top:auto;padding-top:48px;display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.p-actions{position:relative;margin-top:auto;padding-top:48px;display:flex;justify-content:flex-end;align-items:center;gap:6px}
 .p-act{display:inline-flex;align-items:center;justify-content:center;padding:8px;color:var(--text);opacity:.9;background:none;border:0;cursor:pointer}
 .p-act:hover{opacity:1}
 .p-act svg{display:block}
 .p-act.save path{fill:none;transition:fill .15s}
 .p-act.save[aria-pressed=true] path{fill:currentColor}
 .p-act.save[aria-pressed=true]{opacity:1}
-.p-note{font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1px;text-transform:lowercase;opacity:0;transition:opacity .2s;margin-right:6px}
+.p-note{position:absolute;right:8px;bottom:calc(100% - 44px);white-space:nowrap;text-align:right;font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1px;text-transform:lowercase;opacity:0;transition:opacity .2s}   /* just above the bookmark; never moves the icons */
 .p-note.on{opacity:.7}
 .p-act:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .saved-note{font-family:var(--font-body);font-style:italic;font-weight:inherit;font-size:14px;line-height:1.7;letter-spacing:0;opacity:1;color:var(--text)}
@@ -447,7 +449,7 @@ html.wall-open.wall-light,html.wall-open.wall-light body{background:#FAFBE3}
 <header class="head">
   <a class="logo" href="#/" aria-label="+bureau">+bureau</a>
   <div class="head-r">
-    <a class="bm-link" id="bmLink" href="#/saved" aria-label="Saved companies" hidden><svg viewBox="0 0 14 18" width="16.8" height="21.6" fill="currentColor" stroke="currentColor" stroke-width="1.196" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 1.65H10.6A1.75 1.75 0 0 1 12.35 3.4V15.9Q12.35 16.6 11.8 16.2L7 12.5L2.2 16.2Q1.65 16.6 1.65 15.9V3.4A1.75 1.75 0 0 1 3.4 1.65Z"/></svg></a>
+    <a class="bm-link" id="bmLink" href="#/saved" aria-label="Saved companies" hidden><span class="bm-n" id="bmN" aria-hidden="true">0</span><svg viewBox="0 0 14 18" width="16.8" height="21.6" fill="currentColor" stroke="currentColor" stroke-width="1.196" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 1.65H10.6A1.75 1.75 0 0 1 12.35 3.4V15.9Q12.35 16.6 11.8 16.2L7 12.5L2.2 16.2Q1.65 16.6 1.65 15.9V3.4A1.75 1.75 0 0 1 3.4 1.65Z"/></svg></a>
     <button class="go go-head" id="goBtn" type="button"><span>See results</span><svg class="mag" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.4" cy="5.6" r="4.2"/><path d="M7.3 8.7 1.5 14.5"/></svg></button>
   </div>
 </header>
@@ -739,7 +741,8 @@ function rank(list,cats,tags){
 
 /* ═══ Saved (per device / browser; no saved searches by design) ═══ */
 function getSaved(){try{return JSON.parse(localStorage.getItem('bureau.saved')||'[]')}catch(e){return window.__saved||[]}}
-function setSaved(a){window.__saved=a;try{localStorage.setItem('bureau.saved',JSON.stringify(a))}catch(e){}}
+function setSaved(a){window.__saved=a;try{localStorage.setItem('bureau.saved',JSON.stringify(a))}catch(e){} updateBm()}
+function updateBm(){var n=$('bmN'),l=$('bmLink'); if(!n||!l)return; var c=getSaved().length; n.textContent=c; l.setAttribute('aria-label','Saved companies ('+c+')')}
 function isSaved(id){return getSaved().indexOf(id)>-1}
 function toggleSaved(id){
   var a=getSaved(), i=a.indexOf(id);
@@ -981,7 +984,7 @@ document.addEventListener('click',function(e){
   if(b.id==='pSave'){
     toggleSaved(id); var on=isSaved(id);
     b.setAttribute('aria-pressed',on?'true':'false'); b.setAttribute('aria-label',on?'Remove from saved':'Save this lead');
-    pNote(on?'saved':'removed');
+    pNote(on?'saved':'unsaved');
   } else {
     var url=location.href.split('#')[0]+'#/c/'+id;
     if(navigator.share){ navigator.share({title:c.name,text:c.name+' on SABI',url:url}).catch(function(){}) }
@@ -1389,7 +1392,7 @@ function route(){
   else if(h==='#/saved'){ view='saved'; renderSaved(); }
   else renderSearch();
   if(view!=='search') $('goBtn').hidden=true;
-  $('bmLink').hidden=!(view==='results'||view==='profile');
+  $('bmLink').hidden=!(view==='results'||view==='profile'); updateBm();
   document.body.classList.toggle('is-search',view==='search');
   $('v-'+view).classList.add('on');
   window.scrollTo(0,0);
