@@ -456,6 +456,34 @@ html.wall-open.wall-light,html.wall-open.wall-light body{background:#FAFBE3}
   .lb-clockbox{position:static;grid-area:3/2/4/3;align-self:end;margin:0;padding:0}
   .lb-foot{flex-direction:column;align-items:flex-start;gap:20px;margin-top:auto;padding:28px var(--gutter)}   /* footer sits at the bottom of the screen with the same 28px under it as the other pages */
 }
+
+/* ═══ Account page (#/account): the homepage lightbox layout, signed-in only ═══ */
+html.acct-open,html.acct-open body{overflow:hidden;background:#FAFBE3}
+@media(max-width:1000px){html.acct-open body>*:not(#acct){visibility:hidden}}
+#acct .lb-hello{margin-left:auto;text-transform:uppercase}
+#acct .lb-body{opacity:1}
+#acct .lb-stage{display:block;place-items:unset;overflow-y:auto;padding:26px 0 28px;scrollbar-width:none}
+#acct .lb-stage::-webkit-scrollbar{display:none}
+.ac-panel{display:none;max-width:440px;font-family:var(--font-body)}
+.ac-panel.on{display:block}
+.ac-h{font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5;margin:0 0 20px}
+.ac-f{display:block;margin:0 0 16px}
+.ac-l{display:block;font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;margin:0 0 6px;opacity:.7}
+.ac-in,.ac-ro,.ac-ta,.ac-sel{display:block;box-sizing:border-box;width:100%;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:20px;color:var(--lb-fg);border:1px solid var(--lb-line);border-radius:8px;padding:10px 12px;background:transparent;outline:0;appearance:none;-webkit-appearance:none;min-height:42px}
+.ac-ro{background:rgba(33,29,29,.07);border-color:transparent;color:rgba(33,29,29,.62);cursor:default;user-select:none}   /* greyed out: cannot be edited */
+.ac-in:focus,.ac-ta:focus,.ac-sel:focus{border-color:var(--lb-fg)}
+.ac-sel{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23211D1D' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}
+.ac-ta{min-height:190px;resize:vertical;border-radius:14px}
+.ac-row{margin-top:22px;line-height:18px}
+.ac-note{display:inline-block;margin-left:14px;font-style:italic;font-weight:300;font-size:14px}
+.ac-note:empty{display:none}
+.ac-big{font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5}
+@media(max-width:1000px){
+  #acct .lb-body{grid-template-rows:auto 1fr auto}
+  #acct .lb-stage{grid-area:2/1/3/3;min-height:0;padding:22px 0 14px}
+  #acct .lb-menu{grid-area:3/1/4/3;padding:14px 0 18px}
+  .ac-in,.ac-ta,.ac-sel{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -536,6 +564,53 @@ html.wall-open.wall-light,html.wall-open.wall-light body{background:#FAFBE3}
       <p>+bureau is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling</p>
       <p class="c">© 2026 SABI LDN</p>
     </div>
+  </div>
+</div>
+
+
+<!-- ═══ Account page (route #/account): same layout as the homepage lightbox, no footer, no asterisk ═══ -->
+<div class="lightbox-overlay lb-light" id="acct" tabindex="-1" role="dialog" aria-modal="true" aria-label="Your account" aria-hidden="true">
+  <div class="lb-top">
+    <span class="lb-tag">A resource for consumer enterprise and luxury</span>
+    <span class="lb-hello" id="acctHello"></span>
+  </div>
+  <div class="lb-body">
+    <div class="lb-left">
+      <a class="lb-logo" href="#/" aria-label="+bureau home">+bureau</a>
+      <ul class="lb-menu" id="acctMenu">
+        <li><button type="button" class="lb-item sel" data-p="acc"><span class="lb-name">Your Account</span></button></li>
+        <li><button type="button" class="lb-item" data-p="lib"><span class="lb-name">Library</span></button></li>
+        <li><button type="button" class="lb-item" data-p="sub"><span class="lb-name">Subscription</span></button></li>
+        <li><button type="button" class="lb-item" data-p="sup"><span class="lb-name">Support</span></button></li>
+        <li><button type="button" class="lb-item" data-p="out"><span class="lb-name">Log out</span></button></li>
+      </ul>
+    </div>
+    <div class="lb-stage" id="acctStage">
+      <section class="ac-panel on" data-panel="acc" aria-label="Your account">
+        <form id="acForm" autocomplete="off" novalidate>
+          <div class="ac-f"><span class="ac-l">Account type</span><div class="ac-ro" id="acKind"></div></div>
+          <div class="ac-f"><span class="ac-l">Email</span><div class="ac-ro" id="acEmail"></div></div>
+          <div class="ac-f"><span class="ac-l" id="acNameL">First name</span><div class="ac-ro" id="acName"></div></div>
+          <label class="ac-f" id="acLastW"><span class="ac-l">Last name (optional)</span><input class="ac-in" id="acLast" type="text" autocomplete="off" maxlength="80"></label>
+          <label class="ac-f"><span class="ac-l">Job title (optional)</span><input class="ac-in" id="acJob" type="text" autocomplete="off" maxlength="100"></label>
+          <label class="ac-f"><span class="ac-l">Country</span><select class="ac-sel" id="acCountry" autocomplete="off"></select></label>
+          <div class="ac-row"><button type="submit" class="lb-go lb-submit" id="acSave" style="margin-top:0">save →</button><span class="ac-note" id="acNote" role="status"></span></div>
+        </form>
+      </section>
+      <section class="ac-panel" data-panel="sub" aria-label="Subscription">
+        <p class="ac-h">Your plan: free.</p>
+        <p class="ac-big">The free plan includes 5 searches a week. Unlimited searches will come with the paid membership, which is coming soon.</p>
+      </section>
+      <section class="ac-panel" data-panel="sup" aria-label="Support">
+        <form id="spForm" autocomplete="off" novalidate>
+          <p class="ac-h">Send us a question or some feedback and we will reply to your account email.</p>
+          <label class="ac-f"><span class="ac-l">Topic</span><select class="ac-sel" id="spTopic" autocomplete="off"><option value="">Select a topic</option><option value="General enquiry">General enquiry</option><option value="Feedback">Feedback</option></select></label>
+          <label class="ac-f"><span class="ac-l">Message</span><textarea class="ac-ta" id="spMsg" autocomplete="off" maxlength="4000"></textarea></label>
+          <div class="ac-row"><button type="submit" class="lb-go lb-submit" id="spSend" style="margin-top:0">send →</button><span class="ac-note" id="spNote" role="status"></span></div>
+        </form>
+      </section>
+    </div>
+    <div class="lb-clockbox"><span class="lb-clock" id="acctClock"></span></div>
   </div>
 </div>
 
@@ -1345,7 +1420,7 @@ function showHome(on){
   $('lbMenu').addEventListener('click',function(e){
     var b=e.target.closest('.lb-item'); if(!b) return;
     var was=b.classList.contains('sel');
-    if(b.id==='lbLogin3'&&window.bureauUser){ if(authSvc()) authSvc().logOut(); return }   /* signed in: this word is Log out */
+    if(b.id==='lbLogin3'&&window.bureauUser){ location.hash='#/account'; return }   /* signed in: this word goes to the account page */
     if(b.id==='lbLogin3'){
       if(formHover){ formHover=false; was=false; form.hidden=true }   /* click on a previewed form: now it is chosen */
       lbPin=null; d.classList.remove('on'); d2.classList.remove('on');
@@ -1403,23 +1478,24 @@ function showHome(on){
   function shownIn(id,msg){ var n=$(id); if(n) n.textContent=msg||'' }
   function clearAuthErrors(){ shownIn('lbLoginErr',''); shownIn('lbSuErr','') }
   [].forEach.call(form.querySelectorAll('input'),function(i){ i.addEventListener('input',clearAuthErrors) });
-  function authDone(){ clearAuthErrors(); homeReturn=DIR; closeHome() }
+  function authDone(u){ if(u) window.bureauUser=u; if(window.paintAuth) paintAuth(); clearAuthErrors(); homeReturn='#/account'; closeHome() }
   function doLogin(){
     var svc=authSvc(); if(busy) return;
     if(!liU.value.trim()||!liP.value){ shownIn('lbLoginErr','Enter your email and password.'); return }
     if(!svc){ shownIn('lbLoginErr','The sign-in service is unavailable right now. Please try again.'); return }
     setBusy(true); shownIn('lbLoginErr','');
-    svc.logIn(liU.value.trim(),liP.value).then(authDone,function(e){ shownIn('lbLoginErr',fbMsg(e)) }).then(function(){ setBusy(false) });
+    svc.logIn(liU.value.trim(),liP.value).then(function(u){ authDone(u) },function(e){ shownIn('lbLoginErr',fbMsg(e)) }).then(function(){ setBusy(false) });
   }
   function doSignup(){
     var svc=authSvc(); if(busy) return;
     if(!svc){ shownIn('lbSuErr','The sign-in service is unavailable right now. Please try again.'); return }
     setBusy(true); shownIn('lbSuErr','');
-    svc.signUp($('lbSuEmail').value.trim(),suP.value,$('lbSuName').value.trim()).then(authDone,function(e){ shownIn('lbSuErr',fbMsg(e)) }).then(function(){ setBusy(false) });
+    var kd=form.querySelector('input[name="kind"]:checked');
+    svc.signUp($('lbSuEmail').value.trim(),suP.value,$('lbSuName').value.trim(),kd?kd.value:'').then(function(u){ authDone(u) },function(e){ shownIn('lbSuErr',fbMsg(e)) }).then(function(){ setBusy(false) });
   }
   /* the Log in menu word becomes Log out while someone is signed in */
-  function paintAuth(){ var w=document.querySelector('#lbLogin3 .lb-name'); if(w) w.textContent=window.bureauUser?'Log out':'Log in' }
-  window.addEventListener('bureau:auth',paintAuth); paintAuth();
+  function paintAuth(){ var w=document.querySelector('#lbLogin3 .lb-name'); if(w) w.textContent=window.bureauUser?'Your account':'Log in' }
+  window.paintAuth=paintAuth; window.addEventListener('bureau:auth',paintAuth); paintAuth();
 
   /* ── forgot password: email -> "check your email" (Firebase sends the reset link) ── */
   var fpE=$('lbFpEmail');
@@ -1500,6 +1576,80 @@ function showHome(on){
   $('lbMenu').addEventListener('pointerout',hush); $('lbMenu').addEventListener('focusout',hush);
 })();
 
+
+/* ── Account page ── */
+(function(){
+  var ac=$('acct'), stage=$('acctStage'), svcP=null, uid=null, loaded=null;
+  var CODES='AF AX AL DZ AS AD AO AI AQ AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BQ BA BW BV BR IO BN BG BF BI CV KH CM CA KY CF TD CL CN CX CC CO KM CG CD CK CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FK FO FJ FI FR GF PF TF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HM VA HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NU NF MK MP NO OM PK PW PS PA PG PY PE PH PN PL PT PR QA RE RO RU RW BL SH KN LC MF PM VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA GS SS ES LK SD SR SJ SE CH SY TW TJ TZ TH TL TG TK TO TT TN TR TM TC TV UG UA AE GB US UM UY UZ VU VE VN VG VI WF EH YE ZM ZW'.split(' ');
+  (function(){ var dn; try{ dn=new Intl.DisplayNames(['en'],{type:'region'}) }catch(e){}
+    var list=CODES.map(function(c){ var n=c; try{ n=dn?dn.of(c):c }catch(e){} return [c,n] }).sort(function(a,b){ return a[1]<b[1]?-1:1 });
+    $('acCountry').innerHTML='<option value="">Select your country</option>'+list.map(function(x){ return '<option value="'+x[0]+'">'+esc(x[1])+'</option>' }).join('') })();
+
+  function clockTick(){ try{ $('acctClock').textContent='London '+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()) }catch(e){} }
+  var clockT=null;
+  function panel(id){
+    [].forEach.call(ac.querySelectorAll('.ac-panel'),function(p){ p.classList.toggle('on',p.getAttribute('data-panel')===id) });
+    [].forEach.call($('acctMenu').querySelectorAll('.lb-item'),function(b){ b.classList.toggle('sel',b.getAttribute('data-p')===id) });
+    stage.scrollTop=0;
+  }
+  function paint(d){
+    var u=window.bureauUser||{}, name=(d&&d.name)||u.displayName||'', kind=d&&d.kind;
+    var biz=kind==='business';
+    $('acctHello').textContent='Hello, '+(name||'there');
+    $('acKind').textContent=kind?(biz?'Business account':'Individual account'):'Account';
+    $('acEmail').textContent=(d&&d.email)||u.email||'';
+    $('acNameL').textContent=biz?'Company name':'First name';
+    $('acName').textContent=name||'—';
+    $('acLastW').hidden=biz;
+    $('acLast').value=(d&&d.lastName)||''; $('acJob').value=(d&&d.jobTitle)||''; $('acCountry').value=(d&&d.country)||'';
+  }
+  function load(){
+    var svc=window.bureauAuth; var u=window.bureauUser; if(!u) return;
+    uid=u.uid; paint(null);
+    if(svc&&svc.profile) svc.profile.get(u.uid).then(function(d){ loaded=d||{}; paint(d) },function(){ loaded={} });
+  }
+  /* open / close, called from route() */
+  var waiting=null;
+  window.showAcct=function(on){
+    ac.classList.toggle('on',on); ac.setAttribute('aria-hidden',on?'false':'true');
+    document.documentElement.classList.toggle('acct-open',on);
+    clearInterval(clockT);
+    if(!on){ clearTimeout(waiting); return }
+    clockTick(); clockT=setInterval(clockTick,1000); panel('acc');
+    $('acNote').textContent=''; $('spNote').textContent='';
+    if(window.bureauUser){ load(); return }
+    /* not known yet (page just loaded, or the sign-in is finishing): wait briefly, otherwise back to the homepage */
+    clearTimeout(waiting); waiting=setTimeout(function(){ if(!window.bureauUser&&ac.classList.contains('on')) location.hash='#/' },3500);
+  };
+  window.addEventListener('bureau:auth',function(e){
+    if(!ac.classList.contains('on')) return;
+    if(window.bureauUser){ clearTimeout(waiting); load() } else if(window.bureauAuthKnown) location.hash='#/';
+  });
+  $('acctMenu').addEventListener('click',function(e){
+    var b=e.target.closest('.lb-item'); if(!b) return; var p=b.getAttribute('data-p');
+    if(p==='lib'){ location.hash='#/library'; return }
+    if(p==='out'){ var s=window.bureauAuth; if(s) s.logOut().then(function(){ location.hash='#/' },function(){}); else location.hash='#/'; return }
+    panel(p);
+  });
+  $('acForm').addEventListener('submit',function(e){
+    e.preventDefault(); var svc=window.bureauAuth, n=$('acNote');
+    if(!svc||!svc.profile||!uid){ n.textContent='Could not save right now.'; return }
+    n.textContent='Saving…';
+    svc.profile.set(uid,{lastName:$('acLast').value.trim(),jobTitle:$('acJob').value.trim(),country:$('acCountry').value}).then(function(){ n.textContent='Saved'; setTimeout(function(){ if(n.textContent==='Saved') n.textContent='' },2500) },function(){ n.textContent='Could not save. Please try again.' });
+  });
+  $('spForm').addEventListener('submit',function(e){
+    e.preventDefault(); var svc=window.bureauAuth, n=$('spNote'), t=$('spTopic').value, m=$('spMsg').value.trim();
+    if(!t){ n.textContent='Choose a topic.'; return }
+    if(!m){ n.textContent='Write your message first.'; return }
+    if(!svc||!svc.support||!window.bureauUser){ n.textContent='Could not send right now.'; return }
+    var u=window.bureauUser; $('spSend').disabled=true; n.textContent='Sending…';
+    svc.support.send({uid:u.uid,email:u.email||'',name:u.displayName||'',topic:t,message:m}).then(function(){ $('spMsg').value=''; $('spTopic').value=''; n.textContent='Thanks, your message has been sent.' },function(){ n.textContent='Could not send. Please try again.' }).then(function(){ $('spSend').disabled=false });
+  });
+  ['spTopic','spMsg'].forEach(function(id){ $(id).addEventListener('input',function(){ $('spNote').textContent='' }) });
+  /* the same security as the other forms: leaving the page clears what was typed */
+  window.addEventListener('pagehide',function(){ $('spMsg').value='' });
+})();
+
 function route(){
   saveSel();
   var h=location.hash, m, wasHome=$('home').classList.contains('on');
@@ -1509,6 +1659,12 @@ function route(){
     showWall(true); return;
   }
   if($('wall').classList.contains('on')) showWall(false);
+  if(h==='#/account'){   /* signed-in account page: a lightbox like the homepage */
+    if(wasHome) showHome(false);
+    if(underHash===null){ renderSearch(); document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')}); document.body.classList.add('is-search'); $('v-search').classList.add('on'); underHash=DIR }
+    showAcct(true); return;
+  }
+  if($('acct').classList.contains('on')) showAcct(false);
   if(isHomeHash(h)){
     var firstOpen=(underHash===null);
     if(underHash===null){ renderSearch(); document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')}); document.body.classList.add('is-search'); $('v-search').classList.add('on'); underHash=DIR; }
@@ -1721,6 +1877,7 @@ loadSheet(route);
 <script type="module">
 /* Firebase Authentication: email + password accounts. The page talks to it only through window.bureauAuth. */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 const app = initializeApp({
   apiKey: "AIzaSyCtpgX0N8KzY1X6n1xdrz5DPikimQGg7ZQ",
@@ -1731,13 +1888,16 @@ const app = initializeApp({
   appId: "1:808753761290:web:d74dd97939a89ea21023f3"
 });
 const auth = getAuth(app);
+const db = getFirestore(app);
 window.bureauAuth = {
-  signUp: async (email, password, name) => { const c = await createUserWithEmailAndPassword(auth, email, password); if (name) { try { await updateProfile(c.user, { displayName: name }); } catch (e) {} } return c.user; },
+  signUp: async (email, password, name, kind) => { const c = await createUserWithEmailAndPassword(auth, email, password); if (name) { try { await updateProfile(c.user, { displayName: name }); } catch (e) {} } try { await setDoc(doc(db, "users", c.user.uid), { kind: kind || "", name: name || "", email, createdAt: serverTimestamp() }); } catch (e) {} return c.user; },
   logIn: async (email, password) => (await signInWithEmailAndPassword(auth, email, password)).user,
   logOut: () => signOut(auth),
-  reset: (email) => sendPasswordResetEmail(auth, email)
+  reset: (email) => sendPasswordResetEmail(auth, email),
+  profile: { get: async (uid) => { const s = await getDoc(doc(db, "users", uid)); return s.exists() ? s.data() : null; }, set: (uid, data) => setDoc(doc(db, "users", uid), data, { merge: true }) },
+  support: { send: (data) => addDoc(collection(db, "enquiries"), { ...data, createdAt: serverTimestamp() }) }
 };
-onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.dispatchEvent(new CustomEvent("bureau:auth", { detail: { user } })); });
+onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.bureauAuthKnown = true; window.dispatchEvent(new CustomEvent("bureau:auth", { detail: { user } })); });
 </script>
 </body>
 </html>
