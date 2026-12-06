@@ -839,7 +839,7 @@ function showWall(on){
     wallLight(false);   /* the limit lightbox always opens wine */
     $('wallForm').hidden=false; $('wallThanks').hidden=true; $('wallForm').reset(); $('wallName').placeholder='company name'; $('wallName').setAttribute('aria-label','Company name');
     wallTick(); wallT=setInterval(wallTick,1000); alignMark('wallClose'); setTimeout(function(){ w.focus({preventScroll:true}) },60);
-  }
+  } else { $('wallForm').reset(); $('wallName').placeholder='company name'; $('wallName').setAttribute('aria-label','Company name') }   /* closing empties the fields */
 }
 $('wallClose').addEventListener('click',openHome);
 $('wallMode').addEventListener('click',function(){
@@ -1130,7 +1130,7 @@ function floatStep(t){
       return;
     }
     if(o[0]==='#lbForm'){   /* the form is the same: each field is just its line plus whatever is written in it (typed text, or the placeholder when empty); each question / word is its own tight box */
-      [].forEach.call(n.querySelectorAll('input:not([type=radio]):not([type=checkbox]),.lb-submit,.lb-or,.lb-q,.lb-choice span,.lb-eye'),function(c){
+      [].forEach.call(n.querySelectorAll('input:not([type=radio]):not([type=checkbox]),.lb-submit,.lb-or,.lb-q,.lb-msg,.lb-choice span,.lb-eye'),function(c){
         if(getComputedStyle(c).visibility==='hidden') return;
         var cr=c.getBoundingClientRect(); if(cr.width<=1||cr.height<=1) return;
         if(c.tagName==='INPUT'){
@@ -1306,7 +1306,18 @@ function showHome(on){
   var d2=$('lbDesc2');
   var form=$('lbForm'), ITEMS=['lbAbout','lbDir','lbCal','lbLogin3','lbContact'];
   function setSel(id){ ITEMS.forEach(function(k){ var el=$(k); el.classList.toggle('sel',k===id); el.setAttribute('aria-expanded',k===id?'true':'false') }) }
-  window.lbClearSel=function(){ setSel(null); form.hidden=true; form.classList.remove('dim'); d2.classList.remove('on'); lbStep('login') };
+  /* security: closing or leaving the lightbox in any way empties every field (and hides any password that was showing) */
+  function lbWipe(){
+    form.reset();
+    ['lbPass','lbSuPass','lbSuPass2','lbFpPass','lbFpPass2'].forEach(function(id){ var i=$(id); if(i) i.type='password' });
+    [].forEach.call(form.querySelectorAll('.lb-eye'),function(b){ b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label',(b.getAttribute('aria-label')||'').replace(/^Hide /,'Show ')) });
+    [].forEach.call(form.querySelectorAll('input'),function(i){ i.setCustomValidity('') });
+    var nm=$('lbSuName'); nm.placeholder='company name'; nm.setAttribute('aria-label','Company name'); nm.name='company';
+    if(typeof fpErr==='function') fpErr(false);
+  }
+  window.lbWipe=lbWipe;
+  window.lbClearSel=function(){ setSel(null); form.hidden=true; form.classList.remove('dim'); d2.classList.remove('on'); lbWipe(); lbStep('login') };
+  window.addEventListener('pagehide',lbWipe);
   var formHover=false;   /* PC: with About open, hovering Log in previews the form */
   function say(e){ if(narrow())return; var b=e.target.closest('.lb-item');
     if(formHover&&(!b||b.id!=='lbLogin3')){ form.hidden=true; formHover=false }
