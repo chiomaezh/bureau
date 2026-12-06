@@ -464,10 +464,10 @@ html.acct-open,html.acct-open body{overflow:hidden;background:#FAFBE3}
 @media(min-width:1001px){
   #acct .lb-menu{margin-top:64px}   /* PC: the menu sits under the logo, top left, instead of the bottom */
   #acct .lb-stage{position:static}   /* so the account details centre on the whole page, not just the middle column */
-  #acct .ac-panel[data-panel="acc"]{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-height:calc(100% - 40px);overflow-y:auto;scrollbar-width:none;padding:2px}   /* the account details sit together in the middle of the page */
-  #acct .ac-panel[data-panel="acc"]::-webkit-scrollbar{display:none}
+  #acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sup"]{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-height:calc(100% - 40px);overflow-y:auto;scrollbar-width:none;padding:2px}   /* the account details sit together in the middle of the page */
+  #acct .ac-panel[data-panel="acc"]::-webkit-scrollbar,#acct .ac-panel[data-panel="sup"]::-webkit-scrollbar{display:none}
 }
-@media(max-width:1000px){#acct .ac-panel[data-panel="acc"]{margin-left:auto;margin-right:auto}}
+@media(max-width:1000px){#acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sup"]{margin-left:auto;margin-right:auto}}
 #acct .lb-hello{margin-left:auto;text-transform:uppercase}
 #acct .lb-body{opacity:1}
 #acct .lb-stage{display:block;place-items:unset;overflow-y:auto;padding:26px 0 28px;scrollbar-width:none}
@@ -615,7 +615,7 @@ html.acct-open,html.acct-open body{overflow:hidden;background:#FAFBE3}
       <section class="ac-panel" data-panel="sup" aria-label="Support">
         <form id="spForm" autocomplete="off" novalidate>
           <p class="ac-h">Send us a question or some feedback and we will reply to your account email.</p>
-          <label class="ac-f"><span class="ac-l">Topic</span><select class="ac-sel" id="spTopic" autocomplete="off"><option value="">Select a topic</option><option value="General enquiry">General enquiry</option><option value="Feedback">Feedback</option></select></label>
+          <label class="ac-f"><span class="ac-l">Subject</span><select class="ac-sel" id="spTopic" autocomplete="off"><option value="" disabled selected hidden>select a topic</option><option value="General enquiry">General enquiry</option><option value="Feedback">Feedback</option></select></label>
           <label class="ac-f"><span class="ac-l">Message</span><textarea class="ac-ta" id="spMsg" autocomplete="off" maxlength="4000"></textarea></label>
           <div class="ac-row"><button type="submit" class="lb-go lb-submit" id="spSend" style="margin-top:0">send →</button><span class="ac-note" id="spNote" role="status"></span></div>
         </form>
@@ -672,7 +672,9 @@ var CONFIG = {
   TAG_LOGIC: 'OR',     // selected tags (on top of the category match): 'OR' = company needs ANY selected tag, 'AND' = ALL
   DIM_TAGS: true,      // dim (still clickable) tags that no company in the selected categories has
   PAGE_SIZE: 10,
-  MAX_BOOKMARKS: 15   /* visitors who are not logged in (everyone for now) */
+  MAX_BOOKMARKS: 15,   /* visitors who are not logged in (everyone for now) */
+  SUPPORT_EMAIL: 'office@sabi.london',
+  SUPPORT_ENDPOINT: 'https://script.google.com/macros/s/AKfycbylqq__paXE9z4VuQ1uy1xGbe0YYphRs7TU-lE3CRoy2VDOrFDE7MYdF8DZ7gmMy1YwRg/exec'   /* paste the Google Apps Script web-app address here so support messages are emailed straight from the page; while it is empty the form opens the person's own email app instead */
 };
 var FREE_SEARCHES=5;   /* searches per week before the membership wall */
 var DIR='#/directory';   /* the directory's own address; '#/' is the +bureau homepage */
@@ -1655,9 +1657,20 @@ function showHome(on){
     e.preventDefault(); var svc=window.bureauAuth, n=$('spNote'), t=$('spTopic').value, m=$('spMsg').value.trim();
     if(!t){ n.textContent='Choose a topic.'; return }
     if(!m){ n.textContent='Write your message first.'; return }
-    if(!svc||!svc.support||!window.bureauUser){ n.textContent='Could not send right now.'; return }
-    var u=window.bureauUser; $('spSend').disabled=true; n.textContent='Sending…';
-    svc.support.send({uid:u.uid,email:u.email||'',name:u.displayName||'',topic:t,message:m}).then(function(){ $('spMsg').value=''; $('spTopic').value=''; n.textContent='Thanks, your message has been sent.' },function(){ n.textContent='Could not send. Please try again.' }).then(function(){ $('spSend').disabled=false });
+    var u=window.bureauUser; if(!u){ n.textContent='Could not send right now.'; return }
+    var subject='User Support - '+t, name=(u.displayName||''), em=(u.email||'');
+    var body=m+'\n\n\u2014\nFrom: '+(name?name+' ':'')+'<'+em+'>\nAccount ID: '+u.uid;
+    function sent(){ $('spMsg').value=''; $('spTopic').value=''; n.textContent='Thanks, your message has been sent.' }
+    if(CONFIG.SUPPORT_ENDPOINT){
+      /* emailed to office@sabi.london by the Google Apps Script web app */
+      $('spSend').disabled=true; n.textContent='Sending…';
+      fetch(CONFIG.SUPPORT_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({topic:t,message:m,name:name,email:em,uid:u.uid})})
+        .then(sent,function(){ n.textContent='Could not send. Please try again.' }).then(function(){ $('spSend').disabled=false });
+    } else {
+      /* no sending service connected yet: open the person's own email app with everything filled in */
+      location.href='mailto:'+CONFIG.SUPPORT_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+      n.textContent='Your email app should open. Press send there to finish.';
+    }
   });
   ['spTopic','spMsg'].forEach(function(id){ $(id).addEventListener('input',function(){ $('spNote').textContent='' }) });
   /* the same security as the other forms: leaving the page clears what was typed */
