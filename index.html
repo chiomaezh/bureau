@@ -468,6 +468,10 @@ html.acct-open,html.acct-open body{overflow:hidden;background:#FAFBE3}
   #acct .ac-panel[data-panel="acc"]::-webkit-scrollbar,#acct .ac-panel[data-panel="sup"]::-webkit-scrollbar{display:none}
 }
 @media(max-width:1000px){#acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sup"]{margin-left:auto;margin-right:auto}}
+#spForm .ac-row{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline}   /* support: send sits on the right, the status message on the left */
+#spForm .ac-note{margin-left:0;margin-right:14px}
+@media(min-width:1001px){#acct .ac-pw{display:none}}   /* phone only: PC keeps the tagline on the left */
+#acct .ac-pw{white-space:nowrap}
 #acct .lb-hello{margin-left:auto;text-transform:uppercase}
 #acct .lb-body{opacity:1}
 #acct .lb-stage{display:block;place-items:unset;overflow-y:auto;padding:26px 0 28px;scrollbar-width:none}
@@ -488,9 +492,11 @@ html.acct-open,html.acct-open body{overflow:hidden;background:#FAFBE3}
 .ac-note:empty{display:none}
 .ac-big{font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5}
 @media(max-width:1000px){
-  #acct .lb-body{grid-template-rows:auto 1fr auto}
-  #acct .lb-stage{grid-area:2/1/3/3;min-height:0;padding:22px 0 14px}
-  #acct .lb-menu{grid-area:3/1/4/3;padding:14px 0 18px}
+  /* phone: an ordinary page that scrolls as a whole - logo, then the menu, then the content under it */
+  #acct{overflow-y:auto!important}
+  #acct .lb-body{grid-template-rows:auto auto auto;flex:none!important;min-height:0}
+  #acct .lb-menu{grid-area:2/1/3/3;align-self:start;padding:18px 0 8px}
+  #acct .lb-stage{grid-area:3/1/4/3;overflow:visible;padding:22px 0 28px}
   .ac-in,.ac-ta,.ac-sel{font-size:16px}
   .ac-panel{max-width:none;width:80%}   /* phone: 20% narrower as well */
   .ac-f{margin-bottom:10px}.ac-l{margin-bottom:4px}.ac-in,.ac-ro,.ac-sel{min-height:38px;padding-top:8px;padding-bottom:8px}.ac-row{margin-top:14px}   /* compact enough for the save button to show without scrolling */
@@ -583,6 +589,7 @@ html.acct-open,html.acct-open body{overflow:hidden;background:#FAFBE3}
 <div class="lightbox-overlay lb-light" id="acct" tabindex="-1" role="dialog" aria-modal="true" aria-label="Your account" aria-hidden="true">
   <div class="lb-top">
     <span class="lb-tag">A resource for consumer enterprise and luxury</span>
+    <span class="ac-pw">Powered by <a href="https://www.sabi.london" target="_blank" rel="noopener">sabi.london</a></span>
     <span class="lb-hello" id="acctHello"></span>
   </div>
   <div class="lb-body">
@@ -1620,7 +1627,7 @@ function showHome(on){
   function load(){
     var svc=window.bureauAuth; var u=window.bureauUser; if(!u) return;
     uid=u.uid; paint(null);
-    if(svc&&svc.profile) svc.profile.get(u.uid).then(function(d){ loaded=d||{}; paint(d) },function(){ loaded={} });
+    if(svc&&svc.profile) svc.profile.get(u.uid).then(function(d){ loaded=d||{}; paint(d) },function(e){ loaded={}; console.error('profile load failed',e); $('acNote').textContent='Could not load your saved details ('+((e&&e.code)||'error')+').' });
   }
   /* open / close, called from route() */
   var waiting=null;
@@ -1651,7 +1658,9 @@ function showHome(on){
     n.textContent='Saving…';
     var u=window.bureauUser||{}, data={lastName:$('acLast').value.trim(),jobTitle:$('acJob').value.trim(),country:$('acCountry').value,email:u.email||'',name:(loaded&&loaded.name)||u.displayName||''};
     if(!$('acKindSel').hidden&&$('acKindSel').value) data.kind=$('acKindSel').value;
-    svc.profile.set(uid,data).then(function(){ loaded=Object.assign({},loaded||{},data); if(data.kind) paint(loaded); n.textContent='Saved'; setTimeout(function(){ if(n.textContent==='Saved') n.textContent='' },2500) },function(){ n.textContent='Could not save. Please try again.' });
+    svc.profile.set(uid,data).then(function(){ return svc.profile.get(uid) }).then(function(d){
+      if(!d||(data.kind&&d.kind!==data.kind)) throw {code:'not-stored'};
+      loaded=Object.assign({},loaded||{},d); if(data.kind) paint(loaded); n.textContent='Saved'; setTimeout(function(){ if(n.textContent==='Saved') n.textContent='' },2500) }).catch(function(e){ console.error('profile save failed',e); n.textContent='Could not save ('+((e&&e.code)||'error')+'). Please try again.' });
   });
   $('spForm').addEventListener('submit',function(e){
     e.preventDefault(); var svc=window.bureauAuth, n=$('spNote'), t=$('spTopic').value, m=$('spMsg').value.trim();
