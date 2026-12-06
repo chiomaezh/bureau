@@ -343,6 +343,9 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-step.off{visibility:hidden;pointer-events:none}   /* the inactive steps still take up room (same height) but cannot be seen, focused or clicked */
 .lb-q{font-family:var(--font-body);font-weight:300;font-size:15px;white-space:nowrap;padding:8px 0;border-bottom:1px solid transparent;color:var(--lb-fg)}   /* sits where a field would: same height as an input */
 .lb-msg{font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.35;padding:8px 0;color:var(--lb-fg)}   /* the sentence above the forgot-password fields; same size as the field text, allowed to wrap */
+.lb-step[data-step="login"],.lb-step[data-step="su2"]{position:relative}
+.lb-fe{position:absolute;left:0;right:0;top:100%;margin-top:14px;font-family:var(--font-body);font-style:italic;font-weight:300;font-size:14px;line-height:1.45;color:var(--lb-fg)}   /* a small error line under the buttons; it does not move anything */
+.lb-fe:empty{display:none}
 .lb-msg .lb-sub{display:block;margin-top:10px;font-style:italic;font-weight:300;font-size:14px;line-height:1.5}   /* same italic owners text as the sub-text in the search-limit lightbox */
 .lb-msg .lb-sub button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .lb-msg .lb-err-sub{display:block;margin-top:4px;font-size:12px;opacity:.7}   /* small print under "Email address not recognised" */
@@ -363,8 +366,6 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-eye svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .lb-eye .lb-eye-slash{display:block}
 .lb-eye[aria-pressed=true] .lb-eye-slash{display:none}   /* eye open = password showing; eye with a line through it = hidden */
-.lb-form input.lb-code{font-family:var(--font-mono);font-weight:300;font-size:20px;letter-spacing:16px;padding-left:5px;width:calc(6ch + 101px);clip-path:inset(0 9px 0 0);max-width:100%;border-bottom:0;background:linear-gradient(90deg,var(--lb-line) calc(1ch + 10px),transparent 0) 0 100%/calc(1ch + 16px) 1px repeat-x}   /* six-digit code: one dash under each digit */
-.lb-form input.lb-code:focus{background-image:linear-gradient(90deg,var(--lb-fg) calc(1ch + 10px),transparent 0)}
 .lb-form input::placeholder{color:var(--lb-fg);opacity:.55}
 .lb-form input:focus{border-bottom-color:var(--lb-fg)}
 .lb-row{display:block;margin-top:4px;line-height:18px}   /* plain inline flow: "or" shares the buttons' text baseline whatever font loads */
@@ -527,7 +528,7 @@ html.wall-open.wall-light,html.wall-open.wall-light body{background:#FAFBE3}
     <div class="lb-stage"><div class="lb-star" id="lbStar" aria-hidden="true"></div></div>
     <div class="lb-desc" id="lbDesc" aria-live="polite"><span id="lbDescT"></span><a class="lb-go" id="lbGo" href="#/directory" hidden>start your search →</a></div>
     <div class="lb-desc lb-desc2" id="lbDesc2" aria-hidden="true"><span id="lbDescT2"></span></div>
-    <form class="lb-form" id="lbForm" hidden autocomplete="off" data-step="login"><fieldset class="lb-step" data-step="login"><input type="email" name="email" id="lbUser" placeholder="email" autocomplete="off" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email"><div class="lb-pwwrap"><input type="password" name="password" id="lbPass" placeholder="password" autocomplete="new-password" aria-label="Password"><button type="button" class="lb-eye" id="lbEye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.5 7.7 5.2 12 5.2S20 7.5 22.5 12C20 16.5 16.3 18.8 12 18.8S4 16.5 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="lb-eye-slash" d="M3.5 3.5L20.5 20.5"/></svg></button></div><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbCreate">create an account</button><span class="lb-or">or</span><button type="submit" class="lb-go lb-submit">log in →</button></div><div class="lb-alt"><button type="button" class="lb-go lb-submit" id="lbForgot">forgot password?</button></div></fieldset><fieldset class="lb-step off" data-step="su1" disabled><input type="email" name="email" id="lbSuEmail" placeholder="email" autocomplete="off" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email" required><div class="lb-pwwrap"><input type="password" name="new-password" id="lbSuPass" placeholder="password" autocomplete="new-password" aria-label="Password" minlength="8" required><button type="button" class="lb-eye" id="lbEye2" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.5 7.7 5.2 12 5.2S20 7.5 22.5 12C20 16.5 16.3 18.8 12 18.8S4 16.5 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="lb-eye-slash" d="M3.5 3.5L20.5 20.5"/></svg></button></div><div class="lb-pwwrap"><input type="password" name="confirm-password" id="lbSuPass2" placeholder="confirm password" autocomplete="new-password" aria-label="Confirm password" required><button type="button" class="lb-eye" id="lbEye3" aria-label="Show confirm password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.5 7.7 5.2 12 5.2S20 7.5 22.5 12C20 16.5 16.3 18.8 12 18.8S4 16.5 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="lb-eye-slash" d="M3.5 3.5L20.5 20.5"/></svg></button></div><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbSuBack">← back to login</button><span class="lb-or">or</span><button type="button" class="lb-go lb-submit" id="lbSuNext">next →</button></div></fieldset><fieldset class="lb-step off" data-step="su2" disabled><div class="lb-q" id="lbSuQ">Are you a business or an individual?</div><div class="lb-choices" role="radiogroup" aria-labelledby="lbSuQ"><label class="lb-choice"><input type="radio" name="kind" value="business" required checked><span>business</span></label><label class="lb-choice"><input type="radio" name="kind" value="individual"><span>individual</span></label></div><input type="text" name="company" id="lbSuName" placeholder="company name" autocomplete="off" aria-label="Company name" required><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbSuBack2">← back</button><span class="lb-or">or</span><button type="submit" class="lb-go lb-submit" id="lbSuSubmit">submit →</button></div></fieldset><fieldset class="lb-step off" data-step="fp1" disabled><div class="lb-msg" id="lbFpMsg" aria-live="polite">Enter your email address and we will send you a code to recover your account.</div><input type="email" name="email" id="lbFpEmail" placeholder="email" autocomplete="off" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email" required><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbFpBack">← back to login</button><span class="lb-or">or</span><button type="button" class="lb-go lb-submit" id="lbFpNext">next →</button></div></fieldset><fieldset class="lb-step off" data-step="fp2" disabled><div class="lb-msg">Enter the code we emailed to you.<span class="lb-sub" id="lbFpTimer" aria-live="off">Valid for 5 minutes · 5:00</span></div><input type="text" name="code" id="lbFpCode" class="lb-code" autocomplete="off" aria-label="Recovery code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocapitalize="none" spellcheck="false" required><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbFpBack2">← back</button><span class="lb-or">or</span><button type="button" class="lb-go lb-submit" id="lbFpNext2">next →</button></div></fieldset><fieldset class="lb-step off" data-step="fp3" disabled><div class="lb-msg">Create your new password</div><div class="lb-pwwrap"><input type="password" name="new-password" id="lbFpPass" placeholder="new password" autocomplete="new-password" aria-label="New password" minlength="8" required><button type="button" class="lb-eye" id="lbEye4" aria-label="Show new password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.5 7.7 5.2 12 5.2S20 7.5 22.5 12C20 16.5 16.3 18.8 12 18.8S4 16.5 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="lb-eye-slash" d="M3.5 3.5L20.5 20.5"/></svg></button></div><div class="lb-pwwrap"><input type="password" name="confirm-password" id="lbFpPass2" placeholder="re-enter password" autocomplete="new-password" aria-label="Re-enter password" required><button type="button" class="lb-eye" id="lbEye5" aria-label="Show re-entered password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.5 7.7 5.2 12 5.2S20 7.5 22.5 12C20 16.5 16.3 18.8 12 18.8S4 16.5 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="lb-eye-slash" d="M3.5 3.5L20.5 20.5"/></svg></button></div><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbFpBack3">← back</button><span class="lb-or">or</span><button type="submit" class="lb-go lb-submit" id="lbFpSubmit">finish →</button></div></fieldset><fieldset class="lb-step off" data-step="fpdone" disabled><div class="lb-msg" role="status">Password updated. You’re logged in.</div></fieldset></form>
+    <form class="lb-form" id="lbForm" hidden autocomplete="off" data-step="login"><fieldset class="lb-step" data-step="login"><input type="email" name="email" id="lbUser" placeholder="email" autocomplete="off" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email"><div class="lb-pwwrap"><input type="password" name="password" id="lbPass" placeholder="password" autocomplete="new-password" aria-label="Password"><button type="button" class="lb-eye" id="lbEye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.5 7.7 5.2 12 5.2S20 7.5 22.5 12C20 16.5 16.3 18.8 12 18.8S4 16.5 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="lb-eye-slash" d="M3.5 3.5L20.5 20.5"/></svg></button></div><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbCreate">create an account</button><span class="lb-or">or</span><button type="submit" class="lb-go lb-submit">log in →</button></div><div class="lb-alt"><button type="button" class="lb-go lb-submit" id="lbForgot">forgot password?</button></div><div class="lb-fe" id="lbLoginErr" role="alert"></div></fieldset><fieldset class="lb-step off" data-step="su1" disabled><input type="email" name="email" id="lbSuEmail" placeholder="email" autocomplete="off" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email" required><div class="lb-pwwrap"><input type="password" name="new-password" id="lbSuPass" placeholder="password" autocomplete="new-password" aria-label="Password" minlength="8" required><button type="button" class="lb-eye" id="lbEye2" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.5 7.7 5.2 12 5.2S20 7.5 22.5 12C20 16.5 16.3 18.8 12 18.8S4 16.5 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="lb-eye-slash" d="M3.5 3.5L20.5 20.5"/></svg></button></div><div class="lb-pwwrap"><input type="password" name="confirm-password" id="lbSuPass2" placeholder="confirm password" autocomplete="new-password" aria-label="Confirm password" required><button type="button" class="lb-eye" id="lbEye3" aria-label="Show confirm password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.5 7.7 5.2 12 5.2S20 7.5 22.5 12C20 16.5 16.3 18.8 12 18.8S4 16.5 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="lb-eye-slash" d="M3.5 3.5L20.5 20.5"/></svg></button></div><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbSuBack">← back to login</button><span class="lb-or">or</span><button type="button" class="lb-go lb-submit" id="lbSuNext">next →</button></div></fieldset><fieldset class="lb-step off" data-step="su2" disabled><div class="lb-q" id="lbSuQ">Are you a business or an individual?</div><div class="lb-choices" role="radiogroup" aria-labelledby="lbSuQ"><label class="lb-choice"><input type="radio" name="kind" value="business" required checked><span>business</span></label><label class="lb-choice"><input type="radio" name="kind" value="individual"><span>individual</span></label></div><input type="text" name="company" id="lbSuName" placeholder="company name" autocomplete="off" aria-label="Company name" required><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbSuBack2">← back</button><span class="lb-or">or</span><button type="submit" class="lb-go lb-submit" id="lbSuSubmit">submit →</button></div><div class="lb-fe" id="lbSuErr" role="alert"></div></fieldset><fieldset class="lb-step off" data-step="fp1" disabled><div class="lb-msg" id="lbFpMsg" aria-live="polite">Enter your email address and we will send you a link to reset your password.</div><input type="email" name="email" id="lbFpEmail" placeholder="email" autocomplete="off" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email" required><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbFpBack">← back to login</button><span class="lb-or">or</span><button type="button" class="lb-go lb-submit" id="lbFpNext">next →</button></div></fieldset><fieldset class="lb-step off" data-step="fp2" disabled><div class="lb-msg" aria-live="polite">Check your email<span class="lb-sub" id="lbFpSentSub"></span></div><div class="lb-row"><button type="button" class="lb-go lb-submit" id="lbFpBack2">← back to login</button></div></fieldset></form>
     <div class="lb-clockbox"><span class="lb-clock" id="lbClock"></span><button type="button" class="lb-mode" id="lbMode">Light mode</button></div>
   </div>
   <div class="lb-foot">
@@ -1132,7 +1133,7 @@ function floatStep(t){
       return;
     }
     if(o[0]==='#lbForm'){   /* the form is the same: each field is just its line plus whatever is written in it (typed text, or the placeholder when empty); each question / word is its own tight box */
-      [].forEach.call(n.querySelectorAll('input:not([type=radio]):not([type=checkbox]),.lb-submit,.lb-or,.lb-q,.lb-msg,.lb-choice span,.lb-eye'),function(c){
+      [].forEach.call(n.querySelectorAll('input:not([type=radio]):not([type=checkbox]),.lb-submit,.lb-or,.lb-q,.lb-msg,.lb-fe,.lb-choice span,.lb-eye'),function(c){
         if(getComputedStyle(c).visibility==='hidden') return;
         var cr=c.getBoundingClientRect(); if(cr.width<=1||cr.height<=1) return;
         if(c.tagName==='INPUT'){
@@ -1258,7 +1259,7 @@ function showHome(on){
   document.documentElement.classList.toggle('lb-open',on); if(on) document.documentElement.classList.remove('lb-boot');
   clearInterval(clockT); floatOn(on);
   if(on){ buildHome(); alignClose(); lbMode(h.classList.contains('lb-light')); tickClock(); clockT=setInterval(tickClock,1000); setTimeout(function(){h.focus({preventScroll:true})},60);
-    if(window.lbWantLogin){ window.lbWantLogin=false; setTimeout(function(){ var l=$('lbLogin3'); if(l&&!l.classList.contains('sel')) l.click() },120) } }
+    if(window.lbWantLogin){ window.lbWantLogin=false; setTimeout(function(){ var l=$('lbLogin3'); if(l&&!l.classList.contains('sel')&&!window.bureauUser) l.click() },120) } }
   else { lbPin=null; $('lbDesc').classList.remove('on'); if(window.lbClearSel) lbClearSel(); var mb=$('menuBtn'); if(mb) try{mb.focus({preventScroll:true})}catch(e){} window.dispatchEvent(new Event('scroll')); }
 }
 (function(){
@@ -1311,20 +1312,25 @@ function showHome(on){
   /* security: closing or leaving the lightbox in any way empties every field (and hides any password that was showing) */
   function lbWipe(){
     form.reset();
-    ['lbPass','lbSuPass','lbSuPass2','lbFpPass','lbFpPass2'].forEach(function(id){ var i=$(id); if(i) i.type='password' });
+    ['lbPass','lbSuPass','lbSuPass2'].forEach(function(id){ var i=$(id); if(i) i.type='password' });
     [].forEach.call(form.querySelectorAll('.lb-eye'),function(b){ b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label',(b.getAttribute('aria-label')||'').replace(/^Hide /,'Show ')) });
     [].forEach.call(form.querySelectorAll('input'),function(i){ i.setCustomValidity('') });
     var nm=$('lbSuName'); nm.placeholder='company name'; nm.setAttribute('aria-label','Company name'); nm.name='company';
     if(typeof fpErr==='function') fpErr(false);
-    if(window.lbStopCodeTimer){ lbStopCodeTimer(); $('lbFpTimer').textContent='Valid for 5 minutes · 5:00' }
+    if(typeof clearAuthErrors==='function') clearAuthErrors();
   }
+  /* no copy, cut, paste or drag-and-drop in any password field (they stay locked even while the eye is showing the password) */
+  var pwIds=['lbPass','lbSuPass','lbSuPass2'];
+  ['copy','cut','paste','drop','dragstart','contextmenu'].forEach(function(ev){
+    pwIds.forEach(function(id){ var i=$(id); if(i) i.addEventListener(ev,function(e){ e.preventDefault() }) });
+  });
   window.lbWipe=lbWipe;
   window.lbClearSel=function(){ setSel(null); form.hidden=true; form.classList.remove('dim'); d2.classList.remove('on'); lbWipe(); lbStep('login') };
   window.addEventListener('pagehide',lbWipe);
   var formHover=false;   /* PC: with About open, hovering Log in previews the form */
   function say(e){ if(narrow())return; var b=e.target.closest('.lb-item');
     if(formHover&&(!b||b.id!=='lbLogin3')){ form.hidden=true; formHover=false }
-    if(b&&b.id==='lbLogin3'&&lbPin==='lbAbout'&&form.hidden){ form.hidden=false; form.classList.remove('dim'); formHover=true; d2.classList.remove('on'); return }
+    if(b&&b.id==='lbLogin3'&&!window.bureauUser&&lbPin==='lbAbout'&&form.hidden){ form.hidden=false; form.classList.remove('dim'); formHover=true; d2.classList.remove('on'); return }
     if(b&&!b.hasAttribute('data-desc')){ d2.classList.remove('on'); if(!lbPin) d.classList.remove('on'); return } if(!b) return; form.classList.toggle('dim',b.id!=='lbAbout'); if(b.id==='lbAbout'&&!form.hidden) return;
     if(lbPin==='lbAbout'&&b.id!=='lbAbout'){ /* About stays up; this description shows beside it */ descText($('lbDescT2'),b); d2.classList.add('on'); starSnap(); return }
     showDesc(b); starSnap() }
@@ -1339,6 +1345,7 @@ function showHome(on){
   $('lbMenu').addEventListener('click',function(e){
     var b=e.target.closest('.lb-item'); if(!b) return;
     var was=b.classList.contains('sel');
+    if(b.id==='lbLogin3'&&window.bureauUser){ if(authSvc()) authSvc().logOut(); return }   /* signed in: this word is Log out */
     if(b.id==='lbLogin3'){
       if(formHover){ formHover=false; was=false; form.hidden=true }   /* click on a previewed form: now it is chosen */
       lbPin=null; d.classList.remove('on'); d2.classList.remove('on');
@@ -1379,48 +1386,57 @@ function showHome(on){
   link(liU,suE); link(liP,suP,same);
   function carry(toSignup){ if(toSignup){ suE.value=liU.value; suP.value=liP.value } else { liU.value=suE.value; liP.value=suP.value } same() }
 
-  /* ── forgot password: email -> code -> new password -> logged in. No account service yet, so each step just announces itself with an event. ── */
-  var fpE=$('lbFpEmail'), fpK=$('lbFpCode'), fpP=$('lbFpPass'), fpC=$('lbFpPass2');
-  function fpSame(){ fpC.setCustomValidity(fpC.value&&fpC.value!==fpP.value?'Passwords do not match':'') }
-  fpP.addEventListener('input',fpSame); fpC.addEventListener('input',fpSame);
+  /* ── accounts (Firebase). window.bureauAuth comes from the module script at the bottom of the page ── */
+  function authSvc(){ return window.bureauAuth||null }
+  function fbMsg(e,where){
+    var c=(e&&e.code)||'';
+    if(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-login-credentials') return 'Email or password not recognised.';
+    if(c==='auth/email-already-in-use') return 'An account with this email already exists. Try logging in instead.';
+    if(c==='auth/weak-password') return 'Choose a stronger password (at least 8 characters).';
+    if(c==='auth/invalid-email') return 'That email address does not look right.';
+    if(c==='auth/too-many-requests') return 'Too many attempts. Please wait a moment and try again.';
+    if(c==='auth/network-request-failed') return 'No connection. Check your internet and try again.';
+    return 'Something went wrong. Please try again.';
+  }
+  var busy=false;
+  function setBusy(on){ busy=on; form.classList.toggle('busy',on); [].forEach.call(form.querySelectorAll('button[type=submit]'),function(b){ b.disabled=on }) }
+  function shownIn(id,msg){ var n=$(id); if(n) n.textContent=msg||'' }
+  function clearAuthErrors(){ shownIn('lbLoginErr',''); shownIn('lbSuErr','') }
+  [].forEach.call(form.querySelectorAll('input'),function(i){ i.addEventListener('input',clearAuthErrors) });
+  function authDone(){ clearAuthErrors(); homeReturn=DIR; closeHome() }
+  function doLogin(){
+    var svc=authSvc(); if(busy) return;
+    if(!liU.value.trim()||!liP.value){ shownIn('lbLoginErr','Enter your email and password.'); return }
+    if(!svc){ shownIn('lbLoginErr','The sign-in service is unavailable right now. Please try again.'); return }
+    setBusy(true); shownIn('lbLoginErr','');
+    svc.logIn(liU.value.trim(),liP.value).then(authDone,function(e){ shownIn('lbLoginErr',fbMsg(e)) }).then(function(){ setBusy(false) });
+  }
+  function doSignup(){
+    var svc=authSvc(); if(busy) return;
+    if(!svc){ shownIn('lbSuErr','The sign-in service is unavailable right now. Please try again.'); return }
+    setBusy(true); shownIn('lbSuErr','');
+    svc.signUp($('lbSuEmail').value.trim(),suP.value,$('lbSuName').value.trim()).then(authDone,function(e){ shownIn('lbSuErr',fbMsg(e)) }).then(function(){ setBusy(false) });
+  }
+  /* the Log in menu word becomes Log out while someone is signed in */
+  function paintAuth(){ var w=document.querySelector('#lbLogin3 .lb-name'); if(w) w.textContent=window.bureauUser?'Log out':'Log in' }
+  window.addEventListener('bureau:auth',paintAuth); paintAuth();
+
+  /* ── forgot password: email -> "check your email" (Firebase sends the reset link) ── */
+  var fpE=$('lbFpEmail');
   $('lbForgot').addEventListener('click',function(){ fpE.value=liU.value; lbStep('fp1'); lbFocus('fp1') });
   $('lbFpBack').addEventListener('click',function(){ fpErr(false); liU.value=fpE.value; lbStep('login'); lbFocus('login') });
+  $('lbFpBack2').addEventListener('click',function(){ lbStep('login'); lbFocus('login') });
   /* when the email is not on an account, the sentence above the field becomes the error; it goes back to the instruction as soon as they edit the email or go back */
   var fpM=$('lbFpMsg'), fpMsg0=fpM.innerHTML;
-  function fpErr(on){ fpM.innerHTML=on?'Email address not recognised<span class="lb-err-sub">This email is not associated with an account in our system. Check that you have the correct address.</span>':fpMsg0; fpE.setAttribute('aria-invalid',on?'true':'false') }
+  function fpErr(on,text){ fpM.innerHTML=on?(text||'Email address not recognised<span class="lb-err-sub">This email is not associated with an account in our system. Check that you have the correct address.</span>'):fpMsg0; fpE.setAttribute('aria-invalid',on?'true':'false') }
   fpE.addEventListener('input',function(){ fpErr(false) });
-  fpK.addEventListener('input',function(){ var v=fpK.value.replace(/\D/g,'').slice(0,6); if(v!==fpK.value) fpK.value=v });   /* digits only */
-  /* the code is valid for 5 minutes: a countdown under the sentence, then "Request a new code" */
-  var fpT=$('lbFpTimer'), fpEnd=0, fpTick=null, CODE_MS=5*60*1000;
-  function fpStopTimer(){ clearInterval(fpTick); fpTick=null; fpEnd=0 }
-  function fpPaint(){
-    var left=fpEnd-Date.now();
-    if(left>0){ var sec=Math.ceil(left/1000); fpT.textContent='Valid for 5 minutes · '+Math.floor(sec/60)+':'+('0'+sec%60).slice(-2); return }
-    clearInterval(fpTick); fpTick=null; fpEnd=-1;
-    fpT.innerHTML='<button type="button" id="lbFpResend">Request a new code</button>';
-    $('lbFpResend').addEventListener('click',function(){ fpK.value=''; window.dispatchEvent(new CustomEvent('bureau:recover',{detail:{email:fpE.value}})); fpStartTimer(); lbFocus('fp2') });
-  }
-  function fpStartTimer(){ clearInterval(fpTick); fpEnd=Date.now()+CODE_MS; fpPaint(); fpTick=setInterval(fpPaint,1000) }
-  window.lbStopCodeTimer=fpStopTimer;
   $('lbFpNext').addEventListener('click',function(){
-    if(!stepOk('fp1')) return;
-    function go(){ window.dispatchEvent(new CustomEvent('bureau:recover',{detail:{email:fpE.value}})); lbStep('fp2'); fpStartTimer(); lbFocus('fp2') }
-    /* the account service sets window.bureauAccountExists(email) -> true / false (or a promise of it); until then every address goes through */
-    var chk=window.bureauAccountExists;
-    if(typeof chk==='function'){ Promise.resolve().then(function(){ return chk(fpE.value) }).then(function(ok){ if(ok===false) fpErr(true); else go() },go) } else go();
+    if(!stepOk('fp1')||busy) return;
+    var svc=authSvc(); if(!svc){ fpErr(true,'The service is unavailable right now<span class="lb-err-sub">Please try again in a moment.</span>'); return }
+    var em=fpE.value.trim(); setBusy(true);
+    svc.reset(em).then(function(){ $('lbFpSentSub').textContent='We have sent a link to '+em+' to reset your password.'; lbStep('fp2'); lbFocus('fp2') },
+      function(e){ var c=(e&&e.code)||''; if(c==='auth/user-not-found') fpErr(true); else fpErr(true,esc(fbMsg(e))) }).then(function(){ setBusy(false) });
   });
-  $('lbFpBack2').addEventListener('click',function(){ fpStopTimer(); lbStep('fp1'); lbFocus('fp1') });
-  $('lbFpNext2').addEventListener('click',function(){ if(fpEnd===-1){ var rs=$('lbFpResend'); if(rs&&!narrow()) rs.focus(); return } if(stepOk('fp2')){ fpStopTimer(); window.dispatchEvent(new CustomEvent('bureau:recover-code',{detail:{email:fpE.value,code:fpK.value}})); lbStep('fp3'); lbFocus('fp3') } });
-  $('lbFpBack3').addEventListener('click',function(){ lbStep('fp2'); lbFocus('fp2') });
-  eye($('lbEye4'),fpP,'new password'); eye($('lbEye5'),fpC,'re-entered password');
-  function fpFinish(){
-    fpSame(); if(!stepOk('fp3')) return;
-    var d={email:fpE.value,code:fpK.value,password:fpP.value};
-    window.dispatchEvent(new CustomEvent('bureau:reset',{detail:d}));
-    window.dispatchEvent(new CustomEvent('bureau:login',{detail:{email:d.email}}));   /* the account service should log them straight in */
-    lbStep('fpdone');
-    setTimeout(function(){ if(form.getAttribute('data-step')!=='fpdone') return; fpK.value=fpP.value=fpC.value=''; lbStep('login'); homeReturn=DIR; closeHome() },2200);
-  }
   [].forEach.call(form.querySelectorAll('input[name="kind"]'),function(r){   /* the name field follows the choice */
     r.addEventListener('change',function(){ var biz=r.value==='business', nm=$('lbSuName');
       nm.placeholder=biz?'company name':'first name'; nm.setAttribute('aria-label',biz?'Company name':'First name'); nm.setAttribute('autocomplete','off'); nm.name=biz?'company':'first-name' });
@@ -1451,7 +1467,7 @@ function showHome(on){
     var lg=form.querySelector('.lb-step[data-step="login"]'), lgRow=lg&&lg.querySelector('.lb-row'), lgPw=lg&&lg.querySelector('.lb-pwwrap');
     if(lgRow&&lgPw){
       var gap=lgRow.getBoundingClientRect().top-lgPw.getBoundingClientRect().bottom;
-      ['fp1','fp2'].forEach(function(id){
+      ['fp1'].forEach(function(id){
         var st=form.querySelector('.lb-step[data-step="'+id+'"]'); if(!st) return;
         var rw=st.children, f=rw[1], r=rw[2]; if(!f||!r) return;
         f.style.top='';
@@ -1467,17 +1483,13 @@ function showHome(on){
     var st=form.getAttribute('data-step');
     if(st==='su1'){ e.preventDefault(); $('lbSuNext').click() }
     else if(st==='fp1'){ e.preventDefault(); $('lbFpNext').click() }
-    else if(st==='fp2'){ e.preventDefault(); $('lbFpNext2').click() }
-    else if(st==='fp3'){ e.preventDefault(); fpFinish() }
     else if(st==='su2'){ e.preventDefault(); if(form.requestSubmit) form.requestSubmit($('lbSuSubmit')); else $('lbSuSubmit').click() }
   });
   form.addEventListener('submit',function(e){
     e.preventDefault();
-    if(form.getAttribute('data-step')==='fp3'){ fpFinish(); return }
-    if(form.getAttribute('data-step')!=='su2') return;
-    /* nothing to send it to yet: listen for this event when the account service exists */
-    var kind=form.querySelector('input[name="kind"]:checked');
-    window.dispatchEvent(new CustomEvent('bureau:signup',{detail:{email:$('lbSuEmail').value,password:suP.value,kind:kind?kind.value:'',name:$('lbSuName').value}}));
+    var st=form.getAttribute('data-step');
+    if(st==='login'){ doLogin(); return }
+    if(st==='su2') doSignup();
   });
   $('lbEye').addEventListener('click',function(){
     var pw=$('lbPass'), show=pw.type==='password'; pw.type=show?'text':'password';
@@ -1706,5 +1718,26 @@ loadSheet(route);
       });
     })();
   </script>
+<script type="module">
+/* Firebase Authentication: email + password accounts. The page talks to it only through window.bureauAuth. */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+const app = initializeApp({
+  apiKey: "AIzaSyCtpgX0N8KzY1X6n1xdrz5DPikimQGg7ZQ",
+  authDomain: "bureau-by-sabi.firebaseapp.com",
+  projectId: "bureau-by-sabi",
+  storageBucket: "bureau-by-sabi.firebasestorage.app",
+  messagingSenderId: "808753761290",
+  appId: "1:808753761290:web:d74dd97939a89ea21023f3"
+});
+const auth = getAuth(app);
+window.bureauAuth = {
+  signUp: async (email, password, name) => { const c = await createUserWithEmailAndPassword(auth, email, password); if (name) { try { await updateProfile(c.user, { displayName: name }); } catch (e) {} } return c.user; },
+  logIn: async (email, password) => (await signInWithEmailAndPassword(auth, email, password)).user,
+  logOut: () => signOut(auth),
+  reset: (email) => sendPasswordResetEmail(auth, email)
+};
+onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.dispatchEvent(new CustomEvent("bureau:auth", { detail: { user } })); });
+</script>
 </body>
 </html>
