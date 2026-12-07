@@ -464,7 +464,7 @@ html.acct-open,html.acct-open body{overflow:hidden;background:#FAFBE3}
 @media(min-width:1001px){
   #acct .lb-menu{margin-top:64px}   /* PC: the menu sits under the logo, top left, instead of the bottom */
   #acct .lb-stage{position:static}   /* so the account details centre on the whole page, not just the middle column */
-  #acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sup"]{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-height:calc(100% - 40px);overflow-y:auto;scrollbar-width:none;padding:2px}   /* the account details sit together in the middle of the page */
+  #acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sup"]{position:absolute;left:50%;top:var(--ac-top,160px);transform:translateX(-50%);max-height:calc(100% - var(--ac-top,160px) - 20px);overflow-y:auto;scrollbar-width:none;padding:2px}   /* the account details sit together in the middle of the page */
   #acct .ac-panel[data-panel="acc"]::-webkit-scrollbar,#acct .ac-panel[data-panel="sup"]::-webkit-scrollbar{display:none}
 }
 @media(max-width:1000px){#acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sup"]{margin-left:auto;margin-right:auto}}
@@ -495,8 +495,8 @@ html.acct-open,html.acct-open body{overflow:hidden;background:#FAFBE3}
   /* phone: an ordinary page that scrolls as a whole - logo, then the menu, then the content under it */
   #acct{overflow-y:auto!important}
   #acct .lb-body{grid-template-rows:auto auto auto;flex:none!important;min-height:0}
-  #acct .lb-menu{grid-area:2/1/3/3;align-self:start;padding:18px 0 8px}
-  #acct .lb-stage{grid-area:3/1/4/3;overflow:visible;padding:22px 0 28px}
+  #acct .lb-menu{grid-area:2/1/3/3;align-self:start;padding:36px 0 16px}   /* double the space above and below the menu */
+  #acct .lb-stage{grid-area:3/1/4/3;overflow:visible;padding:44px 0 28px}
   .ac-in,.ac-ta,.ac-sel{font-size:16px}
   .ac-panel{max-width:none;width:80%}   /* phone: 20% narrower as well */
   .ac-f{margin-bottom:10px}.ac-l{margin-bottom:4px}.ac-in,.ac-ro,.ac-sel{min-height:38px;padding-top:8px;padding-bottom:8px}.ac-row{margin-top:14px}   /* compact enough for the save button to show without scrolling */
@@ -609,8 +609,8 @@ html.acct-open,html.acct-open body{overflow:hidden;background:#FAFBE3}
           <div class="ac-f"><label class="ac-l" for="acKindSel">Account type</label><div class="ac-ro" id="acKind"></div><select class="ac-sel" id="acKindSel" autocomplete="off" hidden><option value="">select account type</option><option value="business">Business</option><option value="individual">Individual</option></select></div>
           <div class="ac-f"><span class="ac-l">Email</span><div class="ac-ro" id="acEmail"></div></div>
           <div class="ac-f"><span class="ac-l" id="acNameL">First name</span><div class="ac-ro" id="acName"></div></div>
-          <label class="ac-f" id="acLastW"><span class="ac-l">Last name (optional)</span><input class="ac-in" id="acLast" type="text" autocomplete="off" maxlength="80"></label>
-          <label class="ac-f"><span class="ac-l">Job title (optional)</span><input class="ac-in" id="acJob" type="text" autocomplete="off" maxlength="100"></label>
+          <label class="ac-f" id="acLastW"><span class="ac-l">Last name</span><input class="ac-in" id="acLast" type="text" autocomplete="off" maxlength="80"></label>
+          <label class="ac-f"><span class="ac-l">Job title</span><input class="ac-in" id="acJob" type="text" autocomplete="off" maxlength="100"></label>
           <label class="ac-f"><span class="ac-l">Country</span><select class="ac-sel" id="acCountry" autocomplete="off"></select></label>
           <div class="ac-row"><button type="submit" class="lb-go lb-submit" id="acSave" style="margin-top:0">save</button><span class="ac-note" id="acNote" role="status"></span></div>
         </form>
@@ -1646,6 +1646,8 @@ function showHome(on){
     if(!ac.classList.contains('on')) return;
     if(window.bureauUser){ clearTimeout(waiting); load() } else if(window.bureauAuthKnown) location.hash='#/';
   });
+  function alignTop(){ var m=$('acctMenu'); if(!m||!ac.classList.contains('on')) return; var r=m.getBoundingClientRect(), pn=ac.querySelector('.ac-panel.on'), op=pn&&pn.offsetParent, ot=op?op.getBoundingClientRect().top:0; if(r.height) ac.style.setProperty('--ac-top',Math.round(r.top-ot)+'px') }
+  window.addEventListener('resize',alignTop); window.addEventListener('hashchange',function(){ setTimeout(alignTop,0) }); setTimeout(alignTop,50); setTimeout(alignTop,600);
   $('acctMenu').addEventListener('click',function(e){
     var b=e.target.closest('.lb-item'); if(!b) return; var p=b.getAttribute('data-p');
     if(p==='lib'){ location.hash='#/library'; return }
