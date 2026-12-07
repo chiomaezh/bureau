@@ -245,6 +245,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
   .row:not(.hd){padding-bottom:54px}                 /* space under the last piece of metadata: 54px */
   .rows.saved .row .m:nth-child(3){display:none}   /* saved leads show HQ only: no categories & tags line */
   .rows.saved .row:not(.hd){padding-bottom:26px}   /* saved leads, phone only: space under the bin is double the 19px above the company name (38px) */
+  .rows.saved .row:not(.hd):has(.hqv){padding-bottom:23px}   /* leads with an HQ line: the 38px under the text is measured from the HQ text itself */
   .row .m:empty{display:none}   /* phone: an empty Ethos / HQ leaves no gap */
   .row.hd{display:none}
 }
@@ -478,6 +479,7 @@ html.acct-open #home .lb-star{visibility:hidden}
 @media(min-width:1001px){#acct .ac-pw{display:none}}   /* phone only: PC keeps the tagline on the left */
 #acct .ac-pw{white-space:nowrap}
 #acct .lb-hello{margin-left:auto;text-transform:uppercase}
+#acct .lb-clockbox{display:none}   /* no London time on the account pages */
 #acct .lb-body{opacity:1}
 #acct .lb-stage{display:block;place-items:unset;overflow-y:auto;padding:26px 0 28px;scrollbar-width:none}
 #acct .lb-stage::-webkit-scrollbar{display:none}
