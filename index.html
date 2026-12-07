@@ -245,7 +245,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
   .row:not(.hd){padding-bottom:54px}                 /* space under the last piece of metadata: 54px */
   .rows.saved .row .m:nth-child(3){display:none}   /* saved leads show HQ only: no categories & tags line */
   .rows.saved .row:not(.hd){padding-bottom:26px}   /* saved leads, phone only: space under the bin is double the 19px above the company name (38px) */
-  .rows.saved .row:not(.hd):has(.hqv){padding-bottom:23px}   /* leads with an HQ line: the 38px under the text is measured from the HQ text itself */
+  .rows.saved .row:not(.hd):not(:has(.hqv)){padding-bottom:29px}   /* leads with no HQ line: the bin takes the HQ line's place, so it gets the same space underneath (38px) */
   .row .m:empty{display:none}   /* phone: an empty Ethos / HQ leaves no gap */
   .row.hd{display:none}
 }
