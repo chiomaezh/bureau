@@ -466,7 +466,7 @@ html.acct-open #home .lb-star{visibility:hidden}
 @media(max-width:1000px){html.acct-open body>*:not(#acct){visibility:hidden}}
 #acct,#acct.on,#acct *{transition:none!important;animation:none!important}   /* it is a page, not a lightbox: nothing drops down or fades in */
 @media(min-width:1001px){
-  #acct .lb-menu{margin-top:64px}   /* PC: the menu sits under the logo, top left, instead of the bottom */
+  #acct .lb-menu{margin-top:32px}   /* PC: the menu sits under the logo, top left, instead of the bottom (gap halved from 64px) */
   #acct .lb-stage{position:static}   /* so the account details centre on the whole page, not just the middle column */
   #acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sup"]{position:absolute;left:50%;top:var(--ac-top,160px);transform:translateX(-50%);padding:2px}   /* the account details sit together in the middle of the page */
   #acct{overflow-y:auto;scrollbar-width:none}   /* PC: the whole page scrolls when the content is taller than the window */
@@ -1654,7 +1654,7 @@ function showHome(on){
     if(!ac.classList.contains('on')) return;
     if(window.bureauUser){ clearTimeout(waiting); load() } else if(window.bureauAuthKnown) location.hash='#/';
   });
-  function alignTop(){ var m=$('acctMenu'); if(!m||!ac.classList.contains('on')) return; var r=m.getBoundingClientRect(), pn=ac.querySelector('.ac-panel.on'), op=pn&&pn.offsetParent, ot=op?op.getBoundingClientRect().top:0; if(r.height) ac.style.setProperty('--ac-top',Math.round(r.top-ot)+'px'); var bd=ac.querySelector('.lb-body'); if(bd&&pn&&window.innerWidth>1000){ bd.style.minHeight=''; var need=Math.round(r.top-ot)+pn.offsetHeight+40; if(need>bd.offsetHeight) bd.style.minHeight=need+'px' } else if(bd) bd.style.minHeight='' }
+  function alignTop(){ var m=$('acctMenu'); if(!m||!ac.classList.contains('on')) return; var r=m.getBoundingClientRect(), pn=ac.querySelector('.ac-panel.on'), op=pn&&pn.offsetParent, ot=op?op.getBoundingClientRect().top:0; if(r.height) ac.style.setProperty('--ac-top',Math.round(r.top-ot)+'px'); var sb=ac.querySelector('.ac-panel[data-panel="sub"]'); if(sb){ if(window.innerWidth>1000){ sb.style.marginTop='0px'; if(sb.getBoundingClientRect().height) sb.style.marginTop=Math.max(0,Math.round(r.top-sb.getBoundingClientRect().top))+'px' } else sb.style.marginTop='' } var bd=ac.querySelector('.lb-body'); if(bd&&pn&&window.innerWidth>1000){ bd.style.minHeight=''; var need=Math.round(r.top-ot)+pn.offsetHeight+40; if(need>bd.offsetHeight) bd.style.minHeight=need+'px' } else if(bd) bd.style.minHeight='' }
   window.addEventListener('resize',alignTop); window.addEventListener('hashchange',function(){ setTimeout(alignTop,0) }); setTimeout(alignTop,50); setTimeout(alignTop,600); window.addEventListener('load',alignTop); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(alignTop); if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',alignTop); if(window.ResizeObserver){ var ro2=new ResizeObserver(function(){ alignTop() }); ro2.observe($('acctMenu')); var lg=ac.querySelector('.lb-logo'); if(lg) ro2.observe(lg) } if(window.ResizeObserver){ var ro=new ResizeObserver(function(){ alignTop() }); [].forEach.call(ac.querySelectorAll('.ac-panel'),function(x){ ro.observe(x) }) }
   $('acctMenu').addEventListener('click',function(e){
     var b=e.target.closest('.lb-item'); if(!b) return; var p=b.getAttribute('data-p');
