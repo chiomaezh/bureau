@@ -494,11 +494,12 @@ html.acct-open #home .lb-star{visibility:hidden}
 .ac-in:focus,.ac-ta:focus,.ac-sel:focus{border-color:var(--lb-fg)}
 .ac-sel:has(option[value=""]:checked){color:rgba(33,29,29,.85)}   /* prompts such as "select your country" at 85%; real choices stay full strength */
 .ac-sel{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23211D1D' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}
-.ac-ta{min-height:190px;resize:vertical;border-radius:14px}
+.ac-ta{min-height:190px;resize:none;border-radius:14px}
 .ac-row{margin-top:22px;line-height:18px}
 .ac-f[hidden],.ac-ro[hidden],.ac-sel[hidden]{display:none}
 .ac-note{display:inline-block;margin-left:14px;font-style:italic;font-weight:300;font-size:14px}
 .ac-note:empty{display:none}
+#acSave.busy{font-style:italic;cursor:default;pointer-events:none}   /* the save button itself reads saving… then saved, in italics, then goes back to save */
 .ac-big{font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5}
 @media(max-width:1000px){
   /* phone: an ordinary page that scrolls as a whole - logo, then the menu, then the content under it */
@@ -605,7 +606,7 @@ html.acct-open #home .lb-star{visibility:hidden}
     <div class="lb-left">
       <a class="lb-logo" href="#/" aria-label="+bureau home">+bureau</a>
       <ul class="lb-menu" id="acctMenu">
-        <li><button type="button" class="lb-item sel" data-p="acc"><span class="lb-name">Your Account</span></button></li>
+        <li><button type="button" class="lb-item sel" data-p="acc"><span class="lb-name">Your Details</span></button></li>
         <li><button type="button" class="lb-item" data-p="lib"><span class="lb-name">Library</span></button></li>
         <li><button type="button" class="lb-item" data-p="sub"><span class="lb-name">Subscription</span></button></li>
         <li><button type="button" class="lb-item" data-p="sup"><span class="lb-name">Support</span></button></li>
@@ -630,7 +631,7 @@ html.acct-open #home .lb-star{visibility:hidden}
       <section class="ac-panel" data-panel="sup" aria-label="Support">
         <form id="spForm" autocomplete="off" novalidate>
           <p class="ac-h">Send us a question or some feedback and we will reply to your account email.</p>
-          <label class="ac-f"><span class="ac-l">Subject</span><select class="ac-sel" id="spTopic" autocomplete="off"><option value="" disabled selected hidden>select a topic</option><option value="General enquiry">General enquiry</option><option value="Feedback">Feedback</option></select></label>
+          <label class="ac-f"><span class="ac-l">Subject</span><select class="ac-sel" id="spTopic" autocomplete="off"><option value="" disabled selected hidden>select a topic</option><option value="General enquiry">General enquiry</option><option value="Feedback">Feedback</option><option value="Your details">Your details</option><option value="Billing">Billing</option></select></label>
           <label class="ac-f"><span class="ac-l">Message</span><textarea class="ac-ta" id="spMsg" autocomplete="off" maxlength="4000"></textarea></label>
           <div class="ac-row"><button type="submit" class="lb-go lb-submit" id="spSend" style="margin-top:0">send →</button><span class="ac-note" id="spNote" role="status"></span></div>
         </form>
@@ -1664,14 +1665,21 @@ function showHome(on){
     panel(p);
   });
   $('acForm').addEventListener('submit',function(e){
-    e.preventDefault(); var svc=window.bureauAuth, n=$('acNote');
-    if(!svc||!svc.profile||!uid){ n.textContent='Could not save right now.'; return }
-    n.textContent='Saving…';
-    var u=window.bureauUser||{}, data={lastName:$('acLast').value.trim(),country:$('acCountry').value,email:u.email||'',name:(loaded&&loaded.name)||u.displayName||''};
-    if(!$('acKindSel').hidden&&$('acKindSel').value) data.kind=$('acKindSel').value;
+    e.preventDefault(); var svc=window.bureauAuth, n=$('acNote'), btn=$('acSave');
+    if(btn.classList.contains('busy')) return;
+    var L=loaded||{}, kindNew=(!$('acKindSel').hidden&&$('acKindSel').value)||'';
+    var dirty=($('acLast').value.trim()!==(L.lastName||''))||($('acCountry').value!==(L.country||''))||(kindNew&&kindNew!==(L.kind||''));
+    if(!dirty) return;   /* nothing has changed, so there is nothing to save */
+    function back(){ btn.classList.remove('busy'); btn.textContent='save' }
+    function fail(){ btn.classList.add('busy'); btn.textContent='could not save'; setTimeout(back,2500) }
+    if(!svc||!svc.profile||!uid){ fail(); return }
+    n.textContent=''; btn.classList.add('busy'); btn.textContent='saving…';
+    var u=window.bureauUser||{}, data={lastName:$('acLast').value.trim(),country:$('acCountry').value,email:u.email||'',name:(L.name)||u.displayName||''};
+    if(kindNew) data.kind=kindNew;
     svc.profile.set(uid,data).then(function(){ return svc.profile.get(uid) }).then(function(d){
       if(!d||(data.kind&&d.kind!==data.kind)) throw {code:'not-stored'};
-      loaded=Object.assign({},loaded||{},d); if(data.kind) paint(loaded); n.textContent='Saved'; setTimeout(function(){ if(n.textContent==='Saved') n.textContent='' },2500) }).catch(function(e){ console.error('profile save failed',e); n.textContent='Could not save ('+((e&&e.code)||'error')+'). Please try again.' });
+      loaded=Object.assign({},loaded||{},d); if(data.kind) paint(loaded);
+      btn.textContent='saved'; setTimeout(back,2500) }).catch(function(e){ console.error('profile save failed',e); fail() });
   });
   $('spForm').addEventListener('submit',function(e){
     e.preventDefault(); var svc=window.bureauAuth, n=$('spNote'), t=$('spTopic').value, m=$('spMsg').value.trim();
