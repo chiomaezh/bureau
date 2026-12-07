@@ -236,7 +236,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
   .row{grid-template-columns:1fr 36px;row-gap:6px}
   .row .ds,.row .m{grid-column:1/2}
   .row .bk{grid-row:1;grid-column:2}
-  .row .del{position:static;grid-column:2;grid-row:3;align-self:start;justify-self:end;margin:-9px -11px 0 0;width:44px;height:36px;justify-content:center}   /* phone: bin level with the top of the HQ line, at the right */
+  .row .del{position:absolute;right:-3px;bottom:29px;margin:0;width:44px;height:36px;justify-content:center}   /* phone: bin at the bottom right of the row, always the same distance from the bottom (icon 38px up) */
   .row .ds{margin-bottom:18px}   /* details -> metadata gap: 24px */
   .row .nm{margin-bottom:3.5px}   /* space under the company name: 7px -> 10.5px (+50%) */
   .row .nm{order:-3}.row .ds{order:-2}.row .m:nth-child(4){order:-1}   /* phone: name, details, HQ, then categories & tags */
@@ -244,8 +244,8 @@ body.is-search main,body.is-search .view.on{min-height:0}
   .row .hql{display:inline;margin-right:24px;opacity:.8}   /* "HQ" label in the same muted mono style as the categories & tags line */   /* 12px between HQ and categories & tags */
   .row:not(.hd){padding-bottom:54px}                 /* space under the last piece of metadata: 54px */
   .rows.saved .row .m:nth-child(3){display:none}   /* saved leads show HQ only: no categories & tags line */
-  .rows.saved .row:not(.hd){padding-bottom:26px}   /* saved leads, phone only: space under the bin is double the 19px above the company name (38px) */
-  .rows.saved .row:not(.hd):not(:has(.hqv)){padding-bottom:29px}   /* leads with no HQ line: the bin takes the HQ line's place, so it gets the same space underneath (38px) */
+  .rows.saved .row:not(.hd){padding-bottom:26.4px}   /* saved leads, phone: the last line of text (HQ) ends 39px above the bottom of the row... */
+  .rows.saved .row:not(.hd):not(:has(.hqv)){padding-bottom:21px}   /* ...and so does the details text when there is no HQ (its 18px margin brings it to 39px too) */
   .row .m:empty{display:none}   /* phone: an empty Ethos / HQ leaves no gap */
   .row.hd{display:none}
 }
