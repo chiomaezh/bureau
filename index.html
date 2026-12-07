@@ -136,8 +136,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .undo-toast[hidden]{display:none}
 .undo-toast button{color:#211D1D;font:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
 .row .del:hover{opacity:1}
-.row .del svg{transition:transform .15s cubic-bezier(.2,.7,.2,1)}
-@media(hover:hover){.row .del:hover{color:#211D1D}.row .del:hover svg{transform:scale(1.2)}}   /* PC: the bin darkens and swells when the pointer reaches it */
+@media(hover:hover){.row .del{opacity:.6;transition:opacity .15s}.row .del:hover{opacity:1}}   /* PC: the bin sits at 60% and goes to 100% when the pointer reaches it */
 .rows .row.hd{font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase;opacity:.6;padding-top:12px;padding-bottom:12px;pointer-events:none}
 #sentinel{height:1px}
 .empty{font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:60px 0;text-align:center}
@@ -1798,8 +1797,8 @@ loadSheet(route);
     .sabi-cursor.is-active svg               { transform: rotate(30deg) scale(1.25); }
     .sabi-cursor.is-down svg                 { transform: scale(0.85); }
     .sabi-cursor.is-active.is-down svg       { transform: rotate(30deg) scale(1.05); }
-    .sabi-cursor.is-bin svg                  { transform: rotate(30deg) scale(1.9); }   /* over a bin: a second, bigger state */
-    .sabi-cursor.is-bin.is-down svg          { transform: rotate(30deg) scale(1.55); }
+    .sabi-cursor.is-bin svg                  { transform: rotate(60deg) scale(1.25); }   /* over a bin: it turns another 30° (same size as over the row) */
+    .sabi-cursor.is-bin.is-down svg          { transform: rotate(60deg) scale(1.05); }
 
     /* Footnote-style note (typewriter mono, paper background so it reads over anything) */
     .sabi-note {
