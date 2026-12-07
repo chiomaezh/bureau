@@ -464,8 +464,10 @@ html.acct-open,html.acct-open body{overflow:hidden;background:#FAFBE3}
 @media(min-width:1001px){
   #acct .lb-menu{margin-top:64px}   /* PC: the menu sits under the logo, top left, instead of the bottom */
   #acct .lb-stage{position:static}   /* so the account details centre on the whole page, not just the middle column */
-  #acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sup"]{position:absolute;left:50%;top:var(--ac-top,160px);transform:translateX(-50%);max-height:calc(100% - var(--ac-top,160px) - 20px);overflow-y:auto;scrollbar-width:none;padding:2px}   /* the account details sit together in the middle of the page */
-  #acct .ac-panel[data-panel="acc"]::-webkit-scrollbar,#acct .ac-panel[data-panel="sup"]::-webkit-scrollbar{display:none}
+  #acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sup"]{position:absolute;left:50%;top:var(--ac-top,160px);transform:translateX(-50%);padding:2px}   /* the account details sit together in the middle of the page */
+  #acct{overflow-y:auto;scrollbar-width:none}   /* PC: the whole page scrolls when the content is taller than the window */
+  #acct::-webkit-scrollbar{display:none}
+  #acct .lb-body{flex:none;min-height:calc(100% - 37px)}
 }
 @media(max-width:1000px){#acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sup"]{margin-left:auto;margin-right:auto}}
 #spForm .ac-row{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline}   /* support: send sits on the right, the status message on the left */
@@ -484,6 +486,7 @@ html.acct-open,html.acct-open body{overflow:hidden;background:#FAFBE3}
 .ac-in,.ac-ro,.ac-ta,.ac-sel{display:block;box-sizing:border-box;width:100%;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:20px;color:var(--lb-fg);border:1px solid var(--lb-line);border-radius:8px;padding:10px 12px;background:transparent;outline:0;appearance:none;-webkit-appearance:none;min-height:42px}
 .ac-ro{background:rgba(33,29,29,.07);border-color:transparent;color:rgba(33,29,29,.62);cursor:default;user-select:none}   /* greyed out: cannot be edited */
 .ac-in:focus,.ac-ta:focus,.ac-sel:focus{border-color:var(--lb-fg)}
+.ac-sel:has(option[value=""]:checked){color:rgba(33,29,29,.9)}   /* prompts such as "select your country" at 90%; real choices stay full strength */
 .ac-sel{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23211D1D' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}
 .ac-ta{min-height:190px;resize:vertical;border-radius:14px}
 .ac-row{margin-top:22px;line-height:18px}
@@ -610,7 +613,6 @@ html.acct-open,html.acct-open body{overflow:hidden;background:#FAFBE3}
           <div class="ac-f"><span class="ac-l">Email</span><div class="ac-ro" id="acEmail"></div></div>
           <div class="ac-f"><span class="ac-l" id="acNameL">First name</span><div class="ac-ro" id="acName"></div></div>
           <label class="ac-f" id="acLastW"><span class="ac-l">Last name</span><input class="ac-in" id="acLast" type="text" autocomplete="off" maxlength="80"></label>
-          <label class="ac-f"><span class="ac-l">Job title</span><input class="ac-in" id="acJob" type="text" autocomplete="off" maxlength="100"></label>
           <label class="ac-f"><span class="ac-l">Country</span><select class="ac-sel" id="acCountry" autocomplete="off"></select></label>
           <div class="ac-row"><button type="submit" class="lb-go lb-submit" id="acSave" style="margin-top:0">save</button><span class="ac-note" id="acNote" role="status"></span></div>
         </form>
@@ -1621,7 +1623,7 @@ function showHome(on){
     $('acNameL').textContent=biz?'Company name':'First name';
     $('acName').textContent=name||'—';
     $('acLastW').hidden=biz;
-    $('acLast').value=(d&&d.lastName)||''; $('acJob').value=(d&&d.jobTitle)||''; $('acCountry').value=(d&&d.country)||'';
+    $('acLast').value=(d&&d.lastName)||''; $('acCountry').value=(d&&d.country)||'';
   }
   $('acKindSel').addEventListener('change',function(){ var b=this.value==='business'; $('acNameL').textContent=b?'Company name':'First name'; $('acLastW').hidden=b });
   function load(){
@@ -1646,8 +1648,8 @@ function showHome(on){
     if(!ac.classList.contains('on')) return;
     if(window.bureauUser){ clearTimeout(waiting); load() } else if(window.bureauAuthKnown) location.hash='#/';
   });
-  function alignTop(){ var m=$('acctMenu'); if(!m||!ac.classList.contains('on')) return; var r=m.getBoundingClientRect(), pn=ac.querySelector('.ac-panel.on'), op=pn&&pn.offsetParent, ot=op?op.getBoundingClientRect().top:0; if(r.height) ac.style.setProperty('--ac-top',Math.round(r.top-ot)+'px') }
-  window.addEventListener('resize',alignTop); window.addEventListener('hashchange',function(){ setTimeout(alignTop,0) }); setTimeout(alignTop,50); setTimeout(alignTop,600);
+  function alignTop(){ var m=$('acctMenu'); if(!m||!ac.classList.contains('on')) return; var r=m.getBoundingClientRect(), pn=ac.querySelector('.ac-panel.on'), op=pn&&pn.offsetParent, ot=op?op.getBoundingClientRect().top:0; if(r.height) ac.style.setProperty('--ac-top',Math.round(r.top-ot)+'px'); var bd=ac.querySelector('.lb-body'); if(bd&&pn&&window.innerWidth>1000){ bd.style.minHeight=''; var need=Math.round(r.top-ot)+pn.offsetHeight+40; if(need>bd.offsetHeight) bd.style.minHeight=need+'px' } else if(bd) bd.style.minHeight='' }
+  window.addEventListener('resize',alignTop); window.addEventListener('hashchange',function(){ setTimeout(alignTop,0) }); setTimeout(alignTop,50); setTimeout(alignTop,600); if(window.ResizeObserver){ var ro=new ResizeObserver(function(){ alignTop() }); [].forEach.call(ac.querySelectorAll('.ac-panel'),function(x){ ro.observe(x) }) }
   $('acctMenu').addEventListener('click',function(e){
     var b=e.target.closest('.lb-item'); if(!b) return; var p=b.getAttribute('data-p');
     if(p==='lib'){ location.hash='#/library'; return }
@@ -1658,7 +1660,7 @@ function showHome(on){
     e.preventDefault(); var svc=window.bureauAuth, n=$('acNote');
     if(!svc||!svc.profile||!uid){ n.textContent='Could not save right now.'; return }
     n.textContent='Saving…';
-    var u=window.bureauUser||{}, data={lastName:$('acLast').value.trim(),jobTitle:$('acJob').value.trim(),country:$('acCountry').value,email:u.email||'',name:(loaded&&loaded.name)||u.displayName||''};
+    var u=window.bureauUser||{}, data={lastName:$('acLast').value.trim(),country:$('acCountry').value,email:u.email||'',name:(loaded&&loaded.name)||u.displayName||''};
     if(!$('acKindSel').hidden&&$('acKindSel').value) data.kind=$('acKindSel').value;
     svc.profile.set(uid,data).then(function(){ return svc.profile.get(uid) }).then(function(d){
       if(!d||(data.kind&&d.kind!==data.kind)) throw {code:'not-stored'};
