@@ -1563,6 +1563,7 @@ function showHome(on){
   $('lbMenu').addEventListener('click',function(e){
     var b=e.target.closest('.lb-item'); if(!b) return;
     var was=b.classList.contains('sel');
+    if(narrow()&&!was) starSnap();   /* phone: choosing a menu item turns the asterisk a little, like hovering does on PC */
     if(b.id==='lbLogin3'&&window.bureauUser){ location.hash='#/account'; return }   /* signed in: this word goes to the account page */
     if(b.id==='lbLogin3'){
       if(formHover){ formHover=false; was=false; form.hidden=true }   /* click on a previewed form: now it is chosen */
