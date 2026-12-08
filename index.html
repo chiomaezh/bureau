@@ -494,6 +494,10 @@ html.acct-open #home .lb-star{visibility:hidden}
 .ac-in:focus,.ac-ta:focus,.ac-sel:focus{border-color:var(--lb-fg)}
 .ac-sel:has(option[value=""]:checked){color:rgba(33,29,29,.85)}   /* prompts such as "select your country" at 85%; real choices stay full strength */
 .ac-sel::placeholder{color:rgba(33,29,29,.85);opacity:1}
+#acCtryDrop{position:absolute;left:0;right:0;bottom:calc(100% + 4px);z-index:5;margin:0;padding:4px 0;list-style:none;max-height:176px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#FAFBE3;border:1px solid rgba(33,29,29,.55);border-radius:14px;box-shadow:0 2px 10px rgba(33,29,29,.12)}
+#acCtryDrop[hidden]{display:none}
+#acCtryDrop li{padding:11px 14px;font-family:var(--font-body);font-size:16px;color:#211D1D;cursor:pointer}
+#acCtryDrop li+li{border-top:1px solid rgba(33,29,29,.08)}
 input.ac-sel{position:relative}
 input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:0;top:0;width:40px;height:100%;cursor:pointer}   /* keep the site's own chevron; the browser's arrow stays clickable but invisible */
 .ac-sel{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23211D1D' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}
@@ -1621,6 +1625,20 @@ function showHome(on){
     window.__ctry={ byName:{}, byCode:{} }; list.forEach(function(x){ window.__ctry.byName[x[1].toLowerCase()]=x[0]; window.__ctry.byCode[x[0]]=x[1] }) })();
   function ctryCode(){ var v=$('acCountry').value.trim().toLowerCase(); return v?(window.__ctry.byName[v]||null):'' }   /* '' = empty, null = typed something that is not a country */
   $('acCountry').addEventListener('change',function(){ var c=ctryCode(); this.value=c?window.__ctry.byCode[c]:'' });
+  /* touch screens: phones barely support the browser's own suggestion list, so they get one of ours, shown above the box (the keyboard covers anything below it) */
+  if(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches){
+    var ci=$('acCountry'), cl=document.createElement('ul'); cl.id='acCtryDrop'; cl.hidden=true; ci.removeAttribute('list'); ci.parentNode.style.position='relative'; ci.parentNode.appendChild(cl);
+    function showC(){
+      var q=ci.value.trim().toLowerCase(), names=Object.keys(window.__ctry.byName), out=[];
+      names.forEach(function(n){ var pre=n.indexOf(q)===0, word=!pre&&q&&(' '+n).indexOf(' '+q)>=0; if(!q||pre||word) out.push([pre?0:1,n]) });
+      out.sort(function(a,b){ return a[0]-b[0]||(a[1]<b[1]?-1:1) });
+      cl.innerHTML=out.map(function(o){ return '<li data-c="'+window.__ctry.byName[o[1]]+'">'+esc(window.__ctry.byCode[window.__ctry.byName[o[1]]])+'</li>' }).join('');
+      cl.hidden=!out.length; cl.scrollTop=0;
+    }
+    ci.addEventListener('input',showC); ci.addEventListener('focus',showC);
+    ci.addEventListener('blur',function(){ cl.hidden=true });
+    cl.addEventListener('pointerdown',function(e){ e.preventDefault(); var li=e.target.closest('li'); if(!li) return; ci.value=window.__ctry.byCode[li.getAttribute('data-c')]; cl.hidden=true; ci.blur() });
+  }
 
   function clockTick(){ try{ $('acctClock').textContent='London '+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()) }catch(e){} }
   var clockT=null;
