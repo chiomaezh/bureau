@@ -1240,6 +1240,11 @@ function touch(){checkExpiry(); lastActive=Date.now(); if(hasSel()) saveSel()}
 var homeReturn=DIR, underHash=null, clockT=0;
 function openHome(){ location.hash='#/' }
 function closeHome(){ location.hash=homeReturn||DIR }
+/* × / Esc on the homepage: if the visitor landed straight on the homepage from another website, it works as a Back button and returns them there;
+   if they opened the homepage from a page on this site (Menu), it just closes the lightbox as before. With nowhere to go back to, it falls back to the directory. */
+var homeFromOutside=false;
+function cameFromOutside(){ try{ var r=document.referrer; return !!r && new URL(r).origin!==location.origin }catch(e){ return false } }
+function closeHomeOrBack(){ if(homeFromOutside&&history.length>1){ homeFromOutside=false; history.back(); return } closeHome() }
 function isHomeHash(h){ return h===''||h==='#'||h==='#/'||h==='#/home' }
 function lbMode(light){
   $('home').classList.toggle('lb-light',light); document.documentElement.classList.toggle('lb-pagelight',light);
@@ -1439,8 +1444,8 @@ function showHome(on){
   });
   $('home').addEventListener('pointerleave',function(){mouse=null});
   $('menuBtn').addEventListener('click',openHome);
-  $('homeClose').addEventListener('click',closeHome);
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('home').classList.contains('on')) closeHome() });
+  $('homeClose').addEventListener('click',closeHomeOrBack);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('home').classList.contains('on')) closeHomeOrBack() });
   $('lbMode').addEventListener('click',function(){
     var light=!$('home').classList.contains('lb-light'); lbMode(light);
   });
@@ -1841,6 +1846,7 @@ function showHome(on){
 function route(){
   saveSel();
   var h=location.hash, m, wasHome=$('home').classList.contains('on');
+  if(!isHomeHash(h)) homeFromOutside=false;   /* once they leave the homepage the Back behaviour no longer applies */
   if(h==='#/limit'){   /* preview of the search-limit lightbox: open index.html#/limit */
     if(underHash===null){ renderSearch(); document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')}); document.body.classList.add('is-search'); $('v-search').classList.add('on'); underHash=DIR }
     if(wasHome) showHome(false);
@@ -1855,6 +1861,7 @@ function route(){
   if($('acct').classList.contains('on')) showAcct(false);
   if(isHomeHash(h)){
     var firstOpen=(underHash===null);
+    if(firstOpen) homeFromOutside=cameFromOutside();
     if(underHash===null){ renderSearch(); document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')}); document.body.classList.add('is-search'); $('v-search').classList.add('on'); underHash=DIR; }
     homeReturn=underHash;   /* × goes back to the page this was opened from */
     if(!wasHome&&firstOpen){ var hm=$('home'); hm.classList.add('instant'); showHome(true); requestAnimationFrame(function(){requestAnimationFrame(function(){hm.classList.remove('instant')})}); firstOpen=false; return }
