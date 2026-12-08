@@ -484,6 +484,7 @@ html.acct-open #home .lb-star{visibility:hidden}
 #acForm{display:flex;flex-direction:column}
 #acForm .ac-row{order:-1;display:flex;justify-content:flex-end;margin:0 0 23px}   /* details: save at the top right, with the same space under it that used to sit above it */
 @media(max-width:1000px){#acForm .ac-row{margin-bottom:15px}}
+@media(min-width:1001px){#acForm .ac-row{position:absolute;right:0;bottom:100%;margin:0 0 23px}}   /* PC: save floats above the stack (same 23px gap), so the first field lines up with the top of the menu */
 #acForm .ac-note{display:none}
 #spForm .ac-row{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline}   /* support: send sits on the right, the status message on the left */
 #spForm .ac-note{margin-left:0;margin-right:14px}
