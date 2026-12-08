@@ -496,9 +496,9 @@ html.acct-open #home .lb-star{visibility:hidden}
 .ac-panel{display:none;width:100%;max-width:352px;font-family:var(--font-body)}
 .ac-panel.on{display:block}
 @media(min-width:1001px){   /* PC: the two subscription cards sit side by side, membership on the right */
-  #acct .ac-panel[data-panel="sub"]{width:min(720px,calc(100vw - 340px));max-width:none}
-  #acct .ac-panel[data-panel="sub"].on{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
-  #acct .sub-card+.sub-card{margin-top:12px}
+  #acct .ac-panel[data-panel="sub"]{width:min(736px,calc(100vw - 340px));max-width:none}
+  #acct .ac-panel[data-panel="sub"].on{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:stretch}
+  #acct .sub-card+.sub-card{margin-top:12px}   /* side by side: the gap comes from the grid (32px, doubled) */
   #acct .sub-card{display:flex;flex-direction:column}
   #acct .sub-list{flex:1}
 }
@@ -541,7 +541,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 .sub-list li{position:relative;padding-left:20px;margin:0 0 10px;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.45;color:var(--lb-fg)}
 .sub-list li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:1.5px;background:#2E000D}
 .sub-btn{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(33,29,29,.4);border-radius:12px;background:rgba(33,29,29,.04);font-family:var(--font-mono);font-size:12px;letter-spacing:1.2px;text-transform:lowercase;color:var(--lb-fg);opacity:.7;cursor:default}
-.sub-card+.sub-card{margin-top:16px}
+.sub-card+.sub-card{margin-top:32px}   /* phone: space under the basic access card (doubled) */
 .sub-dark{background:var(--dark);border-color:rgba(250,251,227,.3);color:#FAFBE3}   /* the membership card: dark wine, paper-white text */
 .sub-dark .sub-eye{color:rgba(250,251,227,.62)}
 .sub-dark .sub-big,.sub-dark .sub-list li{color:#FAFBE3}
