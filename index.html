@@ -469,12 +469,13 @@ html.acct-open #home .lb-star{visibility:hidden}
 @media(min-width:1001px){
   #acct .lb-menu{margin-top:32px}   /* PC: the menu sits under the logo, top left, instead of the bottom (gap halved from 64px) */
   #acct .lb-stage{position:static}   /* so the account details centre on the whole page, not just the middle column */
-  #acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sup"]{position:absolute;left:50%;top:var(--ac-top,160px);transform:translateX(-50%);padding:2px}   /* the account details sit together in the middle of the page */
+  #acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sub"],#acct .ac-panel[data-panel="sup"]{position:absolute;left:50%;top:var(--ac-top,160px);transform:translateX(-50%);padding:2px}   /* the account details sit together in the middle of the page */
   #acct{overflow-y:auto;scrollbar-width:none}   /* PC: the whole page scrolls when the content is taller than the window */
   #acct::-webkit-scrollbar{display:none}
   #acct .lb-body{flex:none;min-height:calc(100% - 37px)}
 }
-@media(max-width:1000px){#acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sup"]{margin-left:auto;margin-right:auto}}
+@media(max-width:1000px){#acct .ac-panel[data-panel="sub"]{position:relative}}
+@media(max-width:1000px){#acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sub"],#acct .ac-panel[data-panel="sup"]{margin-left:auto;margin-right:auto}}
 #spForm .ac-row{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline}   /* support: send sits on the right, the status message on the left */
 #spForm .ac-note{margin-left:0;margin-right:14px}
 @media(min-width:1001px){#acct .ac-pw{display:none}}   /* phone only: PC keeps the tagline on the left */
@@ -514,11 +515,16 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 .ac-note{display:inline-block;margin-left:14px;font-style:italic;font-weight:300;font-size:14px}
 .ac-note:empty{display:none}
 #acSave.busy{font-style:italic;cursor:default;pointer-events:none}   /* the save button itself reads saving… then saved, in italics, then goes back to save */
-.sub-card{box-sizing:border-box;padding:22px 22px 18px;background:rgba(255,255,244,.75);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border:1px solid rgba(33,29,29,.4);border-radius:14px;box-shadow:0 2px 10px rgba(33,29,29,.12)}   /* glass box: one per subscription option */
-.sub-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
-.sub-name{font-family:var(--font-body);font-size:19px;line-height:1.2;color:var(--lb-fg)}
-.sub-tag{font-family:var(--font-mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:rgba(33,29,29,.62)}
-.sub-line{font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5;margin:0 0 6px;color:var(--lb-fg)}
+.sub-wrap{position:relative}
+.sub-card{position:relative;box-sizing:border-box;margin-top:12px;padding:30px 24px 22px;background:rgba(255,255,244,.75);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(33,29,29,.4);border-radius:18px;box-shadow:0 2px 12px rgba(33,29,29,.12)}   /* glass box: one per subscription option */
+#acct .ac-panel[data-panel="sub"]::before{content:"";position:absolute;z-index:-1;right:-70px;top:-30px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(203,149,147,.55),rgba(203,149,147,0) 68%);filter:blur(18px);pointer-events:none}   /* soft pink glow behind the card, so the glass has something to frost */
+.sub-pill{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);padding:5px 13px;border-radius:999px;background:#CB9593;color:#211D1D;font-family:var(--font-mono);font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;white-space:nowrap}
+.sub-eye{margin:0 0 6px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(33,29,29,.62)}
+.sub-big{margin:0 0 18px;font-family:var(--font-body);font-size:40px;line-height:1.1;color:var(--lb-fg)}
+.sub-list{list-style:none;margin:0 0 22px;padding:0}
+.sub-list li{position:relative;padding-left:20px;margin:0 0 10px;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.45;color:var(--lb-fg)}
+.sub-list li::before{content:"";position:absolute;left:2px;top:.55em;width:6px;height:6px;border-radius:50%;background:#CB9593}
+.sub-btn{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(33,29,29,.4);border-radius:12px;background:rgba(33,29,29,.04);font-family:var(--font-mono);font-size:12px;letter-spacing:1.2px;text-transform:lowercase;color:var(--lb-fg);opacity:.7;cursor:default}
 .sub-note{font-family:var(--font-body);font-weight:300;font-style:italic;font-size:14px;line-height:1.5;margin:16px 2px 0;color:rgba(33,29,29,.7)}
 .ac-big{font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5}
 @media(max-width:1000px){
@@ -595,7 +601,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
       <ul class="lb-menu" id="lbMenu">
         <li class="lb-about"><button type="button" class="lb-item" id="lbAbout" aria-expanded="false" data-desc="+bureau is for the brands seeking cultural currency while maintaining a distinct, exceptional quality. It connects people to specialists, resources and opportunities on the inside, looking beyond the most widely recognised names towards the more quiet but highly regarded influences in the business of consumer experiences."><span class="lb-name">About</span></button><p class="lb-d">+bureau is for brands that want to grow their cultural currency while staying distinct, elusive and exclusive. It connects them with the resources and people on the inside, going beyond the biggest names and the usual industry functions to something more specialised.</p></li>
         <li><button type="button" class="lb-item" id="lbDir" data-desc="A curated directory of people, companies, services and resources to support consumer brands in the masstige to luxury segment."><span class="lb-name">Directory</span></button><p class="lb-d">Find companies, services and resources across consumer enterprise and luxury.</p></li>
-        <li><button type="button" class="lb-item" id="lbCal" aria-disabled="true" data-desc="A calendar for the major global events and key dates across the consumer industries."><span class="lb-name">Calendar</span><span class="lb-meta">Coming soon</span></button><p class="lb-d">A calendar of the industry’s events, launches and key dates.</p></li>
+        <li><button type="button" class="lb-item" id="lbCal" aria-disabled="true" data-desc="A calendar for major global events and key dates across the consumer industries."><span class="lb-name">Calendar</span><span class="lb-meta">Coming soon</span></button><p class="lb-d">A calendar of the industry’s events, launches and key dates.</p></li>
         <li class="lb-login-li"><button type="button" class="lb-item lb-loginitem" id="lbLogin3"><span class="lb-name">Log in</span></button></li>
         <li><button type="button" class="lb-item" id="lbContact" data-desc="Send questions, feedback, and support queries to office@sabi.london"><span class="lb-name">Contact</span></button></li>
       </ul>
@@ -646,9 +652,14 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
       </section>
       <section class="ac-panel" data-panel="sub" aria-label="Subscription">
         <div class="sub-card">
-          <div class="sub-top"><span class="sub-name">Free</span><span class="sub-tag">your plan</span></div>
-          <p class="sub-line">5 searches a week</p>
-          <p class="sub-line">Up to 15 saved leads</p>
+          <span class="sub-pill">current plan</span>
+          <p class="sub-eye">+bureau membership</p>
+          <p class="sub-big">Free</p>
+          <ul class="sub-list">
+            <li>5 directory searches a week</li>
+            <li>Save your finds in a library</li>
+          </ul>
+          <button type="button" class="sub-btn" disabled>your current plan</button>
         </div>
         <p class="sub-note">Unlimited searches will come with the paid membership, which is coming soon.</p>
       </section>
@@ -1708,7 +1719,7 @@ function showHome(on){
     if(!ac.classList.contains('on')) return;
     if(window.bureauUser){ clearTimeout(waiting); load() } else if(window.bureauAuthKnown) location.hash='#/';
   });
-  function alignTop(){ var m=$('acctMenu'); if(!m||!ac.classList.contains('on')) return; var r=m.getBoundingClientRect(), pn=ac.querySelector('.ac-panel.on'), op=pn&&pn.offsetParent, ot=op?op.getBoundingClientRect().top:0; if(r.height) ac.style.setProperty('--ac-top',Math.round(r.top-ot)+'px'); var sb=ac.querySelector('.ac-panel[data-panel="sub"]'); if(sb){ if(window.innerWidth>1000){ sb.style.marginTop='0px'; if(sb.getBoundingClientRect().height) sb.style.marginTop=Math.max(0,Math.round(r.top-sb.getBoundingClientRect().top))+'px' } else sb.style.marginTop='' } var bd=ac.querySelector('.lb-body'); if(bd&&pn&&window.innerWidth>1000){ bd.style.minHeight=''; var need=Math.round(r.top-ot)+pn.offsetHeight+40; if(need>bd.offsetHeight) bd.style.minHeight=need+'px' } else if(bd) bd.style.minHeight='' }
+  function alignTop(){ var m=$('acctMenu'); if(!m||!ac.classList.contains('on')) return; var r=m.getBoundingClientRect(), pn=ac.querySelector('.ac-panel.on'), op=pn&&pn.offsetParent, ot=op?op.getBoundingClientRect().top:0; if(r.height) ac.style.setProperty('--ac-top',Math.round(r.top-ot)+'px'); var bd=ac.querySelector('.lb-body'); if(bd&&pn&&window.innerWidth>1000){ bd.style.minHeight=''; var need=Math.round(r.top-ot)+pn.offsetHeight+40; if(need>bd.offsetHeight) bd.style.minHeight=need+'px' } else if(bd) bd.style.minHeight='' }
   window.addEventListener('resize',alignTop); window.addEventListener('hashchange',function(){ setTimeout(alignTop,0) }); setTimeout(alignTop,50); setTimeout(alignTop,600); window.addEventListener('load',alignTop); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(alignTop); if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',alignTop); if(window.ResizeObserver){ var ro2=new ResizeObserver(function(){ alignTop() }); ro2.observe($('acctMenu')); var lg=ac.querySelector('.lb-logo'); if(lg) ro2.observe(lg) } if(window.ResizeObserver){ var ro=new ResizeObserver(function(){ alignTop() }); [].forEach.call(ac.querySelectorAll('.ac-panel'),function(x){ ro.observe(x) }) }
   $('acctMenu').addEventListener('click',function(e){
     var b=e.target.closest('.lb-item'); if(!b) return; var p=b.getAttribute('data-p');
