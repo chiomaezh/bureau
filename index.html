@@ -495,6 +495,13 @@ html.acct-open #home .lb-star{visibility:hidden}
 #acct .lb-stage::-webkit-scrollbar{display:none}
 .ac-panel{display:none;width:100%;max-width:352px;font-family:var(--font-body)}
 .ac-panel.on{display:block}
+@media(min-width:1001px){   /* PC: the two subscription cards sit side by side, membership on the right */
+  #acct .ac-panel[data-panel="sub"]{width:min(720px,calc(100vw - 340px));max-width:none}
+  #acct .ac-panel[data-panel="sub"].on{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+  #acct .sub-card+.sub-card{margin-top:12px}
+  #acct .sub-card{display:flex;flex-direction:column}
+  #acct .sub-list{flex:1}
+}
 .ac-h{font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5;margin:0 0 20px}
 .ac-f{display:block;margin:0 0 16px}
 .ac-l{display:block;font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;margin:0 0 6px;opacity:.7}
