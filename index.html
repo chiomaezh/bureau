@@ -477,7 +477,9 @@ html.acct-open #home .lb-star{visibility:hidden}
 @media(max-width:1000px){#acct .ac-panel[data-panel="sub"]{position:relative}}
 @media(max-width:1000px){#acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sub"],#acct .ac-panel[data-panel="sup"]{margin-left:auto;margin-right:auto}}
 #acForm{position:relative}
-#acForm .ac-row{position:absolute;top:0;right:0;margin:0;display:block}   /* details: save sits at the top right of the content, on the first label's line */
+#acForm{display:flex;flex-direction:column}
+#acForm .ac-row{order:-1;display:flex;justify-content:flex-end;margin:0 0 23px}   /* details: save at the top right, with the same space under it that used to sit above it */
+@media(max-width:1000px){#acForm .ac-row{margin-bottom:15px}}
 #acForm .ac-note{display:none}
 #spForm .ac-row{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline}   /* support: send sits on the right, the status message on the left */
 #spForm .ac-note{margin-left:0;margin-right:14px}
@@ -497,7 +499,7 @@ html.acct-open #home .lb-star{visibility:hidden}
 .ac-ro{background:rgba(33,29,29,.07);border-color:transparent;color:rgba(33,29,29,.62);cursor:default;user-select:none}   /* greyed out: cannot be edited */
 .ac-sel:has(option[value=""]:checked){color:rgba(33,29,29,.85)}   /* prompts such as "select your country" at 85%; real choices stay full strength */
 .ac-sel::placeholder{color:rgba(33,29,29,.85);opacity:1}
-#acCtryDrop,#spDrop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;margin:0;padding:4px 0;list-style:none;max-height:176px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(255,255,244,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(33,29,29,.4);border-radius:14px;box-shadow:0 2px 10px rgba(33,29,29,.03)}   /* glass: #fffff4 at 30%, ink border at 40% */
+#acCtryDrop,#spDrop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;margin:0;padding:4px 0;list-style:none;max-height:176px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#FAFBE3;border:1px solid rgba(33,29,29,.4);border-radius:14px}   /* plain paper panel, ink border at 40% */
 @media(pointer:coarse){#acCtryDrop{top:auto;bottom:calc(100% + 4px)}}   /* touch: above the box, clear of the keyboard */
 #acCtryDrop[hidden],#spDrop[hidden]{display:none}
 #spDrop{max-height:none;overflow:visible}   /* four options: always shown in full */
@@ -518,7 +520,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 .ac-note:empty{display:none}
 #acSave.busy{font-style:italic;cursor:default;pointer-events:none}   /* the save button itself reads saving… then saved, in italics, then goes back to save */
 .sub-wrap{position:relative}
-.sub-card{position:relative;box-sizing:border-box;margin-top:12px;padding:30px 24px 22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .13 0 0 0 0 .11 0 0 0 0 .11 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),rgba(255,255,244,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(33,29,29,.3);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,244,.7),inset 0 0 0 1px rgba(255,255,244,.25),0 2px 12px rgba(33,29,29,.03)}   /* glass box: one per subscription option */
+.sub-card{position:relative;box-sizing:border-box;margin-top:12px;padding:30px 24px 22px;background:#FAFBE3;border:1px solid rgba(33,29,29,.3);border-radius:18px}   /* plain box: one per subscription option */
 .sub-eye{margin:0 0 6px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(33,29,29,.62)}
 .sub-big{margin:0 0 18px;font-family:var(--font-body);font-size:17px;line-height:1.2;text-transform:uppercase;color:var(--lb-fg)}
 .sub-list{list-style:none;margin:0 0 22px;padding:0}
@@ -601,7 +603,6 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
       <ul class="lb-menu" id="lbMenu">
         <li class="lb-about"><button type="button" class="lb-item" id="lbAbout" aria-expanded="false" data-desc="+bureau is for the brands seeking cultural currency while maintaining a distinct, exceptional quality. It connects people to specialists, resources and opportunities on the inside, looking beyond the most widely recognised names towards the more quiet but highly regarded influences in the business of consumer experiences."><span class="lb-name">About</span></button><p class="lb-d">+bureau is for brands that want to grow their cultural currency while staying distinct, elusive and exclusive. It connects them with the resources and people on the inside, going beyond the biggest names and the usual industry functions to something more specialised.</p></li>
         <li><button type="button" class="lb-item" id="lbDir" data-desc="A curated directory of people, companies, services and resources to support consumer brands in the masstige to luxury segment."><span class="lb-name">Directory</span></button><p class="lb-d">Find companies, services and resources across consumer enterprise and luxury.</p></li>
-        <li><button type="button" class="lb-item" id="lbCal" aria-disabled="true" data-desc="A calendar for major global events and key dates across the consumer industries."><span class="lb-name">Calendar</span><span class="lb-meta">Coming soon</span></button><p class="lb-d">A calendar of the industry’s events, launches and key dates.</p></li>
         <li class="lb-login-li"><button type="button" class="lb-item lb-loginitem" id="lbLogin3"><span class="lb-name">Log in</span></button></li>
         <li><button type="button" class="lb-item" id="lbContact" data-desc="Send questions, feedback, and support queries to office@sabi.london"><span class="lb-name">Contact</span></button></li>
       </ul>
@@ -664,7 +665,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
       <section class="ac-panel" data-panel="sup" aria-label="Support">
         <form id="spForm" autocomplete="off" novalidate>
           <p class="ac-h">Send us a question or some feedback and we will reply to your account email.</p>
-          <label class="ac-f"><span class="ac-l">Subject</span><select class="ac-sel" id="spTopic" autocomplete="off"><option value="" disabled selected hidden>select a topic</option><option value="General enquiry">General enquiry</option><option value="Feedback">Feedback</option><option value="Your details">Your details</option><option value="Billing">Billing</option></select></label>
+          <label class="ac-f"><span class="ac-l">Subject</span><select class="ac-sel" id="spTopic" autocomplete="off"><option value="" disabled selected hidden>select a topic</option><option value="Your details">Your details</option><option value="Billing">Billing</option><option value="Other">Other</option></select></label>
           <label class="ac-f"><span class="ac-l">Message</span><textarea class="ac-ta" id="spMsg" autocomplete="off" maxlength="4000"></textarea></label>
           <div class="ac-row"><button type="submit" class="lb-go lb-submit" id="spSend" style="margin-top:0">send →</button><span class="ac-note" id="spNote" role="status"></span></div>
         </form>
@@ -1442,7 +1443,7 @@ function showHome(on){
   }
   addEventListener('resize',placeAbout);
   var d2=$('lbDesc2');
-  var form=$('lbForm'), ITEMS=['lbAbout','lbDir','lbCal','lbLogin3','lbContact'];
+  var form=$('lbForm'), ITEMS=['lbAbout','lbDir','lbLogin3','lbContact'];
   function setSel(id){ ITEMS.forEach(function(k){ var el=$(k); el.classList.toggle('sel',k===id); el.setAttribute('aria-expanded',k===id?'true':'false') }) }
   /* security: closing or leaving the lightbox in any way empties every field (and hides any password that was showing) */
   function lbWipe(){
