@@ -516,13 +516,13 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 .ac-note:empty{display:none}
 #acSave.busy{font-style:italic;cursor:default;pointer-events:none}   /* the save button itself reads saving… then saved, in italics, then goes back to save */
 .sub-wrap{position:relative}
-.sub-card{position:relative;box-sizing:border-box;margin-top:12px;padding:30px 24px 22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .13 0 0 0 0 .11 0 0 0 0 .11 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(135deg,rgba(255,255,244,.45),rgba(255,255,244,0) 50%),rgba(255,255,244,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(33,29,29,.4);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,244,.7),inset 0 0 0 1px rgba(255,255,244,.25),0 2px 12px rgba(33,29,29,.12)}   /* glass box: one per subscription option */
+.sub-card{position:relative;box-sizing:border-box;margin-top:12px;padding:30px 24px 22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .13 0 0 0 0 .11 0 0 0 0 .11 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(135deg,rgba(255,255,244,.45),rgba(255,255,244,0) 50%),rgba(255,255,244,.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(33,29,29,.3);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,244,.7),inset 0 0 0 1px rgba(255,255,244,.25),0 2px 12px rgba(33,29,29,.12)}   /* glass box: one per subscription option */
 #acct .ac-panel[data-panel="sub"]::before{content:"";position:absolute;z-index:-1;inset:-40px -90px -40px -90px;background:radial-gradient(circle at 78% 22%,rgba(203,149,147,.75),rgba(203,149,147,0) 34%),radial-gradient(circle at 18% 82%,rgba(203,149,147,.4),rgba(203,149,147,0) 30%);filter:blur(14px);pointer-events:none}   /* soft orbs behind the card, so the glass has something to frost */
 .sub-eye{margin:0 0 6px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(33,29,29,.62)}
-.sub-big{margin:0 0 18px;font-family:var(--font-body);font-size:36px;line-height:1.1;color:var(--lb-fg)}
+.sub-big{margin:0 0 18px;font-family:var(--font-body);font-size:31px;line-height:1.1;text-transform:uppercase;color:var(--lb-fg)}
 .sub-list{list-style:none;margin:0 0 22px;padding:0}
 .sub-list li{position:relative;padding-left:20px;margin:0 0 10px;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.45;color:var(--lb-fg)}
-.sub-list li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:1.5px;background:#CB9593}
+.sub-list li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:1.5px;background:#2E000D}
 .sub-btn{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(33,29,29,.4);border-radius:12px;background:rgba(33,29,29,.04);font-family:var(--font-mono);font-size:12px;letter-spacing:1.2px;text-transform:lowercase;color:var(--lb-fg);opacity:.7;cursor:default}
 .sub-note{font-family:var(--font-body);font-weight:300;font-style:italic;font-size:14px;line-height:1.5;margin:16px 2px 0;color:rgba(33,29,29,.7)}
 .ac-big{font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5}
@@ -659,7 +659,6 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
           </ul>
           <button type="button" class="sub-btn" disabled>your current membership</button>
         </div>
-        <p class="sub-note">Unlimited searches will come with the paid membership, which is coming soon.</p>
       </section>
       <section class="ac-panel" data-panel="sup" aria-label="Support">
         <form id="spForm" autocomplete="off" novalidate>
