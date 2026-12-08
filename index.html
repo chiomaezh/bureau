@@ -475,7 +475,8 @@ html.acct-open #home .lb-star{visibility:hidden}
   #acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sub"],#acct .ac-panel[data-panel="sup"]{position:absolute;left:50%;top:var(--ac-top,160px);transform:translateX(-50%);padding:2px}   /* the account details sit together in the middle of the page */
   #acct{overflow-y:auto;scrollbar-width:none}   /* PC: the whole page scrolls when the content is taller than the window */
   #acct::-webkit-scrollbar{display:none}
-  #acct .lb-body{flex:none;min-height:calc(100% - 37px)}
+  #acct .lb-body{flex:1 0 auto;min-height:0}   /* fills the space above the footer, so the footer sits at the bottom of the window */
+  #acct .lb-foot{border-top:0;padding:0 var(--gutter) 28px;align-items:flex-start}   /* PC: no line, just the footer text bottom left (same 28px under it as the other pages) */
 }
 @media(max-width:1000px){#acct .ac-panel[data-panel="sub"]{position:relative}}
 @media(max-width:1000px){#acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sub"],#acct .ac-panel[data-panel="sup"]{margin-left:auto;margin-right:auto}}
@@ -554,7 +555,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   #acct{overflow-y:auto!important}
   #acct .lb-body{grid-template-rows:auto auto auto;flex:none!important;min-height:0}
   #acct .lb-menu{grid-area:2/1/3/3;align-self:start;padding:36px 0 16px}   /* double the space above and below the menu */
-  #acct .lb-stage{grid-area:3/1/4/3;overflow:visible;padding:44px 0 208px}   /* 208 + the 32px the page already adds below = 240 under the content */
+  #acct .lb-stage{grid-area:3/1/4/3;overflow:visible;padding:44px 0 44px}   /* the footer (with its line above, as on the homepage) now sits under the content */
   .ac-in,.ac-ta,.ac-sel{font-size:16px}
   .ac-panel{max-width:none;width:80%}   /* phone: 20% narrower as well */
   .ac-f{margin-bottom:10px}.ac-l{margin-bottom:4px}.ac-in,.ac-ro,.ac-sel{min-height:38px;padding-top:8px;padding-bottom:8px}.ac-row{margin-top:14px}   /* compact enough for the save button to show without scrolling */
@@ -642,7 +643,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 </div>
 
 
-<!-- ═══ Account page (route #/account): same layout as the homepage lightbox, no footer, no asterisk ═══ -->
+<!-- ═══ Account page (route #/account): same layout as the homepage lightbox, with its footer ═══ -->
 <div class="lightbox-overlay lb-light" id="acct" tabindex="-1" role="dialog" aria-modal="true" aria-label="Your account" aria-hidden="true">
   <div class="lb-top">
     <span class="lb-tag">A resource for consumer enterprise and luxury</span>
@@ -702,6 +703,12 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
       </section>
     </div>
     <div class="lb-clockbox"><span class="lb-clock" id="acctClock"></span></div>
+  </div>
+  <div class="lb-foot">
+    <div>
+      <p>+bureau is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling</p>
+      <p class="c">© 2026 SABI LDN</p>
+    </div>
   </div>
 </div>
 
