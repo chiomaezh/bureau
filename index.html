@@ -348,8 +348,9 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-q{font-family:var(--font-body);font-weight:300;font-size:15px;white-space:nowrap;padding:8px 0;border-bottom:1px solid transparent;color:var(--lb-fg)}   /* sits where a field would: same height as an input */
 .lb-msg{font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.35;padding:8px 0;color:var(--lb-fg)}   /* the sentence above the forgot-password fields; same size as the field text, allowed to wrap */
 .lb-step[data-step="login"],.lb-step[data-step="su2"]{position:relative}
-.lb-fe{position:absolute;left:0;right:0;top:100%;margin-top:14px;font-family:var(--font-body);font-style:italic;font-weight:300;font-size:14px;line-height:1.45;color:var(--lb-fg)}   /* a small error line under the buttons; it does not move anything */
+.lb-fe{position:absolute;left:0;right:0;top:100%;margin-top:14px;font-family:var(--font-body);font-style:italic;font-weight:300;font-size:14px;line-height:1.45;color:#CB9593}   /* a small error line under the buttons; it does not move anything */
 .lb-fe:empty{display:none}
+.lb-msg.err{color:#CB9593}
 .lb-msg .lb-sub{display:block;margin-top:10px;font-style:italic;font-weight:300;font-size:14px;line-height:1.5}   /* same italic owners text as the sub-text in the search-limit lightbox */
 .lb-msg .lb-sub button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .lb-msg .lb-err-sub{display:block;margin-top:4px;font-size:12px;opacity:.7}   /* small print under "Email address not recognised" */
@@ -518,6 +519,8 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 .ac-f[hidden],.ac-ro[hidden],.ac-sel[hidden]{display:none}
 .ac-note{display:inline-block;margin-left:14px;font-style:italic;font-weight:300;font-size:14px}
 .ac-note:empty{display:none}
+.ac-note.err{color:#CB9593}
+#acSave.err{color:#CB9593}
 #acSave.busy{font-style:italic;cursor:default;pointer-events:none}   /* the save button itself reads saving… then saved, in italics, then goes back to save */
 .sub-wrap{position:relative}
 .sub-card{position:relative;box-sizing:border-box;margin-top:12px;padding:30px 24px 22px;background:#FAFBE3;border:1px solid rgba(33,29,29,.3);border-radius:18px}   /* plain box: one per subscription option */
@@ -1565,7 +1568,7 @@ function showHome(on){
   $('lbFpBack2').addEventListener('click',function(){ lbStep('login'); lbFocus('login') });
   /* when the email is not on an account, the sentence above the field becomes the error; it goes back to the instruction as soon as they edit the email or go back */
   var fpM=$('lbFpMsg'), fpMsg0=fpM.innerHTML;
-  function fpErr(on,text){ fpM.innerHTML=on?(text||'Email address not recognised<span class="lb-err-sub">This email is not associated with an account in our system. Check that you have the correct address.</span>'):fpMsg0; fpE.setAttribute('aria-invalid',on?'true':'false') }
+  function fpErr(on,text){ fpM.classList.toggle('err',!!on); fpM.innerHTML=on?(text||'Email address not recognised<span class="lb-err-sub">This email is not associated with an account in our system. Check that you have the correct address.</span>'):fpMsg0; fpE.setAttribute('aria-invalid',on?'true':'false') }
   fpE.addEventListener('input',function(){ fpErr(false) });
   $('lbFpNext').addEventListener('click',function(){
     if(!stepOk('fp1')||busy) return;
@@ -1729,9 +1732,9 @@ function showHome(on){
     var L=loaded||{}, kindNew=(!$('acKindSel').hidden&&$('acKindSel').value)||'';
     var dirty=($('acLast').value.trim()!==(L.lastName||''))||(ctryCode()!==(L.country||''))||(kindNew&&kindNew!==(L.kind||''));
     if(!dirty) return;
-    if(ctryCode()===null){ btn.classList.add('busy'); btn.textContent='pick a country from the list'; setTimeout(function(){ btn.classList.remove('busy'); btn.textContent='save' },2500); return }   /* nothing has changed, so there is nothing to save */
-    function back(){ btn.classList.remove('busy'); btn.textContent='save' }
-    function fail(){ btn.classList.add('busy'); btn.textContent='could not save'; setTimeout(back,2500) }
+    if(ctryCode()===null){ btn.classList.add('busy'); btn.classList.add('err'); btn.textContent='pick a country from the list'; setTimeout(function(){ btn.classList.remove('busy','err'); btn.textContent='save' },2500); return }   /* nothing has changed, so there is nothing to save */
+    function back(){ btn.classList.remove('busy','err'); btn.textContent='save' }
+    function fail(){ btn.classList.add('busy'); btn.classList.add('err'); btn.textContent='could not save'; setTimeout(back,2500) }
     if(!svc||!svc.profile||!uid){ fail(); return }
     n.textContent=''; btn.classList.add('busy'); btn.textContent='saving…';
     var u=window.bureauUser||{}, data={lastName:$('acLast').value.trim(),country:ctryCode(),email:u.email||'',name:(L.name)||u.displayName||''};
@@ -1743,21 +1746,21 @@ function showHome(on){
   });
   $('spForm').addEventListener('submit',function(e){
     e.preventDefault(); var svc=window.bureauAuth, n=$('spNote'), t=$('spTopic').value, m=$('spMsg').value.trim();
-    if(!t){ n.textContent='Choose a topic.'; return }
-    if(!m){ n.textContent='Write your message first.'; return }
-    var u=window.bureauUser; if(!u){ n.textContent='Could not send right now.'; return }
+    if(!t){ n.textContent='Choose a topic.'; n.classList.add('err'); return }
+    if(!m){ n.textContent='Write your message first.'; n.classList.add('err'); return }
+    var u=window.bureauUser; if(!u){ n.textContent='Could not send right now.'; n.classList.add('err'); return }
     var subject='User Support - '+t, name=(u.displayName||''), em=(u.email||'');
     var body=m+'\n\n\u2014\nFrom: '+(name?name+' ':'')+'<'+em+'>\nAccount ID: '+u.uid;
-    function sent(){ $('spMsg').value=''; $('spTopic').value=''; n.textContent='Thanks, your message has been sent.' }
+    function sent(){ $('spMsg').value=''; $('spTopic').value=''; n.classList.remove('err'); n.textContent='Thanks, your message has been sent.' }
     if(CONFIG.SUPPORT_ENDPOINT){
       /* emailed to office@sabi.london by the Google Apps Script web app */
-      $('spSend').disabled=true; n.textContent='Sending…';
+      $('spSend').disabled=true; n.classList.remove('err'); n.textContent='Sending…';
       fetch(CONFIG.SUPPORT_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({topic:t,message:m,name:name,email:em,uid:u.uid})})
-        .then(sent,function(){ n.textContent='Could not send. Please try again.' }).then(function(){ $('spSend').disabled=false });
+        .then(sent,function(){ n.textContent='Could not send. Please try again.'; n.classList.add('err') }).then(function(){ $('spSend').disabled=false });
     } else {
       /* no sending service connected yet: open the person's own email app with everything filled in */
       location.href='mailto:'+CONFIG.SUPPORT_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-      n.textContent='Your email app should open. Press send there to finish.';
+      n.classList.remove('err'); n.textContent='Your email app should open. Press send there to finish.';
     }
   });
   /* support topic: the same glass list as the country box, but not typable */
