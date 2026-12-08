@@ -494,7 +494,9 @@ html.acct-open #home .lb-star{visibility:hidden}
 .ac-in:focus,.ac-ta:focus,.ac-sel:focus{border-color:var(--lb-fg)}
 .ac-sel:has(option[value=""]:checked){color:rgba(33,29,29,.85)}   /* prompts such as "select your country" at 85%; real choices stay full strength */
 .ac-sel::placeholder{color:rgba(33,29,29,.85);opacity:1}
-#acCtryDrop{position:absolute;left:0;right:0;bottom:calc(100% + 4px);z-index:5;margin:0;padding:4px 0;list-style:none;max-height:176px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#FAFBE3;border:1px solid rgba(33,29,29,.55);border-radius:14px;box-shadow:0 2px 10px rgba(33,29,29,.12)}
+#acCtryDrop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;margin:0;padding:4px 0;list-style:none;max-height:176px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(255,255,244,.95);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border:1px solid rgba(33,29,29,.8);border-radius:14px;box-shadow:0 2px 10px rgba(33,29,29,.12)}   /* glass: #fffff4 at 95%, ink border at 80% */
+@media(pointer:coarse){#acCtryDrop{top:auto;bottom:calc(100% + 4px)}}   /* touch: above the box, clear of the keyboard */
+#acCtryDrop li.on{background:rgba(33,29,29,.07)}
 #acCtryDrop[hidden]{display:none}
 #acCtryDrop li{padding:11px 14px;font-family:var(--font-body);font-size:16px;color:#211D1D;cursor:pointer}
 #acCtryDrop li+li{border-top:1px solid rgba(33,29,29,.08)}
@@ -1626,7 +1628,7 @@ function showHome(on){
   function ctryCode(){ var v=$('acCountry').value.trim().toLowerCase(); return v?(window.__ctry.byName[v]||null):'' }   /* '' = empty, null = typed something that is not a country */
   $('acCountry').addEventListener('change',function(){ var c=ctryCode(); this.value=c?window.__ctry.byCode[c]:'' });
   /* touch screens: phones barely support the browser's own suggestion list, so they get one of ours, shown above the box (the keyboard covers anything below it) */
-  if(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches){
+  {
     var ci=$('acCountry'), cl=document.createElement('ul'); cl.id='acCtryDrop'; cl.hidden=true; ci.removeAttribute('list'); ci.parentNode.style.position='relative'; ci.parentNode.appendChild(cl);
     function showC(){
       var q=ci.value.trim().toLowerCase(), names=Object.keys(window.__ctry.byName), out=[];
@@ -1635,7 +1637,17 @@ function showHome(on){
       cl.innerHTML=out.map(function(o){ return '<li data-c="'+window.__ctry.byName[o[1]]+'">'+esc(window.__ctry.byCode[window.__ctry.byName[o[1]]])+'</li>' }).join('');
       cl.hidden=!out.length; cl.scrollTop=0;
     }
-    ci.addEventListener('input',showC); ci.addEventListener('focus',showC);
+    var hi=-1;
+    function mark(n){ var li=cl.querySelectorAll('li'); if(!li.length){ hi=-1; return } hi=(n+li.length)%li.length; [].forEach.call(li,function(x,k){ x.classList.toggle('on',k===hi) }); li[hi].scrollIntoView({block:'nearest'}) }
+    ci.addEventListener('input',function(){ hi=-1; showC() }); ci.addEventListener('focus',function(){ hi=-1; showC() });
+    ci.addEventListener('keydown',function(e){
+      if(e.key==='ArrowDown'){ e.preventDefault(); if(cl.hidden) showC(); mark(hi+1) }
+      else if(e.key==='ArrowUp'){ e.preventDefault(); mark(hi-1) }
+      else if(e.key==='Enter'&&!cl.hidden&&hi>=0){ e.preventDefault(); ci.value=cl.querySelectorAll('li')[hi].textContent; cl.hidden=true }
+      else if(e.key==='Escape'&&!cl.hidden){ e.preventDefault(); e.stopPropagation(); cl.hidden=true }
+    });
+    cl.addEventListener('mousemove',function(e){ var li=e.target.closest('li'); if(li) mark([].indexOf.call(cl.children,li)) });
+    ci.addEventListener('mousedown',function(){ if(document.activeElement===ci&&cl.hidden) showC() });
     ci.addEventListener('blur',function(){ cl.hidden=true });
     cl.addEventListener('pointerdown',function(e){ e.preventDefault(); var li=e.target.closest('li'); if(!li) return; ci.value=window.__ctry.byCode[li.getAttribute('data-c')]; cl.hidden=true; ci.blur() });
   }
