@@ -1285,8 +1285,8 @@ function floatStep(t){
   });
   {   /* the logo and each menu word get their own tight box (just the words), so it can float right up to them; "coming soon" only counts while it is showing */
     var lr=document.createRange(); lr.selectNodeContents(document.querySelector('.lb-logo')); var lq=lr.getBoundingClientRect(); if(lq.width>0) obs.push({l:lq.left,r:lq.right,t:lq.top,b:lq.bottom,p:wide?22:16});
-    [].forEach.call(document.querySelectorAll('.lb-menu .lb-name'),function(n){ var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:wide?22:16}) });
-    [].forEach.call(document.querySelectorAll('.lb-menu .lb-meta'),function(n){ if(parseFloat(getComputedStyle(n).opacity)<.05) return; var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:wide?22:16}) });
+    [].forEach.call(document.querySelectorAll('#home .lb-menu .lb-name'),function(n){ var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:wide?22:16}) });
+    [].forEach.call(document.querySelectorAll('#home .lb-menu .lb-meta'),function(n){ if(parseFloat(getComputedStyle(n).opacity)<.05) return; var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:wide?22:16}) });
   }
   obs.forEach(function(o){ o.p*=.06125 });   /* the gap it keeps from things it rebounds off: half of what it was */
   /* if words appear over the star, which side to leave by: the nearest side that is still inside the space (so it can never be pinned against an edge behind the words) */
