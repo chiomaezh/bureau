@@ -494,13 +494,17 @@ html.acct-open #home .lb-star{visibility:hidden}
 .ac-in:focus,.ac-ta:focus,.ac-sel:focus{border-color:var(--lb-fg)}
 .ac-sel:has(option[value=""]:checked){color:rgba(33,29,29,.85)}   /* prompts such as "select your country" at 85%; real choices stay full strength */
 .ac-sel::placeholder{color:rgba(33,29,29,.85);opacity:1}
-#acCtryDrop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;margin:0;padding:4px 0;list-style:none;max-height:176px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(255,255,244,.9);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border:1px solid rgba(33,29,29,.4);border-radius:14px;box-shadow:0 2px 10px rgba(33,29,29,.12)}   /* glass: #fffff4 at 90%, ink border at 40% */
+#acCtryDrop,#spDrop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;margin:0;padding:4px 0;list-style:none;max-height:176px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(255,255,244,.9);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border:1px solid rgba(33,29,29,.4);border-radius:14px;box-shadow:0 2px 10px rgba(33,29,29,.12)}   /* glass: #fffff4 at 90%, ink border at 40% */
 @media(pointer:coarse){#acCtryDrop{top:auto;bottom:calc(100% + 4px)}}   /* touch: above the box, clear of the keyboard */
-#acCtryDrop li.on{background:rgba(33,29,29,.07)}
-#acCtryDrop[hidden]{display:none}
-#acCtryDrop li{padding:11px 14px;font-family:var(--font-body);font-size:16px;color:#211D1D;cursor:pointer}
-#acCtryDrop li+li{border-top:1px solid rgba(33,29,29,.08)}
+#acCtryDrop li.on,#spDrop li.on{background:rgba(33,29,29,.07)}
+#acCtryDrop[hidden],#spDrop[hidden]{display:none}
+#acCtryDrop li,#spDrop li{padding:11px 14px;font-family:var(--font-body);font-size:16px;color:#211D1D;cursor:pointer}
+#acCtryDrop li+li,#spDrop li+li{border-top:1px solid rgba(33,29,29,.08)}
 input.ac-sel{position:relative}
+#spTopic{display:none}   /* the real select keeps the value; the button below is what people see */
+.ac-pick{text-align:left;cursor:pointer;color:var(--lb-fg)}
+.ac-pick.ph{color:rgba(33,29,29,.85)}
+.ac-pick:focus,.ac-pick.open{border-color:var(--lb-fg)}
 input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:0;top:0;width:40px;height:100%;cursor:pointer}   /* keep the site's own chevron; the browser's arrow stays clickable but invisible */
 .ac-sel{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23211D1D' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}
 .ac-ta{min-height:190px;resize:none;border-radius:14px}
@@ -1738,6 +1742,29 @@ function showHome(on){
       n.textContent='Your email app should open. Press send there to finish.';
     }
   });
+  /* support topic: the same glass list as the country box, but not typable */
+  (function(){
+    var sel=$('spTopic'), lab=sel.parentNode, btn=document.createElement('button'), ul=document.createElement('ul'), hi=-1, vd=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+    btn.type='button'; btn.className='ac-sel ac-pick ph'; btn.id='spPick'; btn.setAttribute('aria-haspopup','listbox'); ul.id='spDrop'; ul.hidden=true; ul.setAttribute('role','listbox'); lab.style.position='relative';
+    lab.appendChild(btn); lab.appendChild(ul);
+    var opts=[].filter.call(sel.options,function(o){ return o.value });
+    ul.innerHTML=opts.map(function(o){ return '<li role="option" data-v="'+esc(o.value)+'">'+esc(o.textContent)+'</li>' }).join('');
+    function sync(){ var v=vd.get.call(sel), o=opts.filter(function(x){ return x.value===v })[0]; btn.textContent=o?o.textContent:'select a topic'; btn.classList.toggle('ph',!o) }
+    Object.defineProperty(sel,'value',{get:function(){ return vd.get.call(sel) },set:function(v){ vd.set.call(sel,v); sync() }});
+    function open(on){ ul.hidden=!on; btn.classList.toggle('open',on); if(!on) mark(-1) }
+    function mark(n){ var li=ul.children; hi=n<0?-1:(n+li.length)%li.length; [].forEach.call(li,function(x,k){ x.classList.toggle('on',k===hi) }) }
+    function pick(v){ sel.value=v; sel.dispatchEvent(new Event('input',{bubbles:true})); open(false) }
+    btn.addEventListener('click',function(){ open(ul.hidden) });
+    btn.addEventListener('blur',function(){ open(false) });
+    btn.addEventListener('keydown',function(e){
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(ul.hidden) open(true); mark(hi+(e.key==='ArrowDown'?1:-1)) }
+      else if((e.key==='Enter'||e.key===' ')&&!ul.hidden&&hi>=0){ e.preventDefault(); pick(ul.children[hi].getAttribute('data-v')) }
+      else if(e.key==='Escape'&&!ul.hidden){ e.preventDefault(); e.stopPropagation(); open(false) }
+    });
+    ul.addEventListener('pointerdown',function(e){ e.preventDefault(); var li=e.target.closest('li'); if(li) pick(li.getAttribute('data-v')) });
+    ul.addEventListener('mousemove',function(e){ var li=e.target.closest('li'); if(li) mark([].indexOf.call(ul.children,li)) });
+    sync();
+  })();
   ['spTopic','spMsg'].forEach(function(id){ $(id).addEventListener('input',function(){ $('spNote').textContent='' }) });
   /* the same security as the other forms: leaving the page clears what was typed */
   window.addEventListener('pagehide',function(){ $('spMsg').value='' });
