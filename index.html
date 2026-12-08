@@ -361,11 +361,11 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-choice span{display:inline-block;padding:1px 0;font-family:var(--font-body);font-weight:400;font-size:11px;line-height:16px;letter-spacing:1.4px;text-transform:uppercase;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .35s ease}   /* same as the menu words: the chosen one gets the underline */
 .lb-choice input:checked+span{background-size:100% 1px}
 .lb-choice input:focus-visible+span{outline:1px solid var(--lb-fg);outline-offset:3px}
-.lb-agree{display:flex;align-items:flex-start;gap:12px;cursor:pointer;font-family:var(--font-body);font-weight:300;font-size:14px;line-height:1.35;padding:8px 0;color:var(--lb-fg)}   /* sign-up step 2: privacy policy consent, 1px smaller than the fields */
+.lb-agree{display:flex;align-items:flex-start;gap:12px;cursor:pointer;font-family:var(--font-body);font-weight:300;font-size:12px;line-height:1.35;padding:8px 0;color:var(--lb-fg)}   /* sign-up step 2: privacy policy consent, 3px smaller than the fields */
 .lb-agree-t{opacity:.8}
 .lb-step[data-step="su2"] .lb-choices{margin-top:0;padding:8.5px 0}   /* the business / individual words sit where the question used to be */
 .lb-form .lb-agree input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;padding:0;border:0;pointer-events:none}   /* a real checkbox (keyboard and validation for free), drawn as the box below */
-.lb-box{flex:none;box-sizing:border-box;width:15px;height:15px;margin-top:3px;border:1px solid var(--lb-fg)}
+.lb-box{flex:none;box-sizing:border-box;width:15px;height:15px;margin-top:1px;border:1px solid var(--lb-fg);border-radius:3px}
 .lb-agree input:checked+.lb-box{background:var(--lb-fg)}
 .lb-agree input:checked+.lb-box::after{content:"";display:block;width:4px;height:8px;margin:1px 0 0 4px;border:solid var(--lb-bg);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .lb-agree input:focus-visible+.lb-box{outline:1px solid var(--lb-fg);outline-offset:3px}
@@ -1579,7 +1579,13 @@ function showHome(on){
   });
   /* ── create an account ──
      Log in, step 1 (email, password, confirm) and step 2 (business or individual, name) are stacked in the same spot; only one is live at a time. */
-  function lbStep(n){
+  function lbPwReset(){   /* every password field starts hidden, with its eye showing "hidden", exactly like the log-in one */
+    [['lbPass','lbEye','password'],['lbSuPass','lbEye2','password'],['lbSuPass2','lbEye3','confirm password']].forEach(function(a){
+      var i=$(a[0]), b=$(a[1]); if(!i||!b) return;
+      i.type='password'; b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label','Show '+a[2]);
+    });
+  }
+  function lbStep(n){ lbPwReset();
     [].forEach.call(form.querySelectorAll('.lb-step'),function(s){ var on=s.getAttribute('data-step')===n; s.disabled=!on; s.classList.toggle('off',!on) });
     form.setAttribute('data-step',n); if(typeof shownIn==='function') shownIn('lbSu1Err',''); shownIn('lbSuErr','');
   }
@@ -1605,6 +1611,11 @@ function showHome(on){
     this.setAttribute('aria-pressed',show?'true':'false'); this.setAttribute('aria-label',(show?'Hide ':'Show ')+word);
   }) }
   eye($('lbEye2'),suP,'password'); eye($('lbEye3'),suC,'confirm password');
+  /* guard: a password field can only turn into plain text through its own eye button; anything else puts it straight back to hidden */
+  if(window.MutationObserver) [['lbPass','lbEye'],['lbSuPass','lbEye2'],['lbSuPass2','lbEye3']].forEach(function(a){
+    var i=$(a[0]), b=$(a[1]); if(!i||!b) return;
+    new MutationObserver(function(){ if(i.type!=='password'&&b.getAttribute('aria-pressed')!=='true') i.type='password' }).observe(i,{attributes:true,attributeFilter:['type']});
+  });
   /* what they have typed in the email and password fields travels with them between log in and create an account */
   var liU=$('lbUser'), liP=$('lbPass'), suE=$('lbSuEmail');
   function link(a,b,cb){ a.addEventListener('input',function(){ b.value=a.value; if(cb) cb() }); b.addEventListener('input',function(){ a.value=b.value }) }
