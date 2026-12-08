@@ -475,8 +475,8 @@ html.acct-open #home .lb-star{visibility:hidden}
   #acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sub"],#acct .ac-panel[data-panel="sup"]{position:absolute;left:50%;top:var(--ac-top,160px);transform:translateX(-50%);padding:2px}   /* the account details sit together in the middle of the page */
   #acct{overflow-y:auto;scrollbar-width:none}   /* PC: the whole page scrolls when the content is taller than the window */
   #acct::-webkit-scrollbar{display:none}
-  #acct .lb-body{flex:1 0 auto;min-height:0}   /* fills the space above the footer, so the footer sits at the bottom of the window */
-  #acct .lb-foot{border-top:0;padding:0 var(--gutter) 28px;align-items:flex-start}   /* PC: no line, just the footer text bottom left (same 28px under it as the other pages) */
+  #acct .lb-body{flex:none;min-height:calc(100% - 37px)}
+  #acct .lb-foot{position:absolute;left:0;bottom:12px;bottom:calc(100lvh - 100svh + 12px);border-top:0;padding:0 var(--gutter) 28px;align-items:flex-start}   /* PC: no line, just the footer text bottom left of the window, out of the layout flow so the taller Your details / Support pages cannot push it down (the 12px matches the overlay's own overshoot) */
 }
 @media(max-width:1000px){#acct .ac-panel[data-panel="sub"]{position:relative}}
 @media(max-width:1000px){#acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sub"],#acct .ac-panel[data-panel="sup"]{margin-left:auto;margin-right:auto}}
