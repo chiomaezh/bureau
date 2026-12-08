@@ -1303,7 +1303,7 @@ function floatStep(t){
         [].forEach.call(rg.getClientRects(),function(cr){ if(cr.width>1&&cr.height>1) obs.push({l:cr.left,r:cr.right,t:cr.top,b:cr.bottom,p:o[1]}) }) });
       return;
     }
-    if(o[0]==='#lbForm'){   /* the form is the same: each field is just its line plus whatever is written in it (typed text, or the placeholder when empty); each question / word is its own tight box */
+    if(o[0]==='#lbForm'){   var fi=obs.length;   /* the form is the same: each field is just its line plus whatever is written in it (typed text, or the placeholder when empty); each question / word is its own tight box */
       [].forEach.call(n.querySelectorAll('input:not([type=radio]):not([type=checkbox]),.lb-submit,.lb-or,.lb-q,.lb-msg,.lb-fe,.lb-choice span,.lb-eye'),function(c){
         if(getComputedStyle(c).visibility==='hidden') return;
         var cr=c.getBoundingClientRect(); if(cr.width<=1||cr.height<=1) return;
@@ -1315,6 +1315,15 @@ function floatStep(t){
           [].forEach.call(rg.getClientRects(),function(r){ if(r.width>1&&r.height>1) obs.push({l:r.left,r:r.right,t:r.top,b:r.bottom,p:o[1]}) });
         }
       });
+      /* stacked fields behave as one object where the star could not fit between them anyway: any gap between two of the form's boxes that is
+         narrower than the star (plus a little margin) is filled in, so it can never get wedged in a slot between two fields */
+      var fb=obs.slice(fi), lim=2*(rad+o[1]*.06125)+14, br=[];
+      for(var ia=0;ia<fb.length;ia++) for(var ib=ia+1;ib<fb.length;ib++){
+        var A=fb[ia], B=fb[ib], ox0=Math.max(A.l,B.l), ox1=Math.min(A.r,B.r), oy0=Math.max(A.t,B.t), oy1=Math.min(A.b,B.b);
+        if(ox1>ox0){ var gv=Math.max(A.t,B.t)-Math.min(A.b,B.b); if(gv>0&&gv<lim) br.push({l:ox0,r:ox1,t:Math.min(A.b,B.b),b:Math.max(A.t,B.t),p:o[1]}) }
+        if(oy1>oy0){ var gh=Math.max(A.l,B.l)-Math.min(A.r,B.r); if(gh>0&&gh<lim) br.push({l:Math.min(A.r,B.r),r:Math.max(A.l,B.l),t:oy0,b:oy1,p:o[1]}) }
+      }
+      br.forEach(function(x){ obs.push(x) });
       return;
     }
     q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:o[1]});
@@ -1370,7 +1379,10 @@ function floatStep(t){
   var EVAC=45, evacuating=false, ax0=sx+fp.x, ay0=sy+fp.y;
   function gapOf(o,x,y){ var qx=Math.max(o.l,Math.min(o.r,x)), qy=Math.max(o.t,Math.min(o.b,y)); return Math.hypot(x-qx,y-qy)-(rad+o.p) }
   var worst=obs.reduce(function(m,o){ return Math.min(m,gapOf(o,ax0,ay0)) },1e9);
-  if(worst<-6||(fp.evac&&worst<.5)){
+  var wedged=false, wn=[];   /* touching two things on opposite sides at once (a slot just too narrow for it): treat it as trapped and carry it out */
+  obs.forEach(function(o){ if(gapOf(o,ax0,ay0)<0){ var qx=Math.max(o.l,Math.min(o.r,ax0)), qy=Math.max(o.t,Math.min(o.b,ay0)), wd=Math.hypot(ax0-qx,ay0-qy); if(wd>0) wn.push([(ax0-qx)/wd,(ay0-qy)/wd]) } });
+  for(var wi=0;wi<wn.length&&!wedged;wi++) for(var wj=wi+1;wj<wn.length;wj++) if(wn[wi][0]*wn[wj][0]+wn[wi][1]*wn[wj][1]<-.5){ wedged=true; break }
+  if(worst<-6||wedged||(fp.evac&&worst<.5)){
     var X0=sx+x0,X1=sx+x1,Y0=sy+y0,Y1=sy+y1;
     var isFree=function(x,y){ return x>=X0-.5&&x<=X1+.5&&y>=Y0-.5&&y<=Y1+.5&&obs.every(function(o){ return gapOf(o,x,y)>=1 }) };
     if(!fp.evac||!isFree(fp.evac.x,fp.evac.y)){
