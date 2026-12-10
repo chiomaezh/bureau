@@ -403,7 +403,6 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .pw-ph{display:none}
 @media(max-width:1000px){.pw-ph{display:inline}}
 @media(max-width:1000px){.strip .s2,#wall .lb-pw{white-space:nowrap}}
-@media(max-width:460px){.strip .s2,#wall .lb-pw{font-size:min(12.5px,calc((100vw - 111px)/25.2));letter-spacing:.08em}}   /* the longer line shrinks just enough to fit beside Menu */
 #wall .wall-form .lb-q{margin-top:30px}   /* gap above the question: 18px + 30px (1.8x the previous 27px) */
 @media(max-width:1000px){#wall .wall-form .lb-q{margin-top:20px}}   /* phone: 12px + 20px (1.8x the previous 18px) */
 #wall .menu-btn{position:static;transform:none;color:var(--lb-fg)}
@@ -732,7 +731,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
     <button type="button" class="lb-close" id="wallClose"><span>Close</span><i aria-hidden="true">×</i></button>
   </div>
   <div class="lb-body">
-    <div class="lb-left"><div class="lb-logo">+bureau</div></div>
+    <div class="lb-left"><a class="lb-logo" href="https://bureau.sabi.london" aria-label="+bureau home">+bureau</a></div>
     <div class="lb-stage"></div>
     <div class="wall-in">
       <div class="wall-text"><p class="wall-msg">You’ve reached your weekly search limit.<br>Searches renew on Sundays 00:00 (your time).</p>
