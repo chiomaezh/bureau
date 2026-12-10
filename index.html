@@ -411,7 +411,8 @@ html.wall-open,html.wall-open body{overflow:hidden;background:#170006}
 html.wall-open body>*:not(#wall):not(.sabi-cursor):not(.sabi-note),html.wall-open .strip,html.wall-open .strip *{visibility:hidden!important}   /* page hidden behind, so the colour is one even layer all the way to the device edges, as on the homepage */
 #wall .lb-top,#wall .lb-foot{background:transparent}   /* the overlay itself is the translucent layer; a second one here would show as a darker band */   /* the colour also fills behind the browser bars, as on the homepage */
 html.wall-open.wall-light,html.wall-open.wall-light body{background:#FAFBE3}
-#wall.lb-light .lb-top{background:var(--lb-bg)}   /* light mode: the top strip is a solid layer, exactly as on the homepage (the browser takes the colour above the page from it) */
+#wall.lb-light .lb-top{background:var(--lb-bg)}
+@media(max-width:1000px){#wall:not(.lb-light) .lb-top{background:#170006}}   /* phone / tablet: the top strip is a solid layer in both modes, exactly as on the homepage (the browser takes the colour above the page from it, so it follows the mode both ways) */
 .wall-in{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30ch;font-family:var(--font-body);font-weight:300;font-size:15px}
 .wall-msg{width:max-content;max-width:calc(100vw - 2*var(--gutter));font-family:var(--font-body);font-weight:400;font-size:16px;line-height:1.5;font-style:normal;margin:0 0 10px}   /* the footer text size (15px) + 2px */
 .wall-sub{font-family:var(--font-body);font-weight:300;font-style:italic;font-size:15px;line-height:1.5;margin:0 0 24px}
