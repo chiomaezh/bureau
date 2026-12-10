@@ -164,6 +164,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .p-act.save[aria-pressed=true]{opacity:1}
 .p-note{position:absolute;right:8px;bottom:calc(100% - 44px);white-space:nowrap;text-align:right;font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1px;text-transform:lowercase;opacity:0;transition:opacity .2s}   /* just above the bookmark; never moves the icons */
 .p-note.on{opacity:.7}
+.p-note.err{color:var(--err,#2E000D)}   /* save limit reached: same note, error colour */
 .p-act:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
 .saved-note{font-family:var(--font-body);font-style:italic;font-weight:inherit;font-size:14px;line-height:1.7;letter-spacing:0;opacity:1;color:var(--text)}
 .saved-login{font-family:inherit;font-style:italic;font-weight:inherit;font-size:inherit;letter-spacing:inherit;text-transform:none;text-decoration:underline;text-underline-offset:3px;color:var(--text)}
@@ -948,8 +949,8 @@ function updateBm(){var n=$('bmN'),l=$('bmLink'); if(!n||!l)return; var c=getSav
 function isSaved(id){return getSaved().indexOf(id)>-1}
 function toggleSaved(id){
   var a=getSaved(), i=a.indexOf(id);
-  if(i>-1)a.splice(i,1); else { if(a.length>=CONFIG.MAX_BOOKMARKS){alert('Saved limit reached ('+CONFIG.MAX_BOOKMARKS+').');return} a.push(id) }
-  setSaved(a);
+  if(i>-1)a.splice(i,1); else { if(a.length>=CONFIG.MAX_BOOKMARKS) return false; a.push(id) }
+  setSaved(a); return true;
 }
 
 /* ═══ Search view ═══ */
@@ -1179,12 +1180,13 @@ function renderProfile(id){
 
 
 /* ═══ Lead page: save (bottom right of the bio) and send ═══ */
-function pNote(t){var n=$('pNote'); if(!n)return; n.textContent=t; n.classList.add('on'); clearTimeout(pNote.t); pNote.t=setTimeout(function(){n.classList.remove('on')},1800)}
+function pNote(t,err){var n=$('pNote'); if(!n)return; n.textContent=t; n.classList.toggle('err',!!err); n.classList.add('on'); clearTimeout(pNote.t); pNote.t=setTimeout(function(){n.classList.remove('on')},1800)}
 document.addEventListener('click',function(e){
   var b=e.target.closest('#pSave,#pSend'); if(!b)return;
   var id=+b.dataset.id, c=DB[id]; if(!c)return;
   if(b.id==='pSave'){
-    toggleSaved(id); var on=isSaved(id);
+    if(toggleSaved(id)===false){ pNote('save limit reached',true); return }
+    var on=isSaved(id);
     b.setAttribute('aria-pressed',on?'true':'false'); b.setAttribute('aria-label',on?'Remove from saved':'Save this lead');
     pNote(on?'saved':'unsaved');
   } else {
