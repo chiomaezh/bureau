@@ -1468,7 +1468,8 @@ function showHome(on){
 (function(){
   $('home').classList.add('lb-light');   /* the homepage always opens paper white */
   alignClose();
-  if(document.documentElement.classList.contains('lb-boot')){ lbMode($('home').classList.contains('lb-light')); try{tickClock()}catch(e){} }   /* lightbox already showing while the sheet loads */
+  if(document.documentElement.classList.contains('lb-boot')){ lbMode($('home').classList.contains('lb-light')); try{tickClock()}catch(e){}
+    buildHome(); floatOn(true) }   /* lightbox already showing while the sheet loads: the asterisk is drawn and floating from the first moment too (showHome carries on with the same one) */
   $('home').addEventListener('pointermove',function(e){
     var n=e.timeStamp, vx=0, vy=0;
     if(mouse&&mouse.t&&n>mouse.t){ var dtm=Math.max(8,n-mouse.t)/1000; vx=(e.clientX-mouse.x)/dtm; vy=(e.clientY-mouse.y)/dtm; vx=mouse.vx*.5+vx*.5; vy=mouse.vy*.5+vy*.5 }
