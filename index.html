@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>/* arriving on the homepage: show the lightbox straight away, before the sheet has loaded */(function(){var h=location.hash;if(h===""||h==="#"||h==="#/"||h==="#/home"){var d=document.documentElement;d.classList.add("lb-boot","lb-open");d.classList.add("lb-pagelight")}})()</script>
+<script>/* arriving on the homepage: show the lightbox straight away, before the sheet has loaded */(function(){var h=location.hash;if(h===""||h==="#"||h==="#/"||h==="#/home"){var d=document.documentElement;d.classList.add("lb-boot","lb-open");d.classList.add("lb-pagelight")}try{if(localStorage.getItem("bureau.in")==="1")document.documentElement.classList.add("lb-hint-in")}catch(e){}})()</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#170006" id="themeColor" />
@@ -10,6 +10,8 @@
 <title>+bureau — SABI</title>
 <meta name="description" content="+bureau, a curated business directory by SABI London.">
 <style>
+#acct.ac-loading #acForm,#acct.ac-loading #acctHello{visibility:hidden}   /* the account's details are still on their way: show nothing half-filled */
+html.lb-hint-in #lbLogin3 .lb-name{visibility:hidden}   /* signed in last time: the menu word is hidden until it reads "Your account" */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
   --bg:#FAFBE3;--text:#211D1D;--border:#423A3A;--dark:#170006;
@@ -639,6 +641,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
         <li class="lb-about"><button type="button" class="lb-item" id="lbAbout" aria-expanded="false" data-desc="+bureau is for the brands seeking cultural currency while maintaining a distinct, exceptional quality. It connects people to specialists, resources and opportunities on the inside, looking beyond the most widely recognised names towards the more quiet but highly regarded influences in the business of consumer experiences."><span class="lb-name">About</span></button><p class="lb-d">+bureau is for brands that want to grow their cultural currency while staying distinct, elusive and exclusive. It connects them with the resources and people on the inside, going beyond the biggest names and the usual industry functions to something more specialised.</p></li>
         <li><button type="button" class="lb-item" id="lbDir" data-desc="A curated directory of people, companies, services and resources to support consumer brands in the masstige to luxury segment."><span class="lb-name">Directory</span></button><p class="lb-d">Find companies, services and resources across consumer enterprise and luxury.</p></li>
         <li class="lb-login-li"><button type="button" class="lb-item lb-loginitem" id="lbLogin3"><span class="lb-name">Log in</span></button></li>
+        <script>window.bureauHint=function(){try{return localStorage.getItem("bureau.in")==="1"}catch(e){return false}};window.bureauSigned=function(){return !!window.bureauUser||(!window.bureauAuthKnown&&window.bureauHint())};if(window.bureauSigned())document.querySelector("#lbLogin3 .lb-name").textContent="Your account";document.documentElement.classList.remove("lb-hint-in");</script>
         <li><button type="button" class="lb-item" id="lbContact" data-desc="Send questions, feedback, and support queries to office@sabi.london"><span class="lb-name">Contact</span></button></li>
       </ul>
     </div>
@@ -1554,7 +1557,7 @@ function showHome(on){
   var formHover=false;   /* PC: with About open, hovering Log in previews the form */
   function say(e){ if(narrow())return; var b=e.target.closest('.lb-item');
     if(formHover&&(!b||b.id!=='lbLogin3')){ form.hidden=true; formHover=false }
-    if(b&&b.id==='lbLogin3'&&!window.bureauUser&&lbPin==='lbAbout'&&form.hidden){ form.hidden=false; form.classList.remove('dim'); formHover=true; d2.classList.remove('on'); return }
+    if(b&&b.id==='lbLogin3'&&!window.bureauSigned()&&lbPin==='lbAbout'&&form.hidden){ form.hidden=false; form.classList.remove('dim'); formHover=true; d2.classList.remove('on'); return }
     if(b&&!b.hasAttribute('data-desc')){ d2.classList.remove('on'); if(!lbPin) d.classList.remove('on'); return } if(!b) return; form.classList.toggle('dim',b.id!=='lbAbout'); if(b.id==='lbAbout'&&!form.hidden) return;
     if(lbPin==='lbAbout'&&b.id!=='lbAbout'){ /* About stays up; this description shows beside it */ descText($('lbDescT2'),b); d2.classList.add('on'); starSnap(); return }
     showDesc(b); starSnap() }
@@ -1570,7 +1573,7 @@ function showHome(on){
     var b=e.target.closest('.lb-item'); if(!b) return;
     var was=b.classList.contains('sel');
     if(narrow()&&!was) starSnap();   /* phone: choosing a menu item turns the asterisk a little, like hovering does on PC */
-    if(b.id==='lbLogin3'&&window.bureauUser){ location.hash='#/account'; return }   /* signed in: this word goes to the account page */
+    if(b.id==='lbLogin3'&&window.bureauSigned()){ location.hash='#/account'; return }   /* signed in: this word goes to the account page */
     if(b.id==='lbLogin3'){
       if(formHover){ formHover=false; was=false; form.hidden=true }   /* click on a previewed form: now it is chosen */
       lbPin=null; d.classList.remove('on'); d2.classList.remove('on');
@@ -1659,7 +1662,7 @@ function showHome(on){
     svc.signUp($('lbSuEmail').value.trim(),suP.value,$('lbSuName').value.trim(),kd?kd.value:'').then(function(u){ authDone(u) },function(e){ var c=(e&&e.code)||''; if(c==='auth/email-already-in-use'||c==='auth/invalid-email'||c==='auth/weak-password'){ lbStep('su1'); lbFocus('su1'); shownIn('lbSu1Err',fbMsg(e)) } else shownIn('lbSuErr',fbMsg(e)) }).then(function(){ setBusy(false) });   /* these three are about the email / password, so the person is taken back to that step to see the message */
   }
   /* the Log in menu word becomes Log out while someone is signed in */
-  function paintAuth(){ var w=document.querySelector('#lbLogin3 .lb-name'); if(w) w.textContent=window.bureauUser?'Your account':'Log in' }
+  function paintAuth(){ var w=document.querySelector('#lbLogin3 .lb-name'); if(w) w.textContent=window.bureauSigned()?'Your account':'Log in' }
   window.paintAuth=paintAuth; window.addEventListener('bureau:auth',paintAuth); paintAuth();
 
   /* ── forgot password: email -> "check your email" (Firebase sends the reset link) ── */
@@ -1790,12 +1793,12 @@ function showHome(on){
     [].forEach.call($('acctMenu').querySelectorAll('.lb-item'),function(b){ b.classList.toggle('sel',b.getAttribute('data-p')===id) });
     stage.scrollTop=0;
   }
-  function paint(d){
+  function paint(d,wait){   /* wait: the saved details have not arrived yet, so show neither the account type nor the dropdown (no flash of 'select account type') */
     setTimeout(updateSave,0);
     var u=window.bureauUser||{}, name=(d&&d.name)||u.displayName||'', kind=d&&d.kind;
     var biz=kind==='business';
     $('acctHello').textContent='Hello, '+(name||'there');
-    $('acKind').textContent=kind?(biz?'Business':'Individual'):''; $('acKind').hidden=!kind; $('acKindSel').hidden=!!kind; if(!kind) $('acKindSel').value='';   /* greyed out when we know it; a dropdown when the database does not have it */
+    $('acKind').textContent=kind?(biz?'Business':'Individual'):''; $('acKind').hidden=wait?false:!kind; $('acKindSel').hidden=wait?true:!!kind; if(!kind) $('acKindSel').value='';   /* greyed out when we know it; a dropdown when the database does not have it */
     $('acEmail').textContent=(d&&d.email)||u.email||'';
     $('acNameL').textContent=biz?'Company name':'First name';
     $('acName').textContent=name||'—';
@@ -1803,10 +1806,12 @@ function showHome(on){
     $('acLast').value=(d&&d.lastName)||''; $('acCountry').value=(d&&d.country&&window.__ctry.byCode[d.country])||'';
   }
   $('acKindSel').addEventListener('change',function(){ var b=this.value==='business'; $('acNameL').textContent=b?'Company name':'First name'; $('acLastW').hidden=b });
+  var loadT=0;
   function load(){
     var svc=window.bureauAuth; var u=window.bureauUser; if(!u) return;
-    uid=u.uid; paint(null);
-    if(svc&&svc.profile) svc.profile.get(u.uid).then(function(d){ loaded=d||{}; paint(d) },function(e){ loaded={}; console.error('profile load failed',e); $('acNote').textContent='Could not load your saved details ('+((e&&e.code)||'error')+').' });
+    uid=u.uid; ac.classList.add('ac-loading'); clearTimeout(loadT); loadT=setTimeout(function(){ ac.classList.remove('ac-loading') },4000); paint(null,true);
+    if(svc&&svc.profile) svc.profile.get(u.uid).then(function(d){ loaded=d||{}; paint(d); ac.classList.remove('ac-loading') },function(e){ loaded={}; paint(null); ac.classList.remove('ac-loading'); console.error('profile load failed',e); $('acNote').textContent='Could not load your saved details ('+((e&&e.code)||'error')+').' });
+    else { paint(null); ac.classList.remove('ac-loading') }   /* no database to wait for */
   }
   /* open / close, called from route() */
   var waiting=null;
@@ -2152,7 +2157,7 @@ window.bureauAuth = {
   profile: { get: async (uid) => { const s = await getDoc(doc(db, "users", uid)); return s.exists() ? s.data() : null; }, set: (uid, data) => setDoc(doc(db, "users", uid), data, { merge: true }) },
   support: { send: (data) => addDoc(collection(db, "enquiries"), { ...data, createdAt: serverTimestamp() }) }
 };
-onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.bureauAuthKnown = true; window.dispatchEvent(new CustomEvent("bureau:auth", { detail: { user } })); });
+onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.bureauAuthKnown = true; try { localStorage.setItem("bureau.in", user ? "1" : "0"); Object.keys(localStorage).forEach((k) => { if (k.indexOf("bureau.prof.") === 0) localStorage.removeItem(k); }); } catch (e) {} window.dispatchEvent(new CustomEvent("bureau:auth", { detail: { user } })); });
 </script>
 </body>
 </html>
