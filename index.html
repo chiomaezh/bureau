@@ -1938,6 +1938,7 @@ function route(){
   $('bmLink').hidden=!(view==='results'||view==='profile'||view==='saved'); $('bmLink').style.visibility=(view==='saved')?'hidden':''; updateBm();
   document.body.classList.toggle('is-search',view==='search');
   $('v-'+view).classList.add('on');
+  if(view==='search'){ var fl=document.querySelector('.fields'); if(fl) fl.scrollTop=0 }   /* the search page always opens with the categories in view */
   window.scrollTo(0,0);
 }
 /* the search page shows the footer at the end of its own scrolling pane */
