@@ -1263,6 +1263,7 @@ function touch(){checkExpiry(); lastActive=Date.now(); if(hasSel()) saveSel()}
 var homeReturn=DIR, underHash=null, clockT=0;
 function openHome(){ location.hash='#/' }
 function closeHome(){ location.hash=homeReturn||DIR }
+function searchToTop(){ var fl=document.querySelector('.fields'); if(fl) fl.scrollTop=0 }   /* Directory (PC) / search (phone) on the homepage: the search page is shown from its top */
 /* × / Esc on the homepage: if the visitor landed straight on the homepage from another website, it works as a Back button and returns them there;
    if they opened the homepage from a page on this site (Menu), it just closes the lightbox as before. With nowhere to go back to, it falls back to the directory. */
 var homeFromOutside=false;
@@ -1579,7 +1580,7 @@ function showHome(on){
       return;
     }
     form.hidden=true;
-    if(b.id==='lbDir'&&!narrow()){ setSel(b.id); homeReturn=DIR; closeHome(); return }
+    if(b.id==='lbDir'&&!narrow()){ setSel(b.id); homeReturn=DIR; searchToTop(); closeHome(); return }
     setSel(was?null:b.id);
     if(narrow()||b.id==='lbAbout'||b.id==='lbCal'||b.id==='lbContact'){   /* PC: Calendar stays up (with "coming soon") once clicked, like About */
       if(was){ lbPin=null; d.classList.remove('on') } else { lbPin=b.id; showDesc(b) }
@@ -1741,7 +1742,7 @@ function showHome(on){
     var pw=$('lbPass'), show=pw.type==='password'; pw.type=show?'text':'password';   /* the original eye for the log-in password */
     this.setAttribute('aria-pressed',show?'true':'false'); this.setAttribute('aria-label',show?'Hide password':'Show password');
   });
-  $('lbGo').addEventListener('click',function(e){ e.preventDefault(); homeReturn=DIR; closeHome() });
+  $('lbGo').addEventListener('click',function(e){ e.preventDefault(); homeReturn=DIR; searchToTop(); closeHome() });
   $('lbMenu').addEventListener('pointerover',say); $('lbMenu').addEventListener('focusin',say);
   $('lbMenu').addEventListener('pointerout',hush); $('lbMenu').addEventListener('focusout',hush);
 })();
