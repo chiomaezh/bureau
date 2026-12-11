@@ -892,11 +892,15 @@ function sheetToRaw(rows){
   return out;
 }
 function loadSheet(done){
-  var finished=false, end=function(){ if(!finished){finished=true;done()} };
+  var finished=false, end=function(){ if(!finished){finished=true;done()} }, cached=null;
+  try{ cached=localStorage.getItem('bureau.sheet') }catch(e){}
+  if(cached){   /* we have seen the sheet before: show the page straight away from the saved copy, then refresh it quietly for next time */
+    try{ var raw0=sheetToRaw(parseCSV(cached)); if(raw0&&raw0.length){ RAW=raw0; DB=buildDB(raw0); end() } }catch(e){}
+  }
   setTimeout(end,5000);   /* never keep the visitor waiting more than 5s */
   try{
     fetch(SHEET_URL,{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.text() })
-    .then(function(t){ var raw=sheetToRaw(parseCSV(t)); if(raw&&raw.length){ RAW=raw; DB=buildDB(raw) } })
+    .then(function(t){ var raw=sheetToRaw(parseCSV(t)); if(raw&&raw.length){ RAW=raw; DB=buildDB(raw); try{ localStorage.setItem('bureau.sheet',t) }catch(e){} } })
     .catch(function(e){ console.warn('Sheet not loaded, using built-in data',e) })
     .then(end);
   }catch(e){ end() }
