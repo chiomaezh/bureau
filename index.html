@@ -985,8 +985,8 @@ function renderSearch(){
   $('goBtn').hidden = false;                      /* always visible in the header on the search page; enabled once a category is chosen */
   $('goBtn').disabled = cats.length<CONFIG.MIN_CATEGORIES || total===0;
   $('intro').hidden = n>0;                         /* instruction text goes away once the user starts selecting */
-  $('hint').classList.toggle('dim',n===0);   /* "No selections made." is the faded grey it was before */
-  $('hint').textContent = n===0 ? 'No selections made.' : total===0 ? 'No results yet. Select more filters to find a match.' : '';   /* same slot under the counter for both messages */
+  $('hint').classList.toggle('dim',n===0);   /* "no selections made" is the faded grey it was before */
+  $('hint').textContent = n===0 ? 'no selections made' : total===0 ? 'No results yet. Select more filters to find a match.' : '';   /* same slot under the counter for both messages */
 }
 function optBtn(label,type,cls,dim,locked){
   var sel=(type==='cat'?selCats:selTags)[label];
