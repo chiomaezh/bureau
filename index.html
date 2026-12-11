@@ -403,9 +403,9 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .pw-ph{display:none}
 @media(max-width:1000px){.pw-ph{display:inline}.pw-pc{display:none}}   /* phone / tablet: "The Directory, by sabi.london"; PC keeps "Powered by sabi.london" */
 @media(max-width:1000px){.strip .s2,#wall .lb-pw{white-space:nowrap}}
-#wall .wall-form .lb-q{margin-top:2px}   /* gap above the question: was 30px; 28px of it now sits above the email instead, so the space under the email matches the space above sign up */
 #wall .wall-form #wallEmail{margin-top:28px}
-@media(max-width:1000px){#wall .wall-form .lb-q{margin-top:2px}#wall .wall-form #wallEmail{margin-top:18px}}   /* phone: was 20px; 18px of it now sits above the email */
+#wall .wall-form .lb-choices{margin-top:0;padding:8.5px 0}   /* no question any more: the business / individual words sit straight under the email, as in create an account */
+@media(max-width:1000px){#wall .wall-form #wallEmail{margin-top:18px}}   /* phone: was 20px; 18px of it now sits above the email */
 #wall .menu-btn{position:static;transform:none;color:var(--lb-fg)}
 html.wall-open,html.wall-open body{overflow:hidden;background:#170006}
 html.wall-open body>*:not(#wall):not(.sabi-cursor):not(.sabi-note),html.wall-open .strip,html.wall-open .strip *{visibility:hidden!important}   /* page hidden behind, so the colour is one even layer all the way to the device edges, as on the homepage */
@@ -416,7 +416,7 @@ html.wall-open.wall-light,html.wall-open.wall-light body{background:#FAFBE3}
 .wall-in{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30ch;font-family:var(--font-body);font-weight:300;font-size:15px}
 .wall-msg{width:max-content;max-width:calc(100vw - 2*var(--gutter));font-family:var(--font-body);font-weight:400;font-size:16px;line-height:1.5;font-style:normal;margin:0 0 10px}   /* the footer text size (15px) + 2px */
 .wall-sub{font-family:var(--font-body);font-weight:300;font-style:italic;font-size:15px;line-height:1.5;margin:0 0 24px}
-#wall .wall-form{position:static;left:auto;top:auto;transform:none;width:auto}
+#wall .wall-form{position:relative;left:auto;top:auto;transform:none;width:auto}
 @media(min-width:1001px){   /* PC: two blocks that meet at the centre of the page. Text on the left, form on the right, tops aligned, the form centred vertically */
   .wall-in{left:0;top:0;right:0;bottom:0;width:auto;transform:none;padding:0 var(--gutter);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:56px;align-content:center;align-items:start}
   .wall-text{justify-self:end;text-align:left}
@@ -739,7 +739,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
     <div class="wall-in">
       <div class="wall-text"><p class="wall-msg">You’ve reached your weekly search limit.<br>Searches renew on Sundays 00:00 (your time).</p>
       <p class="wall-sub">Register your interest in the paid membership for unlimited searches. Coming soon.</p></div>
-      <form class="lb-form wall-form" id="wallForm" autocomplete="off"><fieldset class="lb-step"><input type="email" name="email" id="wallEmail" placeholder="email" autocomplete="off" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email" required><div class="lb-q" id="wallQ">Are you a business or an individual?</div><div class="lb-choices" role="radiogroup" aria-labelledby="wallQ"><label class="lb-choice"><input type="radio" name="wkind" value="business" required checked><span>business</span></label><label class="lb-choice"><input type="radio" name="wkind" value="individual"><span>individual</span></label></div><input type="text" name="company" id="wallName" placeholder="company name" autocomplete="off" aria-label="Company name" required><div class="lb-row"><button type="submit" class="lb-go lb-submit">sign up →</button></div></fieldset></form>
+      <form class="lb-form wall-form" id="wallForm" novalidate autocomplete="off"><fieldset class="lb-step"><input type="email" name="email" id="wallEmail" placeholder="email" autocomplete="off" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email" required><div class="lb-choices" role="radiogroup" aria-label="Business or individual"><label class="lb-choice"><input type="radio" name="wkind" value="business" required checked><span>business</span></label><label class="lb-choice"><input type="radio" name="wkind" value="individual"><span>individual</span></label></div><input type="text" name="company" id="wallName" placeholder="company name" autocomplete="off" aria-label="Company name" required><div class="lb-row"><button type="submit" class="lb-go lb-submit">sign up →</button></div></fieldset><div class="lb-fe" id="wallErr" role="alert"></div></form>
       <p class="wall-thanks" id="wallThanks" hidden>Thank you, we’ll be in touch.</p>
     </div>
     <div class="lb-clockbox"><span class="lb-clock" id="wallClock"></span><button type="button" class="lb-mode" id="wallMode">Light mode</button></div>
@@ -1034,9 +1034,9 @@ function showWall(on){
   document.documentElement.classList.toggle('wall-open',on); clearInterval(wallT);
   if(on){
     wallLight(false);   /* the limit lightbox always opens wine */
-    $('wallForm').hidden=false; $('wallThanks').hidden=true; $('wallForm').reset(); $('wallName').placeholder='company name'; $('wallName').setAttribute('aria-label','Company name');
+    $('wallForm').hidden=false; $('wallThanks').hidden=true; $('wallForm').reset(); $('wallErr').textContent=''; $('wallName').placeholder='company name'; $('wallName').setAttribute('aria-label','Company name');
     wallTick(); wallT=setInterval(wallTick,1000); alignMark('wallClose'); setTimeout(function(){ w.focus({preventScroll:true}) },60);
-  } else { $('wallForm').reset(); $('wallName').placeholder='company name'; $('wallName').setAttribute('aria-label','Company name'); window.dispatchEvent(new Event('scroll')) }   /* closing empties the fields (and the top strip goes back to the page's own colour) */
+  } else { $('wallForm').reset(); $('wallErr').textContent=''; $('wallName').placeholder='company name'; $('wallName').setAttribute('aria-label','Company name'); window.dispatchEvent(new Event('scroll')) }   /* closing empties the fields (and the top strip goes back to the page's own colour) */
 }
 $('wallClose').addEventListener('click',openHome);
 $('wallMode').addEventListener('click',function(){
@@ -1047,9 +1047,16 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('wall').
   r.addEventListener('change',function(){ var biz=r.value==='business', nm=$('wallName');
     nm.placeholder=biz?'company name':'first name'; nm.setAttribute('aria-label',biz?'Company name':'First name'); nm.setAttribute('autocomplete','off'); nm.name=biz?'company':'first-name' });
 });
+function wallMsg(m){ $('wallErr').textContent=m||'' }   /* the same kind of message as the log-in / create-an-account forms, shown under the button */
+['input','change'].forEach(function(ev){ $('wallForm').addEventListener(ev,function(){ wallMsg('') }) });
 $('wallForm').addEventListener('submit',function(e){
-  e.preventDefault(); var em=$('wallEmail').value.trim(); if(!em) return;
-  var k=document.querySelector('#wallForm input[name="wkind"]:checked'), rec={email:em,kind:k?k.value:'',name:$('wallName').value.trim(),at:new Date().toISOString()};
+  e.preventDefault(); var em=$('wallEmail').value.trim();
+  var k=document.querySelector('#wallForm input[name="wkind"]:checked');
+  if(!em){ wallMsg('Enter your email address.'); return }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ wallMsg('That email address does not look right.'); return }
+  if(!$('wallName').value.trim()){ wallMsg(k&&k.value==='individual'?'Enter your first name.':'Enter your company name.'); return }
+  wallMsg('');
+  var rec={email:em,kind:k?k.value:'',name:$('wallName').value.trim(),at:new Date().toISOString()};
   var list=[]; try{ list=JSON.parse(localStorage.getItem('bureau.interest')||'[]') }catch(x){}
   list.push(rec); try{ localStorage.setItem('bureau.interest',JSON.stringify(list)) }catch(x){}
   /* same fields as the create-an-account form, so both can feed one list. Nothing to send it to yet: listen for this event when it exists */
