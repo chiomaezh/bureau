@@ -1038,44 +1038,6 @@
 
 </div>
 <script>
-  // ── Remember where the visitor was when they press Enter, and return them to that exact spot ──
-  (function () {
-    var KEY = 'sabiAboutScroll';
-    var enter = document.getElementById('bureauEnter');
-    function save() { try { sessionStorage.setItem(KEY, String(Math.round(window.scrollY))); } catch (e) {} }
-    if (enter) {
-      enter.addEventListener('click', save);
-      enter.addEventListener('auxclick', save);
-    }
-
-    var saved = null;
-    try { saved = sessionStorage.getItem(KEY); } catch (e) {}
-    if (saved === null) return;
-    var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
-    // only on coming back (Back / the Close button on bureau); a fresh visit starts at the top as normal
-    if (nav.type !== 'back_forward') { try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
-    var y = parseInt(saved, 10);
-    if (isNaN(y)) return;
-
-    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    var tries = 0, done = false;
-    function put() {
-      if (done) return;
-      window.scrollTo(0, y);
-      // layout can still grow (fonts, weather, images), so keep nudging until it holds
-      if (Math.abs(window.scrollY - y) < 2 && document.readyState === 'complete') { if (++tries > 8) finish(); }
-      else tries = 0;
-    }
-    function finish() { done = true; clearInterval(iv); try { sessionStorage.removeItem(KEY); } catch (e) {} if ('scrollRestoration' in history) history.scrollRestoration = 'auto'; }
-    var iv = setInterval(put, 120);
-    setTimeout(finish, 4000);
-    put();
-    window.addEventListener('load', put);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(put);
-    ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, finish, { once: true, passive: true }); });   // the visitor takes over: stop
-  })();
-</script>
-<script>
   const menuBtn = document.getElementById('menuBtn');
   const menuAccordion = document.getElementById('menuAccordion');
 
