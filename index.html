@@ -547,7 +547,8 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 #acSave{visibility:hidden}
 #acSave.show,#acSave.busy{visibility:visible}
 #acSave.err{color:var(--err,#2E000D)}
-#acSave.busy{font-style:italic;cursor:default;pointer-events:none}   /* the save button itself reads saving… then saved, in italics, then goes back to save */
+#acSave.busy,#spSend.busy{font-style:italic;cursor:default;pointer-events:none}
+#acSave.busy:not(.err),#spSend.busy{text-decoration:none}   /* saving… / saved / sending… / sent: never underlined */   /* the save button itself reads saving… then saved, in italics, then goes back to save */
 .sub-wrap{position:relative}
 .sub-card{position:relative;box-sizing:border-box;margin-top:12px;padding:30px 24px 22px;background:#FAFBE3;border:1px solid rgba(33,29,29,.3);border-radius:18px}   /* plain box: one per subscription option */
 .sub-eye{margin:0 0 6px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(33,29,29,.62)}
@@ -1870,15 +1871,17 @@ function showHome(on){
     e.preventDefault(); var svc=window.bureauAuth, n=$('spNote'), t=$('spTopic').value, m=$('spMsg').value.trim();
     if(!t){ n.textContent='Choose a topic.'; n.classList.add('err'); return }
     if(!m){ n.textContent='Write your message first.'; n.classList.add('err'); return }
+    var sb=$('spSend'); if(sb.classList.contains('busy')) return;
     var u=window.bureauUser; if(!u){ n.textContent='Could not send right now.'; n.classList.add('err'); return }
     var subject='User Support - '+t, name=(u.displayName||''), em=(u.email||'');
     var body=m+'\n\n\u2014\nFrom: '+(name?name+' ':'')+'<'+em+'>\nAccount ID: '+u.uid;
-    function sent(){ $('spMsg').value=''; $('spTopic').value=''; n.classList.remove('err'); n.textContent='Thanks, your message has been sent.' }
+    function spBack(){ sb.classList.remove('busy'); sb.textContent='send \u2192' }
+    function sent(){ $('spMsg').value=''; $('spTopic').value=''; n.classList.remove('err'); n.textContent=''; sb.classList.add('busy'); sb.textContent='Thanks, your message has been sent.'; setTimeout(spBack,4000) }   /* shown on the send button itself, like saving… / saved */
     if(CONFIG.SUPPORT_ENDPOINT){
       /* emailed to office@sabi.london by the Google Apps Script web app */
-      $('spSend').disabled=true; n.classList.remove('err'); n.textContent='Sending…';
+      n.classList.remove('err'); n.textContent=''; sb.classList.add('busy'); sb.textContent='sending\u2026';
       fetch(CONFIG.SUPPORT_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({topic:t,message:m,name:name,email:em,uid:u.uid})})
-        .then(sent,function(){ n.textContent='Could not send. Please try again.'; n.classList.add('err') }).then(function(){ $('spSend').disabled=false });
+        .then(sent,function(){ spBack(); n.textContent='Could not send. Please try again.'; n.classList.add('err') });
     } else {
       /* no sending service connected yet: open the person's own email app with everything filled in */
       location.href='mailto:'+CONFIG.SUPPORT_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
