@@ -556,7 +556,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 .sub-list{list-style:none;margin:0 0 22px;padding:0}
 .sub-list li{position:relative;padding-left:20px;margin:0 0 10px;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.45;color:var(--lb-fg)}
 .sub-list li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:1.5px;background:#2E000D}
-.sub-btn{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(33,29,29,.4);border-radius:12px;background:rgba(33,29,29,.04);font-family:var(--font-mono);font-size:12px;letter-spacing:1.2px;text-transform:lowercase;color:var(--lb-fg);opacity:.7;cursor:default}
+.sub-btn{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(33,29,29,.4);border-radius:12px;background:rgba(33,29,29,.04);font-family:var(--font-mono);font-size:13px;letter-spacing:1.2px;text-transform:lowercase;color:var(--lb-fg);opacity:.7;cursor:default}
 .sub-card+.sub-card{margin-top:32px}   /* phone: space under the basic access card (doubled) */
 .sub-dark{background:var(--dark);border-color:rgba(250,251,227,.3);color:#FAFBE3}   /* the membership card: dark wine, paper-white text */
 .sub-dark .sub-eye{color:rgba(250,251,227,.62)}
@@ -710,8 +710,8 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
       </section>
       <section class="ac-panel" data-panel="sup" aria-label="Support">
         <form id="spForm" autocomplete="off" novalidate>
-          <p class="ac-h">Send us a question or some feedback and we will reply to your account email.</p>
-          <label class="ac-f"><span class="ac-l">Subject</span><select class="ac-sel" id="spTopic" autocomplete="off"><option value="" disabled selected hidden>select a topic</option><option value="Your details">Your details</option><option value="Billing">Billing</option><option value="Other">Other</option></select></label>
+          <p class="ac-h">Send us a question and we'll reply by email.</p>
+          <label class="ac-f"><span class="ac-l">Subject</span><select class="ac-sel" id="spTopic" autocomplete="off"><option value="" disabled selected hidden>select a topic</option><option value="Your details">Your details</option><option value="Billing">Billing</option><option value="Delete your account">Delete your account</option><option value="Other">Other</option></select></label>
           <label class="ac-f"><span class="ac-l">Message</span><textarea class="ac-ta" id="spMsg" autocomplete="off" maxlength="4000"></textarea></label>
           <div class="ac-row"><button type="submit" class="lb-go lb-submit" id="spSend" style="margin-top:0">send →</button><span class="ac-note" id="spNote" role="status"></span></div>
         </form>
@@ -1876,7 +1876,7 @@ function showHome(on){
     var subject='User Support - '+t, name=(u.displayName||''), em=(u.email||'');
     var body=m+'\n\n\u2014\nFrom: '+(name?name+' ':'')+'<'+em+'>\nAccount ID: '+u.uid;
     function spBack(){ sb.classList.remove('busy'); sb.textContent='send \u2192' }
-    function sent(){ $('spMsg').value=''; $('spTopic').value=''; n.classList.remove('err'); n.textContent=''; sb.classList.add('busy'); sb.textContent='Thanks, your message has been sent.'; setTimeout(spBack,4000) }   /* shown on the send button itself, like saving… / saved */
+    function sent(){ $('spMsg').value=''; $('spTopic').value=''; n.classList.remove('err'); n.textContent=''; sb.classList.add('busy'); sb.textContent='Thanks, your message has been sent'; setTimeout(spBack,4000) }   /* shown on the send button itself, like saving… / saved */
     if(CONFIG.SUPPORT_ENDPOINT){
       /* emailed to office@sabi.london by the Google Apps Script web app */
       n.classList.remove('err'); n.textContent=''; sb.classList.add('busy'); sb.textContent='sending\u2026';
