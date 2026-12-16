@@ -142,14 +142,14 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .empty{font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:60px 0;text-align:center}
 
 /* ── Profile ── */
-.prof{display:grid;grid-template-columns:minmax(200px,22%) 1fr minmax(245px,30%);width:100%;flex:1}
+.prof{display:grid;grid-template-columns:minmax(200px,22%) minmax(0,1fr) minmax(245px,30%);width:100%;flex:1}
 .prof>div{padding:32px var(--gutter)}
 .prof>div+div{border-left:.5px solid var(--border)}
-.p-name{font-weight:400;font-size:clamp(21px,calc(3.4vw - 8px),32px);line-height:1.05;letter-spacing:.5px;margin:20px 0 24px}
-.p-desc{font-weight:300;font-size:14px;line-height:1.75;max-width:60ch;white-space:pre-line}
+.p-name{overflow-wrap:break-word;font-weight:400;font-size:clamp(21px,calc(3.4vw - 8px),32px);line-height:1.05;letter-spacing:.5px;margin:20px 0 24px}
+.p-desc{font-weight:300;font-size:14px;line-height:1.75;max-width:60ch;white-space:pre-line;overflow-wrap:break-word}
 .imprint dl{display:grid;grid-template-columns:110px 1fr;row-gap:14px;column-gap:16px;margin-top:20px}
 .imprint dt{font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;opacity:.6;padding-top:2px}
-.imprint dd{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:.8px;text-transform:uppercase;line-height:1.6}
+.imprint dd{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:.8px;text-transform:uppercase;line-height:1.6;min-width:0;overflow-wrap:anywhere}
 .imprint .sp{height:12px;grid-column:1/-1}
 .bm{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:28px;font-weight:500;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;border:.5px solid var(--border);border-radius:6px;padding:13px 18px}
 .bm[aria-pressed=true]{background:var(--text);color:var(--bg)}
@@ -177,9 +177,9 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .ps-main{padding:14mm var(--g) 9mm}
 .ps-name{font-weight:400;font-size:34px;line-height:1.05;letter-spacing:.5px;margin:0 0 24px}
 .ps-desc{font-weight:300;font-size:15px;line-height:1.75;max-width:60ch;white-space:pre-line;margin:0}
-.ps-dl{display:grid;grid-template-columns:105px 1fr;row-gap:12px;column-gap:16px;margin:32px 0 0}
+.ps-dl{display:grid;grid-template-columns:105px minmax(0,1fr);row-gap:12px;column-gap:16px;margin:32px 0 0}
 .ps-dl dt{font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;opacity:.6;padding-top:2px}
-.ps-dl dd{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:.8px;text-transform:uppercase;line-height:1.6;margin:0}
+.ps-dl dd{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:.8px;text-transform:uppercase;line-height:1.6;margin:0;min-width:0;overflow-wrap:anywhere}
 .ps-dl dd .ps-site{text-transform:none;letter-spacing:.4px}
 .ps-similar{border-top:.5px solid #423A3A;padding:24px var(--g) 22px}
 .ps-title{font-family:var(--font-mono);font-weight:300;font-size:14px;line-height:1.1;letter-spacing:1.3px;text-transform:uppercase}
@@ -261,7 +261,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
   #resultsBox,#savedBox{padding-top:16.8px}   /* 30% less again above 'refine search'; saved page matches */
   .r-title{margin-top:40px}   /* phone: selected filters sit side by side to save height */
   .counter-n{font-size:80px}
-  .prof{grid-template-columns:1fr}
+  .prof{grid-template-columns:minmax(0,1fr)}
   .prof>div+div{border-left:0;border-top:.5px solid var(--border)}
   /* phone order: main panel, then similar leads, then back link + chosen filters */
   .prof>div:nth-child(2){order:1;border-top:0;padding-top:16.8px;padding-bottom:32px}   /* 30% less again above the top back link; space under the bookmark / share icons halved (was 64px) */
@@ -1201,6 +1201,7 @@ function similar(c){
   }).filter(function(x){return x.score>=3}).sort(function(a,b){return b.score-a.score}).forEach(function(x){out.push(x)});
   return out.slice(0,5);
 }
+function urlBreaks(t){ return t.replace(/\//g,'/<wbr>') }   /* lets a long address wrap neatly after a slash */
 function niceUrl(u){
   /* display form: www.domain.com/path (link target is untouched). www. is only added to bare domains, never to subdomains like blog.x.com */
   var t=u.replace(/^https?:\/\//,'').replace(/[?#].*$/,'').replace(/\/$/,''), host=t.split('/')[0], parts=host.split('.');
@@ -1218,13 +1219,13 @@ function renderProfile(id){
   var pick=function(all,sel){return all.filter(function(x){return sel[x]})};
   var dash=function(a){return a.length?esc(a.join(', ')):'—'};
   var selC=pick(c.cats,selCats), selT=pick(c.tags,selTags);
-  var site=c.site?'<a href="'+esc(c.site)+'" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:.4px">'+esc(niceUrl(c.site))+'</a>':'';
+  var site=c.site?'<a href="'+esc(c.site)+'" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:.4px">'+urlBreaks(esc(niceUrl(c.site)))+'</a>':'';
   var rows=[['Website',site],['HQ',hqRaw(c)],['Categories',selC.join(', ')],['Tags',selT.join(', ')],['Of note',c.ethos.join(', ')],['Model',c.model||'']].filter(function(x){return String(x[1]).trim()}).map(function(x){return '<dt>'+x[0]+'</dt><dd>'+(x[0]==='Website'?x[1]:esc(x[1]))+'</dd>'});
   $('profBox').innerHTML=
     '<div'+(hasSearch?'':' class="no-search"')+'>'+back+(keys(selCats).length?'<div class="chosen p-chips">'+keys(selCats).concat(keys(selTags)).map(function(v){return '<span class="chip">'+esc(v)+'</span>'}).join('')+'</div>':'')+'</div>'+
     '<div class="p-main">'+back.replace('class="back"','class="back back-top"')+'<h1 class="p-name" style="margin-top:0">'+esc(c.name)+'</h1>'+
       '<p class="p-desc">'+c.dh+'</p>'+
-      (rows.length?'<div class="imprint"><dl style="grid-template-columns:105px 1fr;margin-top:44px">'+rows.join('')+'</dl></div>':'')+
+      (rows.length?'<div class="imprint"><dl style="grid-template-columns:105px minmax(0,1fr);margin-top:44px">'+rows.join('')+'</dl></div>':'')+
       '<div class="p-actions"><span class="p-note" id="pNote" role="status"></span>'+
         '<button type="button" class="p-act send" id="pSend" data-id="'+c.id+'" aria-label="Share this lead as a PDF"><svg viewBox="0 0 18 18" width="21.6" height="21.6" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6.2 6.6H4.2A1.8 1.8 0 0 0 2.4 8.4V15A1.8 1.8 0 0 0 4.2 16.8H13.8A1.8 1.8 0 0 0 15.6 15V8.4A1.8 1.8 0 0 0 13.8 6.6H11.8"/><path d="M9 11.6V1.5M5.9 4.5 9 1.4 12.1 4.5"/></svg></button>'+
         '<button type="button" class="p-act save" id="pSave" data-id="'+c.id+'" aria-pressed="'+(isSaved(c.id)?'true':'false')+'" aria-label="'+(isSaved(c.id)?'Remove from saved':'Save this lead')+'"><svg viewBox="0 0 14 18" width="16.8" height="21.6" stroke="currentColor" stroke-width="1.196" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 1.65H10.6A1.75 1.75 0 0 1 12.35 3.4V15.9Q12.35 16.6 11.8 16.2L7 12.5L2.2 16.2Q1.65 16.6 1.65 15.9V3.4A1.75 1.75 0 0 1 3.4 1.65Z"/></svg></button>'+'</div>'+
@@ -1240,7 +1241,7 @@ function pNote(t,err,ms){var n=$('pNote'); if(!n)return; n.textContent=t; n.clas
 /* ═══ Lead printout: fills #printSheet, opens the browser's print dialog (Save as PDF keeps the site fonts and the links) ═══ */
 function printSheetHtml(c){
   var attr=function(u){return esc(u).replace(/'/g,'&#39;')};
-  var site=c.site?'<a class="ps-site" href="'+attr(c.site)+'">'+esc(niceUrl(c.site))+'</a>':'';
+  var site=c.site?'<a class="ps-site" href="'+attr(c.site)+'">'+urlBreaks(esc(niceUrl(c.site)))+'</a>':'';
   var rows=[['Website',site,true],['HQ',esc(hqRaw(c))],['Categories',esc(c.cats.join(', '))],['Tags',esc(c.tags.join(', '))],['Of note',esc(c.ethos.join(', '))],['Model',esc(c.model||'')]]
     .filter(function(x){return String(x[1]).trim()}).map(function(x){return '<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>'}).join('');
   var sim=similar(c).map(function(x){
