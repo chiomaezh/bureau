@@ -462,6 +462,7 @@ html.wall-open.wall-light,html.wall-open.wall-light body{background:#FAFBE3}
   .wall-thanks{grid-column:2;grid-row:1;justify-self:start}
 }
 .wall-thanks{font-family:var(--font-body);font-weight:400;font-size:17px;line-height:1.5;margin:0}
+.lb-desc.on a.lb-go{pointer-events:auto}
 .lb-desc.on a.lb-mail{pointer-events:auto;font-style:normal;color:inherit;text-decoration:underline;text-underline-offset:3px}
 .lb-nav{align-self:start;display:flex;justify-content:center;padding-top:20px}
 .lb-login{writing-mode:vertical-rl;white-space:nowrap;font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1.6px;text-transform:uppercase;padding:0}
@@ -1624,7 +1625,7 @@ function showHome(on){
   function showDesc(b){
     descText($('lbDescT'),b);
     d.classList.toggle('just',b.id==='lbAbout');
-    $('lbGo').hidden=!(narrow()&&b.id==='lbDir');
+    $('lbGo').hidden=!(b.id==='lbDir'&&(narrow()||lbPin==='lbDir'));
     d.classList.add('on'); placeAbout();
   }
   function placeAbout(){
@@ -1705,10 +1706,9 @@ function showHome(on){
       return;
     }
     form.hidden=true;
-    if(b.id==='lbDir'&&!narrow()){ setSel(b.id); homeReturn=DIR; searchToTop(); closeHome(); return }
     setSel(was?null:b.id);
-    if(narrow()||b.id==='lbAbout'||b.id==='lbCal'||b.id==='lbContact'){   /* PC: Calendar stays up (with "coming soon") once clicked, like About */
-      if(was){ lbPin=null; d.classList.remove('on') } else { lbPin=b.id; showDesc(b) }
+    if(narrow()||b.id==='lbAbout'||b.id==='lbDir'||b.id==='lbCal'||b.id==='lbContact'){   /* PC: Directory, Calendar and Contact stay up once clicked, like About; Directory also shows its search button */
+      if(was){ lbPin=null; d.classList.remove('on') } else { d2.classList.remove('on'); lbPin=b.id; showDesc(b) }
     } else { lbPin=null; d.classList.remove('on') }
   });
   /* ── create an account ──
