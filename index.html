@@ -148,7 +148,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .p-name{overflow-wrap:break-word;font-weight:400;font-size:clamp(21px,calc(3.4vw - 8px),32px);line-height:1.05;letter-spacing:.5px;margin:20px 0 24px}
 .p-desc{font-weight:300;font-size:14px;line-height:1.75;max-width:60ch;white-space:pre-line;overflow-wrap:break-word}
 .imprint dl{display:grid;grid-template-columns:110px 1fr;row-gap:14px;column-gap:16px;margin-top:20px}
-.imprint dt{font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;opacity:.6;padding-top:2px}
+.imprint dt{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;opacity:.6;padding-top:2px}
 .imprint dd{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:.8px;text-transform:uppercase;line-height:1.6;min-width:0;overflow-wrap:anywhere}
 .imprint .sp{height:12px;grid-column:1/-1}
 .bm{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:28px;font-weight:500;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;border:.5px solid var(--border);border-radius:6px;padding:13px 18px}
@@ -178,7 +178,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .ps-name{font-weight:400;font-size:34px;line-height:1.05;letter-spacing:.5px;margin:0 0 24px}
 .ps-desc{font-weight:300;font-size:15px;line-height:1.75;max-width:60ch;white-space:pre-line;margin:0}
 .ps-dl{display:grid;grid-template-columns:105px minmax(0,1fr);row-gap:12px;column-gap:16px;margin:32px 0 0}
-.ps-dl dt{font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;opacity:.6;padding-top:2px}
+.ps-dl dt{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;opacity:.6;padding-top:2px}
 .ps-dl dd{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:.8px;text-transform:uppercase;line-height:1.6;margin:0;min-width:0;overflow-wrap:anywhere}
 .ps-dl dd .ps-site{text-transform:none;letter-spacing:.4px}
 .ps-similar{border-top:.5px solid #423A3A;padding:24px var(--g) 22px}
@@ -748,7 +748,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
       </section>
       <section class="ac-panel" data-panel="sup" aria-label="Support">
         <form id="spForm" autocomplete="off" novalidate>
-          <p class="ac-h">Send us a question and we'll reply by email.</p>
+          <p class="ac-h" style="font-style:italic">Send us a question and we'll reply by email.</p>
           <label class="ac-f"><span class="ac-l">Subject</span><select class="ac-sel" id="spTopic" autocomplete="off"><option value="" disabled selected hidden>select a topic</option><option value="Your details">Your details</option><option value="Billing">Billing</option><option value="Delete your account">Delete your account</option><option value="Other">Other</option></select></label>
           <label class="ac-f"><span class="ac-l">Message</span><textarea class="ac-ta" id="spMsg" autocomplete="off" maxlength="4000"></textarea></label>
           <div class="ac-row"><button type="submit" class="lb-go lb-submit" id="spSend" style="margin-top:0">send →</button><span class="ac-note" id="spNote" role="status"></span></div>
@@ -2025,7 +2025,19 @@ function showHome(on){
     ul.addEventListener('mousemove',function(e){ var li=e.target.closest('li'); if(li) mark([].indexOf.call(ul.children,li)) });
     sync();
   })();
-  ['spTopic','spMsg'].forEach(function(id){ $(id).addEventListener('input',function(){ $('spNote').textContent='' }) });
+  /* Message: 50 words at most. Typing or pasting past that is cut off, and the error stays up until there is room for another word again. */
+  var SP_MAX=50, SP_MSG='Maximum limit (50 words)';
+  function spWords(v){ return (v.match(/\S+/g)||[]).length }
+  function spCut(v){ var re=/\S+/g,m,i=0; while((m=re.exec(v))){ if(++i===SP_MAX) return v.slice(0,m.index+m[0].length)+(/\s$/.test(v.slice(m.index+m[0].length))?' ':'') } return v }
+  $('spTopic').addEventListener('input',function(){ var n=$('spNote'); if(n.textContent!==SP_MSG) n.textContent='' });
+  $('spMsg').addEventListener('input',function(){
+    var t=$('spMsg'), n=$('spNote'), v=t.value;
+    if(spWords(v)>SP_MAX){
+      var pos=t.selectionStart, cut=spCut(v); t.value=cut; try{ t.setSelectionRange(Math.min(pos,cut.length),Math.min(pos,cut.length)) }catch(e){}
+      n.textContent=SP_MSG; n.classList.add('err');
+    } else if(n.textContent===SP_MSG){ if(spWords(v)<SP_MAX) n.textContent='' }   /* room again: the error goes */
+    else n.textContent='';
+  });
   /* the same security as the other forms: leaving the page clears what was typed */
   window.addEventListener('pagehide',function(){ $('spMsg').value='' });
 })();
