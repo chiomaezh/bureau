@@ -413,6 +413,8 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-agree.need .lb-agree-t{color:#CB9593;opacity:1}   /* search-limit form: asking for the tick (same pink as the undo bubble) */
 .lb-agree.need .lb-box{border-color:#CB9593}
 .lb-agree.need a{color:inherit}
+#wall.lb-light .lb-agree.need .lb-agree-t{color:var(--err)}   /* light mode: the error colour (wine red), not the pink */
+#wall.lb-light .lb-agree.need .lb-box{border-color:var(--err)}
 .lb-form input:not([type=radio]){line-height:20px;height:37px}   /* every field is exactly the same height, whatever is typed in it */
 .lb-form input[data-pw]:not(.show){-webkit-text-security:disc;text-security:disc}   /* the dots are drawn by the page itself, so no browser feature can ever show the text */
 @media(min-width:1001px){.lb-form input[type=password]:not(:placeholder-shown),.lb-form input[data-pw]:not(.show):not(:placeholder-shown){padding-top:5px;padding-bottom:5px}}   /* the larger dots get the room they need inside that same height */
