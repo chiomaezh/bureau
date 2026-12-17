@@ -781,7 +781,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
     <div class="wall-in">
       <div class="wall-text"><p class="wall-msg">You’ve reached your weekly search limit.<br>Searches renew on Sundays 00:00 (your time).</p>
       <p class="wall-sub">Register your interest in the paid membership for unlimited searches. Coming soon.</p></div>
-      <form class="lb-form wall-form" id="wallForm" novalidate autocomplete="off"><fieldset class="lb-step"><input type="email" name="email" id="wallEmail" placeholder="email" autocomplete="off" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email" required><div class="lb-choices" role="radiogroup" aria-label="Business or individual"><label class="lb-choice"><input type="radio" name="wkind" value="business" required checked><span>business</span></label><label class="lb-choice"><input type="radio" name="wkind" value="individual"><span>individual</span></label></div><input type="text" name="company" id="wallName" placeholder="company name" autocomplete="off" aria-label="Company name" required><div class="lb-row"><button type="submit" class="lb-go lb-submit">sign up →</button></div></fieldset><div class="lb-fe" id="wallErr" role="alert"></div></form>
+      <form class="lb-form wall-form" id="wallForm" novalidate autocomplete="off"><fieldset class="lb-step"><input type="email" name="email" id="wallEmail" placeholder="email" autocomplete="off" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email" required><div class="lb-choices" role="radiogroup" aria-label="Business or individual"><label class="lb-choice"><input type="radio" name="wkind" value="business" required checked><span>business</span></label><label class="lb-choice"><input type="radio" name="wkind" value="individual"><span>individual</span></label></div><input type="text" name="company" id="wallName" placeholder="company name" autocomplete="off" aria-label="Company name" required><label class="lb-agree"><input type="checkbox" id="wallAgree" name="notify"><span class="lb-box" aria-hidden="true"></span><span class="lb-agree-t">I agree to be emailed about the launch. Read more <a href="https://www.sabi.london/legal" target="_blank" rel="noopener">here</a>.</span></label><div class="lb-row"><button type="submit" class="lb-go lb-submit">sign up →</button></div></fieldset><div class="lb-fe" id="wallErr" role="alert"></div></form>
       <p class="wall-thanks" id="wallThanks" hidden>Thank you, we’ll be in touch.</p>
     </div>
     <div class="lb-clockbox"><span class="lb-clock" id="wallClock"></span><button type="button" class="lb-mode" id="wallMode">Light mode</button></div>
@@ -1099,8 +1099,9 @@ $('wallForm').addEventListener('submit',function(e){
   if(!em){ wallMsg('Enter your email address.'); return }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ wallMsg('That email address does not look right.'); return }
   if(!$('wallName').value.trim()){ wallMsg(k&&k.value==='individual'?'Enter your first name.':'Enter your company name.'); return }
+  if(!$('wallAgree').checked){ wallMsg('Please agree to be emailed about the launch.'); return }
   wallMsg('');
-  var rec={email:em,kind:k?k.value:'',name:$('wallName').value.trim(),at:new Date().toISOString()};
+  var rec={email:em,kind:k?k.value:'',name:$('wallName').value.trim(),emailConsent:true,at:new Date().toISOString()};
   var list=[]; try{ list=JSON.parse(localStorage.getItem('bureau.interest')||'[]') }catch(x){}
   list.push(rec); try{ localStorage.setItem('bureau.interest',JSON.stringify(list)) }catch(x){}
   /* same fields as the create-an-account form, so both can feed one list. Nothing to send it to yet: listen for this event when it exists */
