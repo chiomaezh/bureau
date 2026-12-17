@@ -781,7 +781,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
     <div class="wall-in">
       <div class="wall-text"><p class="wall-msg">You’ve reached your weekly search limit.<br>Searches renew on Sundays 00:00 (your time).</p>
       <p class="wall-sub">Register your interest in the paid membership for unlimited searches. Coming soon.</p></div>
-      <form class="lb-form wall-form" id="wallForm" novalidate autocomplete="off"><fieldset class="lb-step"><input type="email" name="email" id="wallEmail" placeholder="email" autocomplete="off" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email" required><div class="lb-choices" role="radiogroup" aria-label="Business or individual"><label class="lb-choice"><input type="radio" name="wkind" value="business" required checked><span>business</span></label><label class="lb-choice"><input type="radio" name="wkind" value="individual"><span>individual</span></label></div><input type="text" name="company" id="wallName" placeholder="company name" autocomplete="off" aria-label="Company name" required><label class="lb-agree"><input type="checkbox" id="wallAgree" name="notify"><span class="lb-box" aria-hidden="true"></span><span class="lb-agree-t">I agree to be emailed about the launch. Read more <a href="https://www.sabi.london/legal" target="_blank" rel="noopener">here</a>.</span></label><div class="lb-row"><button type="submit" class="lb-go lb-submit">sign up →</button></div></fieldset><div class="lb-fe" id="wallErr" role="alert"></div></form>
+      <form class="lb-form wall-form" id="wallForm" novalidate autocomplete="off"><fieldset class="lb-step"><input type="email" name="email" id="wallEmail" placeholder="email" autocomplete="off" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email" required><div class="lb-choices" role="radiogroup" aria-label="Business or individual"><label class="lb-choice"><input type="radio" name="wkind" value="business" required checked><span>business</span></label><label class="lb-choice"><input type="radio" name="wkind" value="individual"><span>individual</span></label></div><input type="text" name="company" id="wallName" placeholder="company name" autocomplete="off" aria-label="Company name" required><label class="lb-agree"><input type="checkbox" id="wallAgree" name="notify"><span class="lb-box" aria-hidden="true"></span><span class="lb-agree-t">I agree to be emailed about the launch.<br>Read more <a href="https://www.sabi.london/legal" target="_blank" rel="noopener">here</a>.</span></label><div class="lb-row"><button type="submit" class="lb-go lb-submit">sign up →</button></div></fieldset><div class="lb-fe" id="wallErr" role="alert"></div></form>
       <p class="wall-thanks" id="wallThanks" hidden>Thank you, we’ll be in touch.</p>
     </div>
     <div class="lb-clockbox"><span class="lb-clock" id="wallClock"></span><button type="button" class="lb-mode" id="wallMode">Light mode</button></div>
@@ -1153,7 +1153,7 @@ function filtersHtml(c){
   return a.map(function(v,i){return '<span class="ct">'+esc(v)+(i<a.length-1?',':'')+'</span>'}).join(' ');
 }
 function rowHtml(c,saved){
-  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?'<span class="del" role="button" tabindex="0" aria-label="Remove from saved" data-cursor-note="remove" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span>':'')+'</a>';
+  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?'<span class="del" role="button" tabindex="0" aria-label="Delete from saved" data-cursor-note="delete" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span>':'')+'</a>';
 }
 function renderResults(){
   if(resultsObserver){resultsObserver.disconnect();resultsObserver=null}
@@ -2119,7 +2119,7 @@ loadSheet(route);
       z-index: 2147483000;
       color: var(--text, #211D1D);
     }
-    html.sabi-on-dark .sabi-note { color: var(--bg, #FAFBE3); }
+    html.sabi-on-dark .sabi-note { color: #211D1D; }
 
     /* The asterisk inverts whatever is under each part of it (mix-blend-mode: difference).
        Paper-coloured source: over paper it comes out black, over the dark ticker / lightbox
@@ -2160,13 +2160,14 @@ loadSheet(route);
       line-height: 1.3;
       letter-spacing: 0.02em;
       max-width: 220px;
-      padding: 5px 8px;
-      background: var(--bg, #FAFBE3);
+      padding: 5px 10px;
+      background: rgba(203,149,147,.92);   /* same pink as the undo bubble */
+      color: #211D1D;
+      border-radius: 999px;                /* pill, like the undo bubble */
       opacity: 0;
       transition: opacity 0.12s ease;
       will-change: transform;
     }
-    html.sabi-on-dark .sabi-note { background: #170006; }
     .sabi-note.is-visible { opacity: 1; }
 
     /* Hide the native cursor only once the custom one is actually running */
