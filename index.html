@@ -154,9 +154,9 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lib-form button,.lp-new button,.lp-btns button{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;border-bottom:.5px solid var(--border);padding-bottom:2px}
 .row .acts{display:flex;align-items:center;gap:6px}
 .row .nt,.row .pj{width:22px;height:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text)}
-.row .nt .ln{display:none}
-.row .nt.on .ln{display:block;stroke:var(--bg)}
-.row .nt.on svg path:first-child,.row .pj.on svg path{fill:currentColor}
+.row .nt.on .ln{stroke:var(--bg)}
+.row .nt.on svg rect{fill:currentColor}
+.row .pj.on svg path{stroke-width:1.9}
 @media(hover:hover){.row .nt,.row .pj{opacity:.6;transition:opacity .15s}.row .nt:hover,.row .pj:hover,.row .nt.on,.row .pj.on{opacity:1}}
 .lib-pop{position:absolute;z-index:70;width:300px;background:var(--bg);color:var(--text);border:.5px solid var(--border);border-radius:10px;padding:16px;box-shadow:0 10px 30px rgba(33,29,29,.18)}
 .lp-h{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;opacity:.7;margin-bottom:10px;line-height:1.4}
@@ -1564,13 +1564,13 @@ var popEl=null,popKind=null,popId=null,popDirty=false;
 function libActs(id){   /* the note and project icons on a saved row (members) */
   if(!isMember()) return '';
   var hn=!!noteGet(id), hp=inProjects(id);
-  return '<span class="nt'+(hn?' on':'')+'" role="button" tabindex="0" aria-label="'+(hn?'Edit your note':'Add a note')+'" data-cursor-note="'+(hn?'your note':'add a note')+'" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3H14Q14.8 3 14.8 3.8V11.4Q14.8 12.2 14 12.2H7.6L4.2 15.2V12.2H2Q1.2 12.2 1.2 11.4V3.8Q1.2 3 2 3Z"/><path class="ln" d="M4.4 6.2H11.6M4.4 9H9"/></svg></span>'+
-    '<span class="pj'+(hp?' on':'')+'" role="button" tabindex="0" aria-label="Add to a project" data-cursor-note="projects" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 4.4Q1.5 3.6 2.3 3.6H6L7.7 5.4H13.7Q14.5 5.4 14.5 6.2V13.2Q14.5 14 13.7 14H2.3Q1.5 14 1.5 13.2Z"/></svg></span>';
+  return '<span class="nt'+(hn?' on':'')+'" role="button" tabindex="0" aria-label="'+(hn?'Edit your note':'Add a note')+'" data-cursor-note="'+(hn?'your note':'add a note')+'" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2" width="13" height="14" rx="2.6"/><path class="ln" d="M4.6 6.2H11.4M4.6 9H11.4M4.6 11.8H11.4"/></svg></span>'+
+    '<span class="pj'+(hp?' on':'')+'" role="button" tabindex="0" aria-label="Add to a project" data-cursor-note="projects" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2V16M1 9H15"/></svg></span>';
 }
 function barInner(){
   var mem=isMember(), n=LIB.leads.length, h='<div class="lib-row">', p=libProj?projById(libProj):null;
   if(mem){
-    h+='<div class="lib-projects" role="group" aria-label="Projects"><button type="button" class="pill" data-proj="" aria-pressed="'+(!p)+'">All ('+n+')</button>'+
+    h+='<div class="lib-projects" role="group" aria-label="Projects">'+
       LIB.projects.map(function(q){return '<button type="button" class="pill" data-proj="'+q.id+'" aria-pressed="'+(p===q)+'">'+esc(q.name)+' ('+q.leads.length+')</button>'}).join('')+
       (libEdit&&libEdit.mode==='new'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" placeholder="project name" aria-label="Project name"><button type="submit">add</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':'<button type="button" class="pill pill-new" data-act="newproj">+ New project</button>')+'</div>';
   }
@@ -1599,7 +1599,7 @@ function renderSaved(){
 /* the project bar */
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('#savedBox [data-proj],#savedBox [data-act]'); if(!b) return;
-  if(b.hasAttribute('data-proj')){ libProj=b.getAttribute('data-proj')||null; libEdit=null; renderSaved(); return }
+  if(b.hasAttribute('data-proj')){ var pv=b.getAttribute('data-proj')||null; libProj=(pv===libProj)?null:pv; libEdit=null; renderSaved(); return }
   var a=b.getAttribute('data-act');
   if(a==='newproj'){ libEdit={mode:'new'}; refreshBar(); focusLibIn() }
   else if(a==='rename'){ libEdit={mode:'rename',id:libProj}; refreshBar(); focusLibIn() }
