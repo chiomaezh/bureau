@@ -1574,8 +1574,8 @@ var popEl=null,popKind=null,popId=null,popDirty=false,popEdit=false;
 function libActs(id){   /* the note and project icons on a saved row (members) */
   if(!isMember()) return '';
   var hn=!!noteGet(id), hp=inProjects(id);
-  return '<span class="acts"><span class="nt'+(hn?' on':'')+'" role="button" tabindex="0" aria-label="'+(hn?'Edit your note':'Add a note')+'" data-cursor-note="'+(hn?'view note':'add a note')+'" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2" width="13" height="14" rx="2.6"/><path class="ln" d="M4.6 6.2H11.4M4.6 9H11.4M4.6 11.8H11.4"/></svg></span>'+
-    '<span class="pj'+(hp?' on':'')+'" role="button" tabindex="0" aria-label="Add to a project" data-cursor-note="add to project" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2V16M1 9H15"/></svg></span></span>';
+  return '<span class="acts"><span class="pj'+(hp?' on':'')+'" role="button" tabindex="0" aria-label="Add to a project" data-cursor-note="add to project" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2V16M1 9H15"/></svg></span>'+
+    '<span class="nt'+(hn?' on':'')+'" role="button" tabindex="0" aria-label="'+(hn?'Edit your note':'Add a note')+'" data-cursor-note="'+(hn?'view note':'add a note')+'" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2" width="13" height="14" rx="2.6"/><path class="ln" d="M4.6 6.2H11.4M4.6 9H11.4M4.6 11.8H11.4"/></svg></span></span>';
 }
 function barInner(){
   var mem=isMember(), n=LIB.leads.length, h='<div class="lib-row">', p=libProj?projById(libProj):null;
