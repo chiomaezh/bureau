@@ -136,6 +136,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .undo-toast[hidden]{display:none}
 .undo-toast button{color:#211D1D;font:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
 .row .del:hover{opacity:1}
+.rows.inproj .row .del{display:none}   /* inside a project the bin is hidden, so it can't be mistaken for taking a lead out of the project */
 @media(hover:hover){.row .del{opacity:.6;transition:opacity .15s}.row .del:hover{opacity:1}}   /* PC: the bin sits at 60% and goes to 100% when the pointer reaches it */
 .rows .row.hd{font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase;opacity:.6;padding-top:12px;padding-bottom:12px;pointer-events:none}
 #sentinel{height:1px}
@@ -149,6 +150,9 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .pill.pill-new svg{flex:none}
 .pill.drop-on{background:var(--tint);border-color:var(--text);opacity:1}
 .pill.pill-new .pn-t{opacity:.9}
+.pill.pill-new.limit,.pj-newrow.limit{opacity:.35}   /* at the project limit: dimmed, but a click still gives the message */
+.pill.pill-new.limit:hover{background:transparent;opacity:.35}
+.pj-newrow.limit:hover{background:transparent}
 @media(max-width:1000px){.lib-projects .pill-new{order:-1;flex:none;white-space:nowrap}.lib-projects::after{content:'';order:-1;flex-basis:100%;height:0;margin-bottom:-8px}}   /* phone: create a project always comes first, on its own line above the projects */
 .lib-link{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;border-bottom:.5px solid var(--border);padding-bottom:2px;white-space:nowrap;line-height:1.4}
 .lib-tools{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
@@ -212,8 +216,11 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .pj-ck{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid rgba(250,251,227,.5);display:flex;align-items:center;justify-content:center}
 .pj-row[aria-pressed=true] .pj-ck{background:#FAFBE3;border-color:#FAFBE3;color:#211D1D}
 .pj-ck svg{display:none}.pj-row[aria-pressed=true] .pj-ck svg{display:block}
-.pj-newrow{border:1px dashed rgba(250,251,227,.45);margin:0 0 14px;padding:12px 14px}
-.pj-newrow .pj-rt{font-weight:400;font-size:15px;flex-direction:row;align-items:center;gap:12px}
+.pj-newrow{display:inline-flex;align-items:center;gap:9px;width:auto;border:1px dashed rgba(250,251,227,.5);border-radius:6px;margin:0 0 14px;padding:8px 14px 8px 11px;font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;color:#FAFBE3}   /* same format as the main create a project button */
+.pj-newrow:hover{background:rgba(250,251,227,.08)}
+.pj-newrow svg{flex:none}
+.pj-newrow span{opacity:.9}
+.pj-wrap{display:flex}
 .pj-empty{font-weight:300;font-size:14px;opacity:.6;text-align:center;margin:0 0 20px}
 
 @media(min-width:1001px){
@@ -1619,7 +1626,7 @@ function barInner(){
   var mem=isMember(), n=LIB.leads.length, h='<div class="lib-row">', p=libProj?projById(libProj):null;
   if(mem){
     h+='<div class="lib-projects" role="group" aria-label="Projects">'+
-      (libEdit&&libEdit.mode==='new'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" placeholder="project name" aria-label="Project name"><button type="submit">add</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':'<button type="button" class="pill pill-new" data-act="newproj"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" aria-hidden="true"><path d="M8 1V15M1 8H15"/></svg><span class="pn-t">create a project</span></button>')+
+      (libEdit&&libEdit.mode==='new'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" placeholder="project name" aria-label="Project name"><button type="submit">add</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':'<button type="button" class="pill pill-new'+(LIB.projects.length>=CONFIG.MAX_PROJECTS?' limit':'')+'" data-act="newproj" aria-disabled="'+(LIB.projects.length>=CONFIG.MAX_PROJECTS)+'"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" aria-hidden="true"><path d="M8 1V15M1 8H15"/></svg><span class="pn-t">create a project</span></button>')+
       LIB.projects.map(function(q){return '<button type="button" class="pill" data-proj="'+q.id+'" aria-pressed="'+(p===q)+'">'+esc(q.name)+(/^untitled project( \d+)?$/i.test(q.name)?' ('+q.leads.length+')':'')+'</button>'}).join('')+'</div>';
   }
   h+='</div>';
@@ -1636,7 +1643,7 @@ function renderSaved(){
   var mem=isMember(); if(!mem){ libProj=null; libEdit=null }
   if(libProj&&!projById(libProj)) libProj=null;
   var n=LIB.leads.length, cap=libCap(), a=libView().map(function(l){return DB[l.id]}).filter(Boolean), body;
-  if(a.length) body='<div class="rows saved'+(mem?' mem':'')+'"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c,true)}).join('')+'</div>';
+  if(a.length) body='<div class="rows saved'+(mem?' mem':'')+(libProj?' inproj':'')+'"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c,true)}).join('')+'</div>';
   else if(n&&libProj) body='<p class="empty">This project is empty. Add some leads to get started.</p>';
   else body='<p class="empty">Your library is empty</p>';
   $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span><span>('+n+'/'+cap+')</span></h1></div>'+
@@ -1649,7 +1656,7 @@ document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('#savedBox [data-proj],#savedBox [data-act]'); if(!b) return;
   if(b.hasAttribute('data-proj')){ var pv=b.getAttribute('data-proj')||null; libProj=(pv===libProj)?null:pv; libEdit=null; renderSaved(); return }
   var a=b.getAttribute('data-act');
-  if(a==='newproj'){ openProjLb(null) }
+  if(a==='newproj'){ if(LIB.projects.length>=CONFIG.MAX_PROJECTS){ toast('you can have up to '+CONFIG.MAX_PROJECTS+' projects',null,null,false,4000) } else openProjLb(null) }
   else if(a==='rename'){ libEdit={mode:'rename',id:libProj}; refreshBar(); focusLibIn() }
   else if(a==='cancel'){ libEdit=null; refreshBar() }
   else if(a==='export'){ libExport(libProj) }
@@ -1733,7 +1740,7 @@ function pjBody(){
     return h+'<h2 class="pj-t pj-t-n">name your project</h2><form class="pj-form" autocomplete="off"><input class="pj-in" type="text" maxlength="40" placeholder="UNTITLED PROJECT" aria-label="Project name"><button type="submit" class="pj-go">create</button></form>';
   }
   var ps=LIB.projects;
-  h+='<h2 class="pj-t">add to project</h2><button type="button" class="pj-row pj-newrow" data-pj-new><span class="pj-rt">'+PJ_PLUS+'create a new project</span></button>';
+  h+='<h2 class="pj-t">add to project</h2><div class="pj-wrap"><button type="button" class="pj-newrow'+(LIB.projects.length>=CONFIG.MAX_PROJECTS?' limit':'')+'" data-pj-new>'+PJ_PLUS+'<span>create a project</span></button></div>';
   h+=ps.length?'<div class="pj-list">'+ps.map(function(p){var on=p.leads.indexOf(st.id)>-1;
     return '<button type="button" class="pj-row" data-pj-pick="'+p.id+'" aria-pressed="'+on+'"><span class="pj-rt"><span class="pj-rn">'+esc(p.name)+'</span><span class="pj-rc">'+p.leads.length+(p.leads.length===1?' lead':' leads')+'</span></span><span class="pj-ck">'+PJ_CK+'</span></button>'}).join('')+'</div>':'<p class="pj-empty">no projects yet</p>';
   return h+'<button type="button" class="pj-done" data-pj-close>done</button>';
@@ -1757,7 +1764,7 @@ document.addEventListener('click',function(e){
   if(e.target.closest('[data-pj-close]')){ pjClose(); return }
   var pk=e.target.closest('[data-pj-pick]');
   if(pk){ projToggle(pk.getAttribute('data-pj-pick'),pjSt.id); pjDirty=true; refreshBar(); pjDraw(); return }
-  if(e.target.closest('[data-pj-new]')){ pjSt.view='name'; pjDraw() }
+  if(e.target.closest('[data-pj-new]')){ if(LIB.projects.length>=CONFIG.MAX_PROJECTS){ toast('you can have up to '+CONFIG.MAX_PROJECTS+' projects',null,null,false,4000); return } pjSt.view='name'; pjDraw() }
 });
 document.addEventListener('submit',function(e){
   var f=e.target; if(!pjEl||!f||!f.matches||!f.matches('.pj-form')) return;
