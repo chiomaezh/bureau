@@ -469,11 +469,13 @@ html.wall-open.wall-light,html.wall-open.wall-light body{background:#FAFBE3}
   .wall-in{left:0;top:0;right:0;bottom:0;width:auto;transform:none;padding:0 var(--gutter);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:56px;align-content:center;align-items:start}
   .wall-text{justify-self:end;text-align:left}
   .wall-sub{width:0;min-width:100%}   /* the italic line takes the width of the message above, so it sets in two lines */
-  #wall .wall-form{justify-self:start;width:30ch}
+  #wall .wall-form{justify-self:start;width:30ch;grid-column:2;grid-row:1}   /* named cell, so the thank-you can share it */
   .wall-text{margin-top:34px}   /* the top of the message lines up with the top of the email field (28px above the field + 6px for the different line heights) */
-  .wall-thanks{grid-column:2;grid-row:1;justify-self:start}
+  #wall .wall-thanks{grid-column:2;grid-row:1;justify-self:start;align-self:start;margin-top:34px}   /* same cell as the form; its top lines up with the top of the message on the left */
 }
 .wall-thanks{font-family:var(--font-body);font-weight:400;font-size:17px;line-height:1.5;margin:0}
+#wall .wall-form.done{visibility:hidden;pointer-events:none}   /* PC: the form keeps its space (so nothing moves) and the thank-you sits in its place */
+@media(max-width:1000px){#wall .wall-form.done{display:none}.wall-thanks{margin-top:18.8px}}   /* phone: the thank-you sits where the email field was */
 .lb-desc.on a.lb-go{pointer-events:auto}
 .lb-desc.on a.lb-mail{pointer-events:auto;font-style:normal;color:inherit;text-decoration:underline;text-underline-offset:3px}
 .lb-nav{align-self:start;display:flex;justify-content:center;padding-top:20px}
@@ -792,7 +794,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
       <div class="wall-text"><p class="wall-msg">You’ve reached your weekly search limit.<br>Searches renew on Sundays 00:00 (your time).</p>
       <p class="wall-sub">Register your interest in the paid membership for unlimited searches. Coming soon.</p></div>
       <form class="lb-form wall-form" id="wallForm" novalidate autocomplete="off"><fieldset class="lb-step"><input type="email" name="email" id="wallEmail" placeholder="email" autocomplete="off" aria-label="Email" autocapitalize="none" spellcheck="false" inputmode="email" required><div class="lb-choices" role="radiogroup" aria-label="Business or individual"><label class="lb-choice"><input type="radio" name="wkind" value="business" required checked><span>business</span></label><label class="lb-choice"><input type="radio" name="wkind" value="individual"><span>individual</span></label></div><input type="text" name="company" id="wallName" placeholder="company name" autocomplete="off" aria-label="Company name" required><label class="lb-agree"><input type="checkbox" id="wallAgree" name="notify"><span class="lb-box" aria-hidden="true"></span><span class="lb-agree-t">I agree to be emailed about the launch.<br>Read more <a href="https://www.sabi.london/legal" target="_blank" rel="noopener">here</a>.</span></label><div class="lb-row"><button type="submit" class="lb-go lb-submit">sign up →</button></div></fieldset><div class="lb-fe" id="wallErr" role="alert"></div></form>
-      <p class="wall-thanks" id="wallThanks" hidden>Thank you, we’ll be in touch.</p>
+      <p class="wall-thanks" id="wallThanks" hidden>Thank you — you’re on the list.</p>
     </div>
     <div class="lb-clockbox"><span class="lb-clock" id="wallClock"></span><button type="button" class="lb-mode" id="wallMode">Light mode</button></div>
   </div>
@@ -1088,7 +1090,7 @@ function showWall(on){
   document.documentElement.classList.toggle('wall-open',on); clearInterval(wallT);
   if(on){
     wallLight(false);   /* the limit lightbox always opens wine */
-    $('wallForm').hidden=false; $('wallThanks').hidden=true; $('wallForm').reset(); $('wallErr').textContent=''; $('wallName').placeholder='company name'; $('wallName').setAttribute('aria-label','Company name');
+    $('wallForm').hidden=false; $('wallForm').classList.remove('done'); var ws=$('wall').querySelector('.wall-sub'); ws.hidden=false; ws.textContent=WALL_SUB; $('wallThanks').hidden=true; $('wallForm').reset(); $('wallErr').textContent=''; $('wallName').placeholder='company name'; $('wallName').setAttribute('aria-label','Company name');
     wallTick(); wallT=setInterval(wallTick,1000); alignMark('wallClose'); setTimeout(function(){ w.focus({preventScroll:true}) },60);
   } else { $('wallForm').reset(); $('wallErr').textContent=''; $('wallName').placeholder='company name'; $('wallName').setAttribute('aria-label','Company name'); window.dispatchEvent(new Event('scroll')) }   /* closing empties the fields (and the top strip goes back to the page's own colour) */
 }
@@ -1101,6 +1103,7 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&$('wall').
   r.addEventListener('change',function(){ var biz=r.value==='business', nm=$('wallName');
     nm.placeholder=biz?'company name':'first name'; nm.setAttribute('aria-label',biz?'Company name':'First name'); nm.setAttribute('autocomplete','off'); nm.name=biz?'company':'first-name' });
 });
+var WALL_SUB=$('wall').querySelector('.wall-sub').textContent, WALL_SUB_DONE='+bureau’s paid membership for unlimited searches and extended features is coming soon.';
 var wallAgreeT=null;
 function wallNeedAgree(){ var l=$('wallAgree').closest('.lb-agree'); l.classList.add('need'); clearTimeout(wallAgreeT); wallAgreeT=setTimeout(function(){ l.classList.remove('need') },7000) }   /* no error line: the consent text and its box turn pink for 7 seconds, or until the box is ticked */
 $('wallAgree').addEventListener('change',function(){ if(this.checked){ clearTimeout(wallAgreeT); this.closest('.lb-agree').classList.remove('need') } });
@@ -1119,7 +1122,7 @@ $('wallForm').addEventListener('submit',function(e){
   list.push(rec); try{ localStorage.setItem('bureau.interest',JSON.stringify(list)) }catch(x){}
   /* same fields as the create-an-account form, so both can feed one list. Nothing to send it to yet: listen for this event when it exists */
   window.dispatchEvent(new CustomEvent('bureau:interest',{detail:rec}));
-  $('wallForm').hidden=true; $('wall').querySelector('.wall-sub').hidden=true; $('wallThanks').hidden=false;
+  $('wallForm').classList.add('done'); $('wall').querySelector('.wall-sub').textContent=WALL_SUB_DONE; $('wallThanks').hidden=false;   /* the page stays as it was: the explainer now says what is coming, and the thank-you takes the form's place */
 });
 /* ═══ "See results" transition: the SABI asterisk spins (gently speeding up) for 1.3s under the header, slowing to a stop, then fades out to the results ═══ */
 var loading=false;
