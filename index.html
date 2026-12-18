@@ -155,15 +155,16 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .row .acts{display:flex;align-items:center;gap:6px}
 .row .nt,.row .pj{width:22px;height:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text)}
 .row .nt.on .ln{stroke:var(--bg)}
-.row .nt.on svg rect{fill:currentColor}
+.row .nt.on svg rect{fill:var(--text)}
 .row .pj.on svg path{stroke-width:1.9}
 @media(hover:hover){.row .nt,.row .pj{opacity:.6;transition:opacity .15s}.row .nt:hover,.row .pj:hover,.row .nt.on,.row .pj.on{opacity:1}}
-.lib-pop{position:absolute;z-index:70;width:300px;background:var(--bg);color:var(--text);border:.5px solid var(--border);border-radius:10px;padding:16px;box-shadow:0 10px 30px rgba(33,29,29,.18)}
+.lib-pop{position:absolute;z-index:70;width:300px;background:var(--bg);color:var(--text);border:.5px solid var(--border);border-radius:10px;padding:16px;box-shadow:0 5px 15px rgba(33,29,29,.09)}
 .lp-h{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;opacity:.7;margin-bottom:10px;line-height:1.4}
 .lp-ta{display:block;width:100%;font-family:var(--font-body);font-weight:300;font-size:14px;line-height:1.55;background:transparent;color:var(--text);border:.5px solid var(--border);border-radius:6px;padding:10px;resize:vertical;min-height:110px;outline:0}
 .lp-ta:focus{border-color:var(--text)}
 .lp-f{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
-.lp-hint{font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.5}
+.lp-hint{font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1px;text-transform:lowercase;opacity:.5}
+.lp-h.lp-name{font-family:var(--font-body);font-weight:500;font-size:15px;letter-spacing:.2px;text-transform:none;opacity:1}
 .lp-btns{display:flex;gap:18px}
 .lp-list{display:flex;flex-direction:column;max-height:220px;overflow:auto;margin-bottom:12px}
 .lp-chk{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px;font-weight:300;cursor:pointer}
@@ -1564,8 +1565,8 @@ var popEl=null,popKind=null,popId=null,popDirty=false;
 function libActs(id){   /* the note and project icons on a saved row (members) */
   if(!isMember()) return '';
   var hn=!!noteGet(id), hp=inProjects(id);
-  return '<span class="nt'+(hn?' on':'')+'" role="button" tabindex="0" aria-label="'+(hn?'Edit your note':'Add a note')+'" data-cursor-note="'+(hn?'your note':'add a note')+'" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2" width="13" height="14" rx="2.6"/><path class="ln" d="M4.6 6.2H11.4M4.6 9H11.4M4.6 11.8H11.4"/></svg></span>'+
-    '<span class="pj'+(hp?' on':'')+'" role="button" tabindex="0" aria-label="Add to a project" data-cursor-note="projects" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2V16M1 9H15"/></svg></span>';
+  return '<span class="pj'+(hp?' on':'')+'" role="button" tabindex="0" aria-label="Add to a project" data-cursor-note="projects" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2V16M1 9H15"/></svg></span>'+
+    '<span class="nt'+(hn?' on':'')+'" role="button" tabindex="0" aria-label="'+(hn?'Edit your note':'Add a note')+'" data-cursor-note="'+(hn?'your note':'add a note')+'" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2" width="13" height="14" rx="2.6"/><path class="ln" d="M4.6 6.2H11.4M4.6 9H11.4M4.6 11.8H11.4"/></svg></span>';
 }
 function barInner(){
   var mem=isMember(), n=LIB.leads.length, h='<div class="lib-row">', p=libProj?projById(libProj):null;
@@ -1640,8 +1641,8 @@ document.addEventListener('submit',function(e){
 /* note and folder icons on each row open a small card beside the row, like a comment in a document */
 function noteHtml(id){
   var c=DB[id], has=!!noteGet(id);
-  return '<div class="lp-h">'+esc(c?c.name:'')+'</div><textarea class="lp-ta" rows="5" maxlength="2000" placeholder="Add a private note" aria-label="Your private note">'+esc(noteGet(id))+'</textarea>'+
-    '<div class="lp-f"><span class="lp-hint">only you can see this</span><span class="lp-btns">'+(has?'<button type="button" data-pa="delnote">delete</button>':'')+'<button type="button" data-pa="done">done</button></span></div>';
+  return '<div class="lp-h lp-name">'+esc(c?c.name:'')+'</div><textarea class="lp-ta" rows="5" maxlength="2000" placeholder="add a note" aria-label="Your private note">'+esc(noteGet(id))+'</textarea>'+
+    '<div class="lp-f"><span class="lp-hint">only you can see this</span><span class="lp-btns">'+(has?'<button type="button" data-pa="delnote">delete</button>':'')+'<button type="button" data-pa="done" id="lpDone">close</button></span></div>';
 }
 function projPopHtml(id){
   var ps=LIB.projects;
@@ -1682,6 +1683,10 @@ document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('.lib-pop [data-pa]'); if(!b||!popEl) return;
   if(b.getAttribute('data-pa')==='delnote'){ var ta=popEl.querySelector('textarea'); if(ta) ta.value='' }
   closePop();
+});
+document.addEventListener('input',function(e){   /* the button reads "save" once the note differs from what is stored, otherwise "close" */
+  var t=e.target; if(!popEl||popKind!=='note'||!t.matches||!t.matches('.lp-ta')) return;
+  var b=popEl.querySelector('#lpDone'); if(b) b.textContent=(t.value.trim()!==noteGet(popId))?'save':'close';
 });
 document.addEventListener('change',function(e){
   var i=e.target; if(!popEl||popKind!=='proj'||!i.matches||!i.matches('input[data-pp]')) return;
