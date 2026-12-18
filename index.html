@@ -147,6 +147,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lib-projects{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pill.pill-new{border-style:dashed;display:inline-flex;align-items:center;gap:9px;font-family:var(--font-body);font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;padding:8px 14px 8px 11px}   /* create a project: dashed, big plus, lowercase Owners; the projects sit to its right */
 .pill.pill-new svg{flex:none}
+.pill.drop-on{background:var(--tint);border-color:var(--text);opacity:1}
 .pill.pill-new .pn-t{opacity:.9}
 .lib-link{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;border-bottom:.5px solid var(--border);padding-bottom:2px;white-space:nowrap;line-height:1.4}
 .lib-tools{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
@@ -191,12 +192,13 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .pj-card{position:relative;width:min(380px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#211D1D;color:#FAFBE3;border-radius:18px;padding:30px 24px 26px;font-family:var(--font-body);box-shadow:0 12px 36px rgba(33,29,29,.25)}
 .pj-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(250,251,227,.16);color:#FAFBE3}
 .pj-x:hover{background:rgba(250,251,227,.26)}
-.pj-t{font-weight:500;font-size:19px;line-height:1.3;text-align:center;margin:6px 0 24px;padding:0 30px}
-.pj-form{display:flex;flex-direction:column;align-items:center;gap:30px;padding:30px 0 6px}
-.pj-in{width:100%;text-align:center;font-family:var(--font-mono);font-weight:300;font-size:14px;letter-spacing:1px;text-transform:uppercase;background:transparent;color:#FAFBE3;border:0;border-bottom:.5px solid rgba(250,251,227,.45);border-radius:0;padding:8px 2px}
-.pj-in:focus{border-bottom-color:#FAFBE3}
+.pj-t{font-weight:400;font-size:16px;line-height:1.3;text-align:center;margin:6px 0 20px;padding:0 30px}
+.pj-t.pj-t-n{margin-bottom:0}
+.pj-form{display:flex;flex-direction:column;align-items:center;gap:26px;padding:16px 0 6px}
+.pj-in{width:100%;text-align:center;font-family:var(--font-mono);font-weight:300;font-size:14px;letter-spacing:1px;text-transform:uppercase;background:transparent;color:#FAFBE3;border:0;border:0;border-bottom:.5px solid rgba(250,251,227,.9);border-radius:0;outline:0;box-shadow:none;padding:8px 2px}
+.pj-in:focus{border-bottom-color:rgba(250,251,227,.9);outline:0}
 .pj-in::placeholder{color:#FAFBE3;opacity:.4}
-.pj-go{background:#FAFBE3;color:#211D1D;font-weight:500;font-size:15px;text-transform:lowercase;border-radius:999px;padding:12px 34px}
+.pj-go{background:#FAFBE3;color:#211D1D;font-weight:500;font-size:13px;text-transform:lowercase;border-radius:8px;padding:8px 22px}
 .pj-go:hover{opacity:.9}
 .pj-list{display:flex;flex-direction:column;margin:0 -8px 20px;max-height:46vh;overflow:auto}
 .pj-row{display:flex;align-items:center;gap:14px;width:calc(100% - 0px);text-align:left;padding:10px 8px;border-radius:10px;color:#FAFBE3}
@@ -210,7 +212,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .pj-newrow{border:1px dashed rgba(250,251,227,.45);margin:0 0 14px;padding:12px 14px}
 .pj-newrow .pj-rt{font-weight:400;font-size:15px;flex-direction:row;align-items:center;gap:12px}
 .pj-empty{font-weight:300;font-size:14px;opacity:.6;text-align:center;margin:0 0 20px}
-.pj-done{display:block;margin:0 auto;background:#FAFBE3;color:#211D1D;font-weight:500;font-size:15px;text-transform:lowercase;border-radius:999px;padding:12px 40px}
+.pj-done{display:block;margin:0 auto;background:#FAFBE3;color:#211D1D;font-weight:500;font-size:13px;text-transform:lowercase;border-radius:8px;padding:8px 22px}
 
 @media(min-width:1001px){
   .rows.saved .row .nm{grid-column:1;grid-row:1}   /* pinned, so the icons sitting in column 1 can't push the name into column 2 */
@@ -1384,7 +1386,7 @@ function filtersHtml(c){
   return a.map(function(v,i){return '<span class="ct">'+esc(v)+(i<a.length-1?',':'')+'</span>'}).join(' ');
 }
 function rowHtml(c,saved){
-  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?libActs(c.id)+'<span class="del" role="button" tabindex="0" aria-label="Delete from saved" data-cursor-note="delete" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span>':'')+'</a>';
+  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+(saved===true&&isMember()?' draggable="true" data-lid="'+c.id+'"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?libActs(c.id)+'<span class="del" role="button" tabindex="0" aria-label="Delete from saved" data-cursor-note="delete" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span>':'')+'</a>';
 }
 function renderResults(){
   if(resultsObserver){resultsObserver.disconnect();resultsObserver=null}
@@ -1616,7 +1618,7 @@ function barInner(){
   if(mem){
     h+='<div class="lib-projects" role="group" aria-label="Projects">'+
       (libEdit&&libEdit.mode==='new'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" placeholder="project name" aria-label="Project name"><button type="submit">add</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':'<button type="button" class="pill pill-new" data-act="newproj"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" aria-hidden="true"><path d="M8 1V15M1 8H15"/></svg><span class="pn-t">create a project</span></button>')+
-      LIB.projects.map(function(q){return '<button type="button" class="pill" data-proj="'+q.id+'" aria-pressed="'+(p===q)+'">'+esc(q.name)+' ('+q.leads.length+')</button>'}).join('')+'</div>';
+      LIB.projects.map(function(q){return '<button type="button" class="pill" data-proj="'+q.id+'" aria-pressed="'+(p===q)+'">'+esc(q.name)+(/^untitled project( \d+)?$/i.test(q.name)?' ('+q.leads.length+')':'')+'</button>'}).join('')+'</div>';
   }
   h+='</div>';
   if(mem&&p){
@@ -1690,6 +1692,31 @@ function noteHtml(id,edit){
     '<div class="lp-f"><span class="lp-btns lp-del"><button type="button" data-pa="delnote">delete</button></span><span class="lp-hint" id="lpHint"></span><span class="lp-btns"><button type="button" data-pa="'+(edit?'save':'edit')+'" id="lpDone">'+(edit?'save':'edit')+'</button></span></div>';
 }
 
+
+/* PC: drag a saved lead from its row and drop it on a project in the bar to add it there */
+(function(){
+  var dragId=null;
+  function ok(){ return window.innerWidth>1000&&window.matchMedia('(hover:hover)').matches }
+  function pillOf(t){ return t.closest&&t.closest('.lib-projects .pill[data-proj]') }
+  function clear(){ [].forEach.call(document.querySelectorAll('.pill.drop-on'),function(p){ p.classList.remove('drop-on') }) }
+  document.addEventListener('dragstart',function(e){
+    var r=e.target.closest&&e.target.closest('.row[data-lid]');
+    if(!r||!ok()||!isMember()){ if(r) e.preventDefault(); return }
+    dragId=+r.getAttribute('data-lid'); e.dataTransfer.effectAllowed='copy'; try{ e.dataTransfer.setData('text/plain',String(dragId)) }catch(x){}
+  });
+  document.addEventListener('dragover',function(e){
+    if(dragId==null) return; var p=pillOf(e.target); clear();
+    if(p){ e.preventDefault(); e.dataTransfer.dropEffect='copy'; p.classList.add('drop-on') }
+  });
+  document.addEventListener('drop',function(e){
+    if(dragId==null) return; var p=pillOf(e.target); clear(); if(!p) return;
+    e.preventDefault(); var pr=projById(p.getAttribute('data-proj')), id=dragId; dragId=null;
+    if(!pr||!isSaved(id)) return;
+    if(pr.leads.indexOf(id)>-1){ toast('already in '+esc(pr.name.toLowerCase()),null,null,false,3000); return }
+    projToggle(pr.id,id); refreshBar(); toast('added to '+esc(pr.name.toLowerCase()),null,null,false,3000);
+  });
+  document.addEventListener('dragend',function(){ dragId=null; clear() });
+})();
 /* project lightbox */
 var pjEl=null, pjSt=null, pjDirty=false;
 var PJ_X='<svg viewBox="0 0 12 12" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 10.5 10.5M10.5 1.5 1.5 10.5"/></svg>';
@@ -1698,7 +1725,7 @@ var PJ_CK='<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="c
 function pjBody(){
   var st=pjSt, h='<button type="button" class="pj-x" data-pj-close aria-label="Close">'+PJ_X+'</button>';
   if(st.view==='name'){
-    return h+'<h2 class="pj-t">give your project a name</h2><form class="pj-form" autocomplete="off"><input class="pj-in" type="text" maxlength="40" placeholder="UNTITLED PROJECT" aria-label="Project name"><button type="submit" class="pj-go">create</button></form>';
+    return h+'<h2 class="pj-t pj-t-n">name your project</h2><form class="pj-form" autocomplete="off"><input class="pj-in" type="text" maxlength="40" placeholder="UNTITLED PROJECT" aria-label="Project name"><button type="submit" class="pj-go">create</button></form>';
   }
   var ps=LIB.projects;
   h+='<h2 class="pj-t">add to project</h2><button type="button" class="pj-row pj-newrow" data-pj-new><span class="pj-rt">'+PJ_PLUS+'create a new project</span></button>';
