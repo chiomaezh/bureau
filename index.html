@@ -169,7 +169,8 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lp-top .lp-h{margin-bottom:0}
 .lp-x{flex:none;width:22px;height:22px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center;color:var(--text);opacity:.7}
 .lp-x:hover{opacity:1}
-.lp-ta[readonly]{cursor:default;resize:none}
+.lp-ta{overflow:hidden;resize:none}
+.lp-ta[readonly]{cursor:default}
 .lp-ta[readonly]:focus{border-color:var(--border)}
 .lp-hint.err{color:var(--err,#2E000D);opacity:1}
 .lp-h.lp-name{font-family:var(--font-body);font-weight:500;font-size:15px;letter-spacing:.2px;text-transform:none;opacity:1}
@@ -445,7 +446,8 @@ html.lb-open.lb-pagelight,html.lb-open.lb-pagelight body{background:#FAFBE3}
 .lb-step[data-step="login"],.lb-step[data-step="su2"]{position:relative}
 .lb-fe{position:absolute;left:0;right:0;top:100%;margin-top:14px;font-family:var(--font-body);font-style:italic;font-weight:300;font-size:14px;line-height:1.45;color:var(--err)}   /* a small error line under the buttons; it does not move anything */
 .lb-fe:empty{display:none}
-#lbLoginErr{margin-top:28px}   /* log-in error line ("Enter your email and password."): double the space above it (the create-an-account error line now sits at the same level as the other steps' one) */
+#lbLoginErr{margin-top:28px}
+.lb-fe{white-space:pre-line}   /* lets an error message carry a line break */   /* log-in error line ("Enter your email and password."): double the space above it (the create-an-account error line now sits at the same level as the other steps' one) */
 .lb-msg.err{color:var(--err,#2E000D)}
 .lb-msg .lb-sub{display:block;margin-top:10px;font-style:italic;font-weight:300;font-size:14px;line-height:1.5}   /* same italic owners text as the sub-text in the search-limit lightbox */
 .lb-msg .lb-sub.lb-sent{margin-top:30.25px;font-size:15px;width:max-content;max-width:calc(100vw - 2*var(--gutter))}   /* as wide as its first line needs (up to the screen edge), so “We’ve sent a link to [email]” stays on one line */   /* the 'we’ve sent a link' sentence: 1px bigger than the other sub-text. 30.25px above = the old 10px gap + the height of the removed “Check your email” line, so it sits exactly where it did */
@@ -1648,6 +1650,7 @@ document.addEventListener('submit',function(e){
 });
 
 /* note and folder icons on each row open a small card beside the row, like a comment in a document */
+function noteFit(ta){ if(!ta) return; ta.style.height='auto'; ta.style.height=(ta.scrollHeight+(ta.offsetHeight-ta.clientHeight))+'px' }   /* the box never scrolls: it keeps its starting size and grows downwards to fit the words */
 function noteHtml(id,edit){
   var c=DB[id], has=!!noteGet(id);
   return '<div class="lp-top"><div class="lp-h lp-name">'+esc(c?c.name:'')+'</div><button type="button" class="lp-x" data-pa="x" aria-label="Close"><svg viewBox="0 0 10 10" width="11" height="11" aria-hidden="true"><path d="M1 1 9 9M9 1 1 9" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round"/></svg></button></div>'+
@@ -1672,7 +1675,7 @@ function openPop(kind,id,anchor){
   var el=document.createElement('div'); el.className='lib-pop'; el.setAttribute('role','dialog'); el.setAttribute('aria-label',kind==='note'?'Your note':'Add to project');
   popEdit=kind==='note'&&!noteGet(id);   /* a note that already exists opens to read; an empty one opens ready to write */
   el.innerHTML=kind==='note'?noteHtml(id,popEdit):projPopHtml(id);
-  document.body.appendChild(el); popEl=el; placePop(el,anchor);
+  document.body.appendChild(el); popEl=el; if(kind==='note') noteFit(el.querySelector('textarea')); placePop(el,anchor);
   var f=kind==='note'&&!popEdit?null:el.querySelector(kind==='note'?'textarea':'.lp-in'); if(f){ f.focus(); if(kind==='note'&&f.setSelectionRange) f.setSelectionRange(f.value.length,f.value.length) }
 }
 function closePop(silent){
@@ -1693,8 +1696,8 @@ document.addEventListener('click',function(e){
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('.lib-pop [data-pa]'); if(!b||!popEl) return;
   var act=b.getAttribute('data-pa'), ta=popEl.querySelector('textarea');
-  if(act==='edit'){ popEdit=true; popEl.innerHTML=noteHtml(popId,true); var t=popEl.querySelector('textarea'); if(t){ t.focus(); t.setSelectionRange(t.value.length,t.value.length) } return }
-  if(act==='save'){ if(ta){ noteSet(popId,ta.value); popDirty=true } popEdit=false; if(!noteGet(popId)){ closePop(); return } popEl.innerHTML=noteHtml(popId,false); return }
+  if(act==='edit'){ popEdit=true; popEl.innerHTML=noteHtml(popId,true); var t=popEl.querySelector('textarea'); noteFit(t); if(t){ t.focus(); t.setSelectionRange(t.value.length,t.value.length) } return }
+  if(act==='save'){ if(ta){ noteSet(popId,ta.value); popDirty=true } popEdit=false; if(!noteGet(popId)){ closePop(); return } popEl.innerHTML=noteHtml(popId,false); noteFit(popEl.querySelector('textarea')); return }
   if(act==='delnote'&&ta) ta.value='';
   closePop();   /* the x, delete, and clicking elsewhere all close the card */
 });
@@ -1705,6 +1708,7 @@ function noteCut(v){ var re=/\S+/g,m,i=0; while((m=re.exec(v))){ if(++i===NOTE_M
 document.addEventListener('input',function(e){
   var t=e.target; if(!popEl||popKind!=='note'||!t.matches||!t.matches('.lp-ta')||t.readOnly) return;
   var h=popEl.querySelector('#lpHint'); if(!h) return;
+  setTimeout(function(){ noteFit(t) },0);
   if(noteWords(t.value)>NOTE_MAX){
     var pos=t.selectionStart, cut=noteCut(t.value); t.value=cut; try{ t.setSelectionRange(Math.min(pos,cut.length),Math.min(pos,cut.length)) }catch(x){}
     h.textContent=NOTE_ERR; h.classList.add('err');
@@ -2147,7 +2151,7 @@ function showHome(on){
     if(!liU.value.trim()||!liP.value){ shownIn('lbLoginErr','Enter your email and password.'); return }
     if(!svc){ shownIn('lbLoginErr','The sign-in service is unavailable right now. Please try again.'); return }
     setBusy(true); shownIn('lbLoginErr','');
-    var slow=setTimeout(function(){ shownIn('lbLoginErr','Could not reach the sign-in service. Check your connection and try again.'); setBusy(false) },15000);   /* the button never stays faded: if no answer comes, it says so */
+    var slow=setTimeout(function(){ shownIn('lbLoginErr','Could not reach the sign-in service.\nCheck your connection and try again.'); setBusy(false) },15000);   /* the button never stays faded: if no answer comes, it says so */
     svc.logIn(liU.value.trim(),liP.value).then(function(u){ authDone(u) }).catch(function(e){ shownIn('lbLoginErr',fbMsg(e)) }).then(function(){ clearTimeout(slow); setBusy(false) });
   }
   function doSignup(){
