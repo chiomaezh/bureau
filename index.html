@@ -141,6 +141,52 @@ body.is-search main,body.is-search .view.on{min-height:0}
 #sentinel{height:1px}
 .empty{font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:60px 0;text-align:center}
 
+/* ── Library: projects, notes, sorting, export ── */
+.lib-bar{display:flex;flex-direction:column;gap:16px}
+.lib-row{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.lib-projects{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill.pill-new{border-style:dashed}
+.lib-sort,.lib-link{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;border-bottom:.5px solid var(--border);padding-bottom:2px;white-space:nowrap;line-height:1.4}
+.lib-sort{margin-left:auto;margin-top:6px}
+.lib-tools{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+.lib-form,.lp-new{display:flex;gap:12px;align-items:center}
+.lib-in,.lp-in{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1px;text-transform:uppercase;background:transparent;color:var(--text);border:0;border-bottom:.5px solid var(--border);border-radius:0;padding:6px 2px;min-width:0;width:200px;outline:0}
+.lib-in:focus,.lp-in:focus{border-bottom-color:var(--text)}
+.lib-form button,.lp-new button,.lp-btns button{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;border-bottom:.5px solid var(--border);padding-bottom:2px}
+.row .acts{display:flex;align-items:center;gap:6px}
+.row .nt,.row .pj{width:22px;height:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text)}
+.row .nt .ln{display:none}
+.row .nt.on .ln{display:block;stroke:var(--bg)}
+.row .nt.on svg path:first-child,.row .pj.on svg path{fill:currentColor}
+@media(hover:hover){.row .nt,.row .pj{opacity:.6;transition:opacity .15s}.row .nt:hover,.row .pj:hover,.row .nt.on,.row .pj.on{opacity:1}}
+.lib-pop{position:absolute;z-index:70;width:300px;background:var(--bg);color:var(--text);border:.5px solid var(--border);border-radius:10px;padding:16px;box-shadow:0 10px 30px rgba(33,29,29,.18)}
+.lp-h{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;opacity:.7;margin-bottom:10px;line-height:1.4}
+.lp-ta{display:block;width:100%;font-family:var(--font-body);font-weight:300;font-size:14px;line-height:1.55;background:transparent;color:var(--text);border:.5px solid var(--border);border-radius:6px;padding:10px;resize:vertical;min-height:110px;outline:0}
+.lp-ta:focus{border-color:var(--text)}
+.lp-f{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+.lp-hint{font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.5}
+.lp-btns{display:flex;gap:18px}
+.lp-list{display:flex;flex-direction:column;max-height:220px;overflow:auto;margin-bottom:12px}
+.lp-chk{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px;font-weight:300;cursor:pointer}
+.lp-chk input{accent-color:#211D1D;width:15px;height:15px;flex:none;margin:0}
+.lp-empty{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;opacity:.6;margin-bottom:12px}
+.lp-new .lp-in{flex:1;width:auto}
+@media(min-width:1001px){
+  .rows.saved .row .acts{grid-column:4;grid-row:1;align-self:end;justify-self:end}
+  .rows.saved.mem .row{grid-template-columns:minmax(150px,.72fr) 2.2fr minmax(190px,1fr) 96px}   /* members: room for the note, folder and bin icons */
+}
+@media(max-width:1000px){
+  .row .acts{position:absolute;right:-6px;bottom:29px;gap:0}   /* phone: the icons sit where the bin sat */
+  .row .acts .del{position:static;right:auto;bottom:auto}
+  .row .nt,.row .pj{width:44px;height:36px}
+  .lib-row{flex-direction:column;gap:14px}
+  .lib-sort{margin-left:0;margin-top:0}
+}
+@media(max-width:720px){
+  .lib-pop{position:fixed;left:12px;right:12px;top:76px;width:auto}
+  .lib-in,.lp-in,.lp-ta{font-size:16px}   /* 16px so phones don't zoom in on the field */
+}
+
 /* ── Profile ── */
 .prof{display:grid;grid-template-columns:minmax(200px,22%) minmax(0,1fr) minmax(245px,30%);width:100%;flex:1}
 .prof>div{padding:32px var(--gutter)}
@@ -829,7 +875,9 @@ var CONFIG = {
   TAG_LOGIC: 'OR',     // selected tags (on top of the category match): 'OR' = company needs ANY selected tag, 'AND' = ALL
   DIM_TAGS: true,      // dim (still clickable) tags that no company in the selected categories has
   PAGE_SIZE: 10,
-  MAX_BOOKMARKS: 15,   /* visitors who are not logged in (everyone for now) */
+  MAX_BOOKMARKS: 15,   /* saved leads for visitors and free accounts */
+  MAX_BOOKMARKS_MEMBER: 50,   /* saved leads in total across a member's library (not per project) */
+  MAX_PROJECTS: 5,   /* how many projects one member's library can hold */
   SUPPORT_EMAIL: 'office@sabi.london',
   SUPPORT_ENDPOINT: 'https://script.google.com/macros/s/AKfycbylqq__paXE9z4VuQ1uy1xGbe0YYphRs7TU-lE3CRoy2VDOrFDE7MYdF8DZ7gmMy1YwRg/exec'   /* paste the Google Apps Script web-app address here so support messages are emailed straight from the page; while it is empty the form opens the person's own email app instead */
 };
@@ -1004,15 +1052,140 @@ function rank(list,cats,tags){
   return list.slice().sort(function(a,b){return (sc[b.id]-sc[a.id])||(shuffleKey(a.id)-shuffleKey(b.id))});
 }
 
-/* ═══ Saved (per device / browser; no saved searches by design) ═══ */
-function getSaved(){try{return JSON.parse(localStorage.getItem('bureau.saved')||'[]')}catch(e){return window.__saved||[]}}
-function setSaved(a){window.__saved=a;try{localStorage.setItem('bureau.saved',JSON.stringify(a))}catch(e){} updateBm()}
-function updateBm(){var n=$('bmN'),l=$('bmLink'); if(!n||!l)return; var c=getSaved().length; n.textContent=c; l.setAttribute('aria-label','Saved companies ('+c+')')}
-function isSaved(id){return getSaved().indexOf(id)>-1}
+/* ═══ Library ═══
+   LIB = { leads:[{id,t}], projects:[{id,name,leads:[leadId,…]}], notes:{leadId:'text'} }
+   · A lead is saved once (leads). Projects only list ids, so a lead can sit in several projects without using more of the limit.
+   · Visitors who are not logged in: kept on the device (localStorage) and cleared at Sunday 00:00.
+   · Logged-in accounts: kept for good on the account (Firestore: users/{uid}.libraryJson), see libLoadAccount.
+   · Members (users/{uid}.plan === 'member') get the 50-lead limit, projects, private notes and CSV export. Sorting is for everyone. */
+var LIB=libEmpty(), LIBUID=null, LIBLOADED=false, MEMBER=false, libProj=null, libEdit=null;
+var libSortDir=(function(){try{return localStorage.getItem('bureau.libSort')==='old'?'old':'new'}catch(e){return 'new'}})();   /* default: latest saved first */
+function libEmpty(){return {leads:[],projects:[],notes:{}}}
+function libUid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function libWeekStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d.getTime()}   /* Sunday 00:00, the visitor's own time */
+function libParse(s){   /* reads a saved library (or the old plain list of ids) and tidies it */
+  var o=null; try{o=typeof s==='string'?JSON.parse(s):s}catch(e){}
+  var L=libEmpty(); if(!o) return L;
+  var src=Array.isArray(o)?o:(o.leads||[]), n=src.length, now=Date.now();
+  src.forEach(function(l,i){
+    var id=+(l&&typeof l==='object'?l.id:l); if(!isFinite(id)||L.leads.some(function(x){return x.id===id})) return;
+    L.leads.push({id:id,t:(l&&typeof l==='object'&&+l.t)||(now-(n-i)*1000)});   /* an old plain list keeps its order */
+  });
+  (o.projects||[]).forEach(function(p){
+    if(!p||!p.name) return; var ids=[];
+    (p.leads||[]).forEach(function(x){x=+x; if(L.leads.some(function(l){return l.id===x})&&ids.indexOf(x)<0) ids.push(x)});
+    L.projects.push({id:String(p.id||libUid()).replace(/[^A-Za-z0-9_-]/g,''),name:String(p.name).slice(0,40),leads:ids});
+  });
+  var nt=o.notes||{}; Object.keys(nt).forEach(function(k){ if(L.leads.some(function(l){return l.id===+k})&&String(nt[k]).trim()) L.notes[+k]=String(nt[k]).slice(0,2000) });
+  return L;
+}
+function guestLoad(){
+  var raw=null, stamp=0;
+  try{ raw=localStorage.getItem('bureau.lib'); stamp=+localStorage.getItem('bureau.libWeek')||0; if(!raw) raw=localStorage.getItem('bureau.saved') }catch(e){ raw=window.__lib||null }   /* bureau.saved: the old format, a plain list of ids */
+  if(stamp&&stamp<libWeekStart()){ guestClear(); return libEmpty() }   /* past Sunday 00:00: the week's saved leads are gone */
+  return libParse(raw);
+}
+function guestSave(){ try{ localStorage.setItem('bureau.lib',JSON.stringify(LIB)); localStorage.setItem('bureau.libWeek',String(libWeekStart())); localStorage.removeItem('bureau.saved') }catch(e){ window.__lib=JSON.stringify(LIB) } }
+function guestClear(){ try{ localStorage.removeItem('bureau.lib'); localStorage.removeItem('bureau.libWeek'); localStorage.removeItem('bureau.saved') }catch(e){} window.__lib=null }
+function guestFresh(){   /* a tab left open over Sunday 00:00 clears too */
+  if(LIBLOADED) return;
+  try{ var st=+localStorage.getItem('bureau.libWeek')||0; if(st&&st<libWeekStart()){ guestClear(); LIB=libEmpty() } }catch(e){}
+}
+LIB=guestLoad();
+
+function isMember(){ if(MEMBER) return true; try{ return localStorage.getItem('bureau.devMember')==='1' }catch(e){ return false } }   /* the devMember line is for testing: remove it when payments exist */
+function libCap(){ return isMember()?CONFIG.MAX_BOOKMARKS_MEMBER:CONFIG.MAX_BOOKMARKS }
+
+/* saving: on the device for visitors, on the account for logged-in people */
+var libBusy=false, libAgain=false, libWarned=false;
+function libCommit(){ if(LIBLOADED&&LIBUID) libFlush(); else guestSave(); updateBm() }
+function libFlush(){
+  var svc=window.bureauAuth; if(!svc||!LIBUID) return;
+  if(libBusy){ libAgain=true; return }
+  libBusy=true;
+  svc.profile.set(LIBUID,{libraryJson:JSON.stringify(LIB)}).then(function(){ libWarned=false },function(e){
+    console.warn('Library not saved',e);
+    if(!libWarned){ libWarned=true; toast('couldn’t save your library — check your connection',null,null,false,6000) }
+  }).then(function(){ libBusy=false; if(libAgain){ libAgain=false; libFlush() } });
+}
+function libLoadAccount(u){
+  var svc=window.bureauAuth; if(!svc||!u) return;
+  if(LIBUID===u.uid&&LIBLOADED) return;
+  LIBUID=u.uid; LIBLOADED=false;
+  svc.profile.get(u.uid).then(function(d){
+    if(!window.bureauUser||window.bureauUser.uid!==u.uid) return;
+    var acc=libParse(d&&d.libraryJson), guest=LIB, added=0, dropped=0;
+    MEMBER=!!(d&&d.plan==='member');
+    var cap=libCap();
+    guest.leads.forEach(function(l){   /* leads saved on this device before logging in come with them */
+      if(acc.leads.some(function(x){return x.id===l.id})) return;
+      if(acc.leads.length>=cap){ dropped++; return }
+      acc.leads.push(l); added++;
+    });
+    guestClear(); LIB=acc; LIBLOADED=true; updateBm();
+    if(added) libFlush();
+    if(dropped) toast('some leads weren’t added — your library is full',null,null,false,6000);
+    if(/^#\/(library|saved)/.test(location.hash)&&$('savedBox')) renderSaved();
+  },function(e){ console.warn('Library not loaded',e) });
+}
+window.addEventListener('bureau:auth',function(e){
+  var u=e&&e.detail&&e.detail.user;
+  if(u){ libLoadAccount(u); return }
+  if(LIBUID){   /* logged out: the account's library leaves the device */
+    LIBUID=null; LIBLOADED=false; MEMBER=false; libProj=null; libEdit=null; closePop(true);
+    LIB=guestLoad(); updateBm();
+    if(/^#\/(library|saved)/.test(location.hash)&&$('savedBox')) renderSaved();
+  }
+});
+
+/* saved leads */
+function getSaved(){return LIB.leads.map(function(l){return l.id})}
+function updateBm(){var n=$('bmN'),l=$('bmLink'); if(!n||!l)return; var c=LIB.leads.length; n.textContent=c; l.setAttribute('aria-label','Saved companies ('+c+')')}
+function isSaved(id){id=+id; return LIB.leads.some(function(l){return l.id===id})}
 function toggleSaved(id){
-  var a=getSaved(), i=a.indexOf(id);
-  if(i>-1)a.splice(i,1); else { if(a.length>=CONFIG.MAX_BOOKMARKS) return false; a.push(id) }
-  setSaved(a); return true;
+  id=+id; guestFresh();
+  if(isSaved(id)) libRemoveLead(id);
+  else { if(LIB.leads.length>=libCap()) return false; LIB.leads.push({id:id,t:Date.now()}); libCommit() }
+  return true;
+}
+function libRemoveLead(id){   /* returns what was removed, so it can be put back */
+  id=+id; var i=-1; LIB.leads.forEach(function(l,j){ if(l.id===id) i=j }); if(i<0) return null;
+  var snap={lead:LIB.leads[i],note:LIB.notes[id]||'',projects:LIB.projects.filter(function(p){return p.leads.indexOf(id)>-1}).map(function(p){return p.id})};
+  LIB.leads.splice(i,1); delete LIB.notes[id];
+  LIB.projects.forEach(function(p){ var k=p.leads.indexOf(id); if(k>-1) p.leads.splice(k,1) });
+  libCommit(); return snap;
+}
+function libRestoreLead(s){
+  if(!s||isSaved(s.lead.id)) return;
+  LIB.leads.push(s.lead); if(s.note) LIB.notes[s.lead.id]=s.note;
+  s.projects.forEach(function(pid){ var p=projById(pid); if(p&&p.leads.indexOf(s.lead.id)<0) p.leads.push(s.lead.id) });
+  libCommit();
+}
+function inProjects(id){return LIB.projects.some(function(p){return p.leads.indexOf(+id)>-1})}
+
+/* projects (plain folders) */
+function projById(id){ for(var i=0;i<LIB.projects.length;i++) if(LIB.projects[i].id===id) return LIB.projects[i]; return null }
+function projClean(name){return String(name||'').replace(/\s+/g,' ').trim().slice(0,40)}
+function projByName(name,except){ var low=name.toLowerCase(), f=null; LIB.projects.forEach(function(p){ if(p.id!==except&&p.name.toLowerCase()===low) f=p }); return f }
+function projAdd(name){   /* the new project, the project that already has that name, null for an empty name, false at the limit */
+  name=projClean(name); if(!name) return null;
+  var ex=projByName(name); if(ex) return ex;
+  if(LIB.projects.length>=CONFIG.MAX_PROJECTS) return false;
+  var p={id:libUid(),name:name,leads:[]}; LIB.projects.push(p); libCommit(); return p;
+}
+function projRename(id,name){ name=projClean(name); var p=projById(id); if(!p||!name) return null; if(projByName(name,id)) return false; p.name=name; libCommit(); return true }
+function projToggle(pid,id){ id=+id; var p=projById(pid); if(!p||!isSaved(id)) return; var k=p.leads.indexOf(id); if(k>-1) p.leads.splice(k,1); else p.leads.push(id); libCommit() }
+function projRemove(pid){ var i=-1; LIB.projects.forEach(function(p,j){ if(p.id===pid) i=j }); if(i<0) return null; var snap={proj:LIB.projects[i],idx:i}; LIB.projects.splice(i,1); if(libProj===pid) libProj=null; libCommit(); return snap }
+function projRestore(s){ if(!s||projById(s.proj.id)) return; LIB.projects.splice(Math.min(s.idx,LIB.projects.length),0,s.proj); libCommit() }
+
+/* private notes */
+function noteGet(id){return LIB.notes[+id]||''}
+function noteSet(id,text){ text=String(text||'').trim().slice(0,2000); if(text) LIB.notes[+id]=text; else delete LIB.notes[+id]; libCommit() }
+
+/* what the library page shows: everything, or one project, in date-saved order */
+function libView(){
+  var p=libProj?projById(libProj):null, a=LIB.leads.filter(function(l){return !p||p.leads.indexOf(l.id)>-1}), o=libSortDir==='old'?1:-1;
+  return a.sort(function(x,y){return ((x.t-y.t)||(x.id-y.id))*o});
 }
 
 /* ═══ Search view ═══ */
@@ -1169,7 +1342,7 @@ function filtersHtml(c){
   return a.map(function(v,i){return '<span class="ct">'+esc(v)+(i<a.length-1?',':'')+'</span>'}).join(' ');
 }
 function rowHtml(c,saved){
-  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?'<span class="del" role="button" tabindex="0" aria-label="Delete from saved" data-cursor-note="delete" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span>':'')+'</a>';
+  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?'<span class="acts">'+libActs(c.id)+'<span class="del" role="button" tabindex="0" aria-label="Delete from saved" data-cursor-note="delete" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span></span>':'')+'</a>';
 }
 function renderResults(){
   if(resultsObserver){resultsObserver.disconnect();resultsObserver=null}
@@ -1339,7 +1512,10 @@ document.addEventListener('click',function(e){
   var b=e.target.closest('#pSave,#pSend'); if(!b)return;
   var id=+b.dataset.id, c=DB[id]; if(!c)return;
   if(b.id==='pSave'){
-    if(toggleSaved(id)===false){ pNote('save limit reached',true); return }
+    if(isSaved(id)&&(noteGet(id)||inProjects(id))){   /* removing a lead that has a note or sits in a project: it can be undone */
+      var snap=libRemoveLead(id); undoStack.push({undo:function(){libRestoreLead(snap)},redo:function(){libRemoveLead(id)},msg:'restored to library',gone:'removed from library'}); redoStack=[];
+      toast('removed from library — tap to ','undo',doUndo,true);
+    } else if(toggleSaved(id)===false){ pNote('save limit reached',true); return }
     var on=isSaved(id);
     b.setAttribute('aria-pressed',on?'true':'false'); b.setAttribute('aria-label',on?'Remove from saved':'Save this lead');
     pNote(on?'saved':'unsaved');
@@ -1355,12 +1531,14 @@ function toast(msg,btn,fn,arrow,ms){var t=document.getElementById('undoToast');i
   t.innerHTML='<span>'+msg+'</span>'+(btn?'<button type="button">'+btn+'</button>'+(arrow?'<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-left:6px"><path d="M2.6 8A5.4 5.4 0 1 0 4.3 4.1"/><path d="M2.4 1.8V4.6H5.2"/></svg>':''):'');var bt=t.querySelector('button');if(bt)bt.onclick=function(e){e.preventDefault();fn()};
   t.hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(function(){t.hidden=true},ms||7000)}
 function hideUndo(){var t=document.getElementById('undoToast');if(t)t.hidden=true;clearTimeout(undoTimer)}
-function doUndo(){var u=undoStack.pop();if(!u)return;var l=getSaved().slice();l.splice(Math.min(u.i,l.length),0,u.id);setSaved(l);redoStack.push(u);renderSaved();toast('restored to library',null,null,false,5000)}
-function doRedo(){var u=redoStack.pop();if(!u)return;var l=getSaved().filter(function(x){return String(x)!==String(u.id)});setSaved(l);undoStack.push(u);renderSaved();toast('removed from library — tap to ','undo',doUndo,true)}
+function refreshSaveBtn(){var b=$('pSave');if(!b)return;var on=isSaved(+b.dataset.id);b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',on?'Remove from saved':'Save this lead')}
+function doUndo(){var u=undoStack.pop();if(!u)return;u.undo();redoStack.push(u);renderSaved();refreshSaveBtn();toast(u.msg,null,null,false,5000)}
+function doRedo(){var u=redoStack.pop();if(!u)return;u.redo();undoStack.push(u);renderSaved();refreshSaveBtn();toast(u.gone+' — tap to ','undo',doUndo,true)}
 document.addEventListener('click',function(e){
   var d=e.target.closest&&e.target.closest('.row .del');if(!d)return;e.preventDefault();e.stopPropagation();
-  var id=d.getAttribute('data-id'),l=getSaved(),i=l.findIndex(function(x){return String(x)===String(id)});if(i<0)return;
-  undoStack.push({id:l[i],i:i});redoStack=[];setSaved(l.filter(function(x,j){return j!==i}));renderSaved();toast('removed from library — tap to ','undo',doUndo,true)},true);
+  var id=+d.getAttribute('data-id'),snap=libRemoveLead(id);if(!snap)return;
+  undoStack.push({undo:function(){libRestoreLead(snap)},redo:function(){libRemoveLead(id)},msg:'restored to library',gone:'removed from library'});redoStack=[];
+  renderSaved();toast('removed from library — tap to ','undo',doUndo,true)},true);
 document.addEventListener('keydown',function(e){
   if(location.hash!=='#/library'||!(e.ctrlKey||e.metaKey)||e.altKey)return;
   var t=e.target,tag=t&&t.tagName; if(tag==='INPUT'||tag==='TEXTAREA'||(t&&t.isContentEditable))return;
@@ -1383,11 +1561,161 @@ document.addEventListener('keydown',function(e){
 var navCount=0;
 window.addEventListener('hashchange',function(){navCount++;hideUndo();undoStack=[];redoStack=[]});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#savedBox .back');if(!b)return;if(navCount>0){e.preventDefault();history.back()}});   /* library back button returns to wherever the user was; falls back to the search page if the library was opened directly */
+/* ── Library page: projects, notes, sorting, export ── */
+var popEl=null,popKind=null,popId=null,popDirty=false;
+function libActs(id){   /* the note and project icons on a saved row (members) */
+  if(!isMember()) return '';
+  var hn=!!noteGet(id), hp=inProjects(id);
+  return '<span class="nt'+(hn?' on':'')+'" role="button" tabindex="0" aria-label="'+(hn?'Edit your note':'Add a note')+'" data-cursor-note="'+(hn?'your note':'add a note')+'" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3H14Q14.8 3 14.8 3.8V11.4Q14.8 12.2 14 12.2H7.6L4.2 15.2V12.2H2Q1.2 12.2 1.2 11.4V3.8Q1.2 3 2 3Z"/><path class="ln" d="M4.4 6.2H11.6M4.4 9H9"/></svg></span>'+
+    '<span class="pj'+(hp?' on':'')+'" role="button" tabindex="0" aria-label="Add to a project" data-cursor-note="projects" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 4.4Q1.5 3.6 2.3 3.6H6L7.7 5.4H13.7Q14.5 5.4 14.5 6.2V13.2Q14.5 14 13.7 14H2.3Q1.5 14 1.5 13.2Z"/></svg></span>';
+}
+function barInner(){
+  var mem=isMember(), n=LIB.leads.length, h='<div class="lib-row">', p=libProj?projById(libProj):null;
+  if(mem){
+    h+='<div class="lib-projects" role="group" aria-label="Projects"><button type="button" class="pill" data-proj="" aria-pressed="'+(!p)+'">All ('+n+')</button>'+
+      LIB.projects.map(function(q){return '<button type="button" class="pill" data-proj="'+q.id+'" aria-pressed="'+(p===q)+'">'+esc(q.name)+' ('+q.leads.length+')</button>'}).join('')+
+      (libEdit&&libEdit.mode==='new'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" placeholder="project name" aria-label="Project name"><button type="submit">add</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':'<button type="button" class="pill pill-new" data-act="newproj">+ New project</button>')+'</div>';
+  } else h+='<div></div>';
+  if(n>1) h+='<button type="button" class="lib-sort" data-act="sort" aria-label="Change the order">Date saved: '+(libSortDir==='old'?'earliest first ↑':'latest first ↓')+'</button>';
+  h+='</div>';
+  if(mem&&p){
+    h+='<div class="lib-tools">'+(libEdit&&libEdit.mode==='rename'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" value="'+esc(p.name)+'" aria-label="Project name"><button type="submit">save</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':
+      '<button type="button" class="lib-link" data-act="export">Export CSV</button><button type="button" class="lib-link" data-act="rename">Rename</button><button type="button" class="lib-link" data-act="delproj">Delete project</button>')+'</div>';
+  }
+  return h;
+}
+function refreshBar(){var b=$('libBar'); if(b) b.innerHTML=barInner()}
+function focusLibIn(){var i=document.querySelector('#libBar .lib-in'); if(i){ i.focus(); if(i.select) i.select() }}
 function renderSaved(){
-  var a=getSaved().map(function(i){return DB[i]}).filter(Boolean);
-  $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span><span>('+a.length+'/'+CONFIG.MAX_BOOKMARKS+')</span></h1></div>'+
-    (a.length?'<div class="rows saved"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c,true)}).join('')+'</div>':'<p class="empty">Your library is empty</p>')+
+  guestFresh(); closePop(true);
+  var mem=isMember(); if(!mem){ libProj=null; libEdit=null }
+  if(libProj&&!projById(libProj)) libProj=null;
+  var n=LIB.leads.length, cap=libCap(), a=libView().map(function(l){return DB[l.id]}).filter(Boolean), body;
+  if(a.length) body='<div class="rows saved'+(mem?' mem':'')+'"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c,true)}).join('')+'</div>';
+  else if(n&&libProj) body='<p class="empty">No leads in this project yet<br>Add one with the folder icon on a saved lead</p>';
+  else body='<p class="empty">Your library is empty</p>';
+  $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span><span>('+n+'/'+cap+')</span></h1></div>'+
+    (n?'<div class="lib-bar" id="libBar">'+barInner()+'</div>':'')+body+
     ((window.bureauUser||(window.bureauAuth&&!window.bureauAuthKnown))?'':'<p class="saved-note">Your saved leads live on this device only, and clear at 00:00 on Sundays. <br class="br-desk">To keep your library, <a href="#/" class="saved-login">create an account</a> or <a href="#/" class="saved-login">log in</a>.</p>');   /* only for visitors who are not logged in */
+}
+
+/* the project bar */
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('#savedBox [data-proj],#savedBox [data-act]'); if(!b) return;
+  if(b.hasAttribute('data-proj')){ libProj=b.getAttribute('data-proj')||null; libEdit=null; renderSaved(); return }
+  var a=b.getAttribute('data-act');
+  if(a==='sort'){ libSortDir=libSortDir==='old'?'new':'old'; try{localStorage.setItem('bureau.libSort',libSortDir)}catch(x){} renderSaved() }
+  else if(a==='newproj'){ libEdit={mode:'new'}; refreshBar(); focusLibIn() }
+  else if(a==='rename'){ libEdit={mode:'rename',id:libProj}; refreshBar(); focusLibIn() }
+  else if(a==='cancel'){ libEdit=null; refreshBar() }
+  else if(a==='export'){ libExport(libProj) }
+  else if(a==='delproj'){
+    var snap=projRemove(libProj); if(!snap) return;
+    undoStack.push({undo:function(){projRestore(snap)},redo:function(){projRemove(snap.proj.id)},msg:'project restored',gone:'project deleted'});redoStack=[];
+    renderSaved();toast('project deleted — tap to ','undo',doUndo,true);
+  }
+});
+document.addEventListener('submit',function(e){
+  var f=e.target; if(!f||!f.matches) return;
+  if(f.matches('.lib-form')){
+    e.preventDefault(); var v=f.querySelector('input').value;
+    if(libEdit&&libEdit.mode==='new'){
+      var np=projAdd(v);
+      if(np===false){ toast('you can have up to '+CONFIG.MAX_PROJECTS+' projects',null,null,false,4000); return }
+      if(!np){ focusLibIn(); return }
+      libProj=np.id; libEdit=null; renderSaved();
+    } else if(libEdit&&libEdit.mode==='rename'){
+      var r=projRename(libEdit.id,v);
+      if(r===false){ toast('you already have a project with that name',null,null,false,4000); return }
+      libEdit=null; renderSaved();
+    }
+  } else if(f.matches('.lp-new')){   /* new project from the folder menu: made, and this lead goes into it */
+    e.preventDefault(); var inp=f.querySelector('input'), p=projAdd(inp.value);
+    if(p===false){ toast('you can have up to '+CONFIG.MAX_PROJECTS+' projects',null,null,false,4000); return }
+    if(!p){ inp.focus(); return }
+    if(popEl&&popKind==='proj'){
+      if(p.leads.indexOf(popId)<0) projToggle(p.id,popId);
+      popDirty=true; popEl.innerHTML=projPopHtml(popId); refreshBar();
+      var ni=popEl.querySelector('.lp-in'); if(ni) ni.focus();
+    }
+  }
+});
+
+/* note and folder icons on each row open a small card beside the row, like a comment in a document */
+function noteHtml(id){
+  var c=DB[id], has=!!noteGet(id);
+  return '<div class="lp-h">'+esc(c?c.name:'')+'</div><textarea class="lp-ta" rows="5" maxlength="2000" placeholder="Add a private note" aria-label="Your private note">'+esc(noteGet(id))+'</textarea>'+
+    '<div class="lp-f"><span class="lp-hint">only you can see this</span><span class="lp-btns">'+(has?'<button type="button" data-pa="delnote">delete</button>':'')+'<button type="button" data-pa="done">done</button></span></div>';
+}
+function projPopHtml(id){
+  var ps=LIB.projects;
+  return '<div class="lp-h">Add to project</div>'+
+    (ps.length?'<div class="lp-list">'+ps.map(function(p){return '<label class="lp-chk"><input type="checkbox" data-pp="'+p.id+'"'+(p.leads.indexOf(id)>-1?' checked':'')+'><span class="lp-nm">'+esc(p.name)+'</span></label>'}).join('')+'</div>':'<p class="lp-empty">No projects yet</p>')+
+    '<form class="lp-new" autocomplete="off"><input class="lp-in" type="text" maxlength="40" placeholder="new project" aria-label="New project name"><button type="submit">add</button></form>';
+}
+function placePop(el,a){
+  if(window.innerWidth<=720){ el.style.top=''; el.style.left=''; return }
+  var r=a.getBoundingClientRect(), sx=window.pageXOffset, sy=window.pageYOffset, w=el.offsetWidth, h=el.offsetHeight;
+  var left=Math.max(8+sx,Math.min(r.right+sx-w,sx+document.documentElement.clientWidth-w-8)), top=r.bottom+sy+8;
+  if(r.bottom+8+h>window.innerHeight&&r.top-8-h>0) top=r.top+sy-8-h;
+  el.style.left=left+'px'; el.style.top=top+'px';
+}
+function openPop(kind,id,anchor){
+  closePop(); popKind=kind; popId=id;
+  var el=document.createElement('div'); el.className='lib-pop'; el.setAttribute('role','dialog'); el.setAttribute('aria-label',kind==='note'?'Your note':'Add to project');
+  el.innerHTML=kind==='note'?noteHtml(id):projPopHtml(id);
+  document.body.appendChild(el); popEl=el; placePop(el,anchor);
+  var f=el.querySelector(kind==='note'?'textarea':'.lp-in'); if(f){ f.focus(); if(kind==='note'&&f.setSelectionRange) f.setSelectionRange(f.value.length,f.value.length) }
+}
+function closePop(silent){
+  if(popEl){
+    if(popKind==='note'){ var ta=popEl.querySelector('textarea'); if(ta&&ta.value.trim()!==noteGet(popId)){ noteSet(popId,ta.value); popDirty=true } }   /* what was typed is always kept */
+    popEl.remove(); popEl=null;
+  }
+  popKind=null; popId=null;
+  var d=popDirty; popDirty=false; if(d&&!silent) renderSaved();
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('.row .nt,.row .pj'); if(!t) return;
+  e.preventDefault(); e.stopPropagation();
+  var id=+t.getAttribute('data-id'), kind=t.classList.contains('nt')?'note':'proj';
+  if(popEl&&popKind===kind&&popId===id){ closePop(); return }
+  openPop(kind,id,t);
+},true);
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.lib-pop [data-pa]'); if(!b||!popEl) return;
+  if(b.getAttribute('data-pa')==='delnote'){ var ta=popEl.querySelector('textarea'); if(ta) ta.value='' }
+  closePop();
+});
+document.addEventListener('change',function(e){
+  var i=e.target; if(!popEl||popKind!=='proj'||!i.matches||!i.matches('input[data-pp]')) return;
+  projToggle(i.getAttribute('data-pp'),popId); popDirty=true; refreshBar();
+});
+document.addEventListener('pointerdown',function(e){   /* tapping anywhere else closes the card (a note is kept) */
+  if(!popEl||popEl.contains(e.target)) return;
+  if(e.target.closest&&e.target.closest('.row .nt,.row .pj')) return;
+  closePop();
+},true);
+document.addEventListener('keydown',function(e){
+  var t=e.target;
+  if((e.key==='Enter'||e.key===' ')&&t&&t.matches&&t.matches('.row .nt,.row .pj,.row .del')){ e.preventDefault(); t.click(); return }   /* the icons work from the keyboard */
+  if(e.key==='Escape'){ if(popEl) closePop(); else if(libEdit){ libEdit=null; refreshBar() } return }
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&popEl&&popKind==='note') closePop();
+});
+
+/* export one project as a CSV that opens in Excel / Numbers / Sheets */
+function csvCell(v){ v=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"' }   /* a leading ' stops a spreadsheet reading text as a formula */
+function libExport(pid){
+  var p=projById(pid); if(!p) return;
+  var rows=[['Lead name','Description','HQ city','HQ country','Of Note','Model','My notes']];
+  libView().forEach(function(l){ var c=DB[l.id]; if(!c) return; rows.push([c.name,c.desc,c.city||'',c.country||'',(c.ethos||[]).join(', '),c.model||'',noteGet(l.id)]) });
+  if(rows.length<2){ toast('this project has no leads yet',null,null,false,4000); return }
+  var csv='\uFEFF'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n')+'\r\n';
+  var d=new Date(), ds=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  var slug=p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'project';
+  var url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})), a=document.createElement('a');
+  a.href=url; a.download='bureau-'+slug+'-'+ds+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},4000);
 }
 window.addEventListener('bureau:auth',function(){ if(/^#\/(library|saved)/.test(location.hash)&&$('savedBox')) renderSaved() });
 
