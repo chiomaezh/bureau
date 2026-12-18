@@ -532,7 +532,7 @@ html.wall-open.wall-light,html.wall-open.wall-light body{background:#FAFBE3}
   .wall-sub{width:0;min-width:100%}   /* the italic line takes the width of the message above, so it sets in two lines */
   #wall .wall-form{justify-self:start;width:30ch;grid-column:2;grid-row:1}   /* named cell, so the thank-you can share it */
   .wall-text{margin-top:34px}   /* the top of the message lines up with the top of the email field (28px above the field + 6px for the different line heights) */
-  #wall .wall-thanks{grid-column:2;grid-row:1;justify-self:start;align-self:start;margin-top:279px}   /* same cell as the form, at the height of the “sign up” button (its line sits level with the button’s) */
+  #wall .wall-thanks{grid-column:2;grid-row:1;justify-self:start;align-self:start;margin-top:0;transform:translateY(279px)}   /* same cell as the form, at the height of the “sign up” button (its line sits level with the button’s). Moved with a transform, not a margin, so it adds nothing to the row height and the text on the left no longer shifts up after sign up */
 }
 .wall-thanks{font-family:var(--font-body);font-weight:400;font-size:17px;line-height:1.5;margin:0}
 #wall .wall-form.done{visibility:hidden;pointer-events:none}   /* PC: the form keeps its space (so nothing moves) and the thank-you sits in its place */
