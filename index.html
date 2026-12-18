@@ -201,6 +201,8 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .pj-t.pj-t-n{margin-bottom:0}
 .pj-form{display:flex;flex-direction:column;align-items:center;gap:26px;padding:16px 0 6px}
 .pj-in{width:100%;text-align:center;font-family:var(--font-mono);font-weight:300;font-size:14px;letter-spacing:1px;text-transform:uppercase;background:transparent;color:#FAFBE3;border:0;border:0;border-bottom:.5px solid rgba(250,251,227,.9);border-radius:0;outline:0;box-shadow:none;padding:8px 2px}
+@media(max-width:1000px){.pj-in{font-size:16px}}   /* phone: 16px stops iPhones zooming the page in when the field is focused (that zoom is what made this box look wider) */
+.pj-card,.pj-t{-webkit-text-size-adjust:100%}
 .pj-in:focus{border-bottom-color:rgba(250,251,227,.9);outline:0}
 .pj-in::placeholder{color:#FAFBE3;opacity:.4}
 .pj-go,.pj-done{background:rgba(250,251,227,.8);color:#211D1D;font-weight:400;font-size:13px;line-height:1.2;text-transform:lowercase;border-radius:8px;padding:8px 14px}   /* snug round-cornered pill, like the see results button */
