@@ -149,7 +149,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .pill.pill-new svg{flex:none}
 .pill.drop-on{background:var(--tint);border-color:var(--text);opacity:1}
 .pill.pill-new .pn-t{opacity:.9}
-@media(max-width:1000px){.lib-projects .pill-new{order:-1;margin-right:100%}}   /* phone: create a project always comes first, on its own line above the projects */
+@media(max-width:1000px){.lib-projects .pill-new{order:-1;flex:none;white-space:nowrap}.lib-projects::after{content:'';order:-1;flex-basis:100%;height:0;margin-bottom:-8px}}   /* phone: create a project always comes first, on its own line above the projects */
 .lib-link{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;border-bottom:.5px solid var(--border);padding-bottom:2px;white-space:nowrap;line-height:1.4}
 .lib-tools{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
 .lib-form,.lp-new{display:flex;gap:12px;align-items:center}
@@ -1637,7 +1637,7 @@ function renderSaved(){
   if(libProj&&!projById(libProj)) libProj=null;
   var n=LIB.leads.length, cap=libCap(), a=libView().map(function(l){return DB[l.id]}).filter(Boolean), body;
   if(a.length) body='<div class="rows saved'+(mem?' mem':'')+'"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c,true)}).join('')+'</div>';
-  else if(n&&libProj) body='<p class="empty">No leads in this project yet<br>Add one with the folder icon on a saved lead</p>';
+  else if(n&&libProj) body='<p class="empty">This project is empty. Add some leads to get started.</p>';
   else body='<p class="empty">Your library is empty</p>';
   $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span><span>('+n+'/'+cap+')</span></h1></div>'+
     (n&&mem?'<div class="lib-bar" id="libBar">'+barInner()+'</div>':'')+body+
