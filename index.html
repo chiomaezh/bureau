@@ -199,8 +199,10 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .pj-in{width:100%;text-align:center;font-family:var(--font-mono);font-weight:300;font-size:14px;letter-spacing:1px;text-transform:uppercase;background:transparent;color:#FAFBE3;border:0;border:0;border-bottom:.5px solid rgba(250,251,227,.9);border-radius:0;outline:0;box-shadow:none;padding:8px 2px}
 .pj-in:focus{border-bottom-color:rgba(250,251,227,.9);outline:0}
 .pj-in::placeholder{color:#FAFBE3;opacity:.4}
-.pj-go{background:rgba(250,251,227,.8);color:#211D1D;font-weight:500;font-size:13px;text-transform:lowercase;border-radius:8px;padding:8px 22px}
-.pj-go:hover{opacity:.9}
+.pj-go,.pj-done{background:rgba(250,251,227,.8);color:#211D1D;font-weight:400;font-size:13px;line-height:1.2;text-transform:lowercase;border-radius:8px;padding:8px 14px}   /* snug round-cornered pill, like the see results button */
+.pj-done{display:block;margin:0 auto}
+.pj-go:hover,.pj-done:hover{opacity:.9}
+.drag-pill{position:fixed;top:-300px;left:-300px;z-index:-1;font-family:var(--font-body);font-weight:500;font-size:15px;letter-spacing:.2px;color:#211D1D;background:#B7B8A8;border-radius:6px;padding:6px 12px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}   /* the pill that follows the cursor while a lead is dragged */
 .pj-list{display:flex;flex-direction:column;margin:0 -8px 20px;max-height:46vh;overflow:auto}
 .pj-row{display:flex;align-items:center;gap:14px;width:calc(100% - 0px);text-align:left;padding:10px 8px;border-radius:10px;color:#FAFBE3}
 .pj-row:hover{background:rgba(250,251,227,.08)}
@@ -213,7 +215,6 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .pj-newrow{border:1px dashed rgba(250,251,227,.45);margin:0 0 14px;padding:12px 14px}
 .pj-newrow .pj-rt{font-weight:400;font-size:15px;flex-direction:row;align-items:center;gap:12px}
 .pj-empty{font-weight:300;font-size:14px;opacity:.6;text-align:center;margin:0 0 20px}
-.pj-done{display:block;margin:0 auto;background:#FAFBE3;color:#211D1D;font-weight:500;font-size:13px;text-transform:lowercase;border-radius:8px;padding:8px 22px}
 
 @media(min-width:1001px){
   .rows.saved .row .nm{grid-column:1;grid-row:1}   /* pinned, so the icons sitting in column 1 can't push the name into column 2 */
@@ -1704,6 +1705,9 @@ function noteHtml(id,edit){
     var r=e.target.closest&&e.target.closest('.row[data-lid]');
     if(!r||!ok()||!isMember()){ if(r) e.preventDefault(); return }
     dragId=+r.getAttribute('data-lid'); e.dataTransfer.effectAllowed='copy'; try{ e.dataTransfer.setData('text/plain',String(dragId)) }catch(x){}
+    var nm=r.querySelector('.nm'), gp=document.createElement('div'); gp.className='drag-pill'; gp.textContent=nm?nm.textContent:'';
+    document.body.appendChild(gp); try{ e.dataTransfer.setDragImage(gp,14,16) }catch(x){}
+    setTimeout(function(){ gp.remove() },0);
   });
   document.addEventListener('dragover',function(e){
     if(dragId==null) return; var p=pillOf(e.target); clear();
@@ -1713,8 +1717,8 @@ function noteHtml(id,edit){
     if(dragId==null) return; var p=pillOf(e.target); clear(); if(!p) return;
     e.preventDefault(); var pr=projById(p.getAttribute('data-proj')), id=dragId; dragId=null;
     if(!pr||!isSaved(id)) return;
-    if(pr.leads.indexOf(id)>-1){ toast('already in '+esc(pr.name.toLowerCase()),null,null,false,3000); return }
-    projToggle(pr.id,id); refreshBar(); toast('added to '+esc(pr.name.toLowerCase()),null,null,false,3000);
+    if(pr.leads.indexOf(id)>-1) return;
+    projToggle(pr.id,id); refreshBar();
   });
   document.addEventListener('dragend',function(){ dragId=null; clear() });
 })();
