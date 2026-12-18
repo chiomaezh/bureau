@@ -165,9 +165,12 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lp-f{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
 .lp-hint{font-family:var(--font-body);font-style:italic;font-weight:300;font-size:13px;letter-spacing:0;text-transform:none;opacity:.5}
 .lp-btns button{font-family:var(--font-mono);text-transform:lowercase}
+.lp-top{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.lib-pop.dragging .lp-top{cursor:grabbing}
+.lib-pop.dragging{box-shadow:0 8px 22px rgba(33,29,29,.12)}
 .lp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
 .lp-top .lp-h{margin-bottom:0}
-.lp-x{flex:none;width:22px;height:22px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center;color:var(--text);opacity:.7}
+.lp-x{cursor:pointer;flex:none;width:22px;height:22px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center;color:var(--text);opacity:.7}
 .lp-x:hover{opacity:1}
 .lp-ta{overflow:hidden;resize:none}
 .lp-ta[readonly]{cursor:default}
@@ -1718,6 +1721,26 @@ document.addEventListener('change',function(e){
   var i=e.target; if(!popEl||popKind!=='proj'||!i.matches||!i.matches('input[data-pp]')) return;
   projToggle(i.getAttribute('data-pp'),popId); popDirty=true; refreshBar();
 });
+/* the note is a sticky: grab it by its top edge (the name) and drop it anywhere on the page */
+(function(){
+  var d=null;
+  document.addEventListener('pointerdown',function(e){
+    var h=e.target.closest&&e.target.closest('.lib-pop .lp-top'); if(!h||!popEl||popKind!=='note'||e.target.closest('.lp-x')||(e.button&&e.button!==0)) return;
+    var r=popEl.getBoundingClientRect(), fixed=getComputedStyle(popEl).position==='fixed';
+    d={x:e.clientX,y:e.clientY,l:r.left,t:r.top,w:r.width,fixed:fixed,sx:window.pageXOffset,sy:window.pageYOffset};
+    popEl.style.right='auto'; popEl.style.width=r.width+'px'; popEl.classList.add('dragging');
+    try{ h.setPointerCapture(e.pointerId) }catch(x){}
+    e.preventDefault();
+  });
+  document.addEventListener('pointermove',function(e){
+    if(!d||!popEl) return;
+    var vw=document.documentElement.clientWidth, vh=window.innerHeight;
+    var l=Math.max(4,Math.min(d.l+e.clientX-d.x,vw-d.w-4)), t=Math.max(4,Math.min(d.t+e.clientY-d.y,vh-48));   /* the name bar always stays on screen */
+    popEl.style.left=(d.fixed?l:l+window.pageXOffset)+'px'; popEl.style.top=(d.fixed?t:t+window.pageYOffset)+'px';
+  });
+  function end(){ if(d&&popEl) popEl.classList.remove('dragging'); d=null }
+  document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
+})();
 document.addEventListener('pointerdown',function(e){   /* tapping anywhere else closes the card (a note is kept) */
   if(!popEl||popEl.contains(e.target)) return;
   if(e.target.closest&&e.target.closest('.row .nt,.row .pj')) return;
