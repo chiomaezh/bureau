@@ -132,7 +132,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .row .bk{justify-self:end;font-family:var(--font-mono);font-size:16px}
 .row .del{grid-row:1;align-self:end;justify-self:end;width:22px;height:18px;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;color:#CB9593}
 .rows.saved .row:not(.hd){min-height:92px}
-.undo-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:rgba(203,149,147,.92);color:#211D1D;font-size:14px;padding:12px 18px;border-radius:999px;white-space:nowrap;text-transform:lowercase;font-family:var(--font-body)}
+.undo-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:210;background:rgba(203,149,147,.92);color:#211D1D;font-size:14px;padding:12px 18px;border-radius:999px;white-space:nowrap;text-transform:lowercase;font-family:var(--font-body)}
 .undo-toast[hidden]{display:none}
 .undo-toast button{color:#211D1D;font:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
 .row .del:hover{opacity:1}
@@ -147,6 +147,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lib-projects{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pill.pill-new{border-style:dashed;display:inline-flex;align-items:center;gap:9px;font-family:var(--font-body);font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;padding:8px 14px 8px 11px}   /* create a project: dashed, big plus, lowercase Owners; the projects sit to its right */
 .pill.pill-new svg{flex:none}
+.pill.pill-new .pn-t{opacity:.9}
 .lib-link{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;border-bottom:.5px solid var(--border);padding-bottom:2px;white-space:nowrap;line-height:1.4}
 .lib-tools{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
 .lib-form,.lp-new{display:flex;gap:12px;align-items:center}
@@ -185,6 +186,32 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lp-chk input{accent-color:#211D1D;width:15px;height:15px;flex:none;margin:0}
 .lp-empty{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;opacity:.6;margin-bottom:12px}
 .lp-new .lp-in{flex:1;width:auto}
+/* project lightbox: add a lead to projects, or make a project. A card, not a full-screen takeover */
+.pj-lb{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(33,29,29,.4)}
+.pj-card{position:relative;width:min(380px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#211D1D;color:#FAFBE3;border-radius:18px;padding:30px 24px 26px;font-family:var(--font-body);box-shadow:0 12px 36px rgba(33,29,29,.25)}
+.pj-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(250,251,227,.16);color:#FAFBE3}
+.pj-x:hover{background:rgba(250,251,227,.26)}
+.pj-t{font-weight:500;font-size:19px;line-height:1.3;text-align:center;margin:6px 0 24px;padding:0 30px}
+.pj-form{display:flex;flex-direction:column;align-items:center;gap:30px;padding:30px 0 6px}
+.pj-in{width:100%;text-align:center;font-family:var(--font-mono);font-weight:300;font-size:14px;letter-spacing:1px;text-transform:uppercase;background:transparent;color:#FAFBE3;border:0;border-bottom:.5px solid rgba(250,251,227,.45);border-radius:0;padding:8px 2px}
+.pj-in:focus{border-bottom-color:#FAFBE3}
+.pj-in::placeholder{color:#FAFBE3;opacity:.4}
+.pj-go{background:#FAFBE3;color:#211D1D;font-weight:500;font-size:15px;text-transform:lowercase;border-radius:999px;padding:12px 34px}
+.pj-go:hover{opacity:.9}
+.pj-list{display:flex;flex-direction:column;margin:0 -8px 20px;max-height:46vh;overflow:auto}
+.pj-row{display:flex;align-items:center;gap:14px;width:calc(100% - 0px);text-align:left;padding:10px 8px;border-radius:10px;color:#FAFBE3}
+.pj-row:hover{background:rgba(250,251,227,.08)}
+.pj-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pj-rn{font-family:var(--font-mono);font-weight:300;font-size:12.5px;letter-spacing:1px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pj-rc{font-weight:300;font-size:13px;opacity:.55}
+.pj-ck{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid rgba(250,251,227,.5);display:flex;align-items:center;justify-content:center}
+.pj-row[aria-pressed=true] .pj-ck{background:#FAFBE3;border-color:#FAFBE3;color:#211D1D}
+.pj-ck svg{display:none}.pj-row[aria-pressed=true] .pj-ck svg{display:block}
+.pj-newrow{border:1px dashed rgba(250,251,227,.45);margin:0 0 14px;padding:12px 14px}
+.pj-newrow .pj-rt{font-weight:400;font-size:15px;flex-direction:row;align-items:center;gap:12px}
+.pj-empty{font-weight:300;font-size:14px;opacity:.6;text-align:center;margin:0 0 20px}
+.pj-done{display:block;margin:0 auto;background:#FAFBE3;color:#211D1D;font-weight:500;font-size:15px;text-transform:lowercase;border-radius:999px;padding:12px 40px}
+
 @media(min-width:1001px){
   .rows.saved .row .nm{grid-column:1;grid-row:1}   /* pinned, so the icons sitting in column 1 can't push the name into column 2 */
   .rows.saved .row .ds{grid-column:2;grid-row:1}
@@ -1588,7 +1615,7 @@ function barInner(){
   var mem=isMember(), n=LIB.leads.length, h='<div class="lib-row">', p=libProj?projById(libProj):null;
   if(mem){
     h+='<div class="lib-projects" role="group" aria-label="Projects">'+
-      (libEdit&&libEdit.mode==='new'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" placeholder="project name" aria-label="Project name"><button type="submit">add</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':'<button type="button" class="pill pill-new" data-act="newproj"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" aria-hidden="true"><path d="M8 1.5V14.5M1.5 8H14.5"/></svg>create a project</button>')+
+      (libEdit&&libEdit.mode==='new'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" placeholder="project name" aria-label="Project name"><button type="submit">add</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':'<button type="button" class="pill pill-new" data-act="newproj"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" aria-hidden="true"><path d="M8 1V15M1 8H15"/></svg><span class="pn-t">create a project</span></button>')+
       LIB.projects.map(function(q){return '<button type="button" class="pill" data-proj="'+q.id+'" aria-pressed="'+(p===q)+'">'+esc(q.name)+' ('+q.leads.length+')</button>'}).join('')+'</div>';
   }
   h+='</div>';
@@ -1618,7 +1645,7 @@ document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('#savedBox [data-proj],#savedBox [data-act]'); if(!b) return;
   if(b.hasAttribute('data-proj')){ var pv=b.getAttribute('data-proj')||null; libProj=(pv===libProj)?null:pv; libEdit=null; renderSaved(); return }
   var a=b.getAttribute('data-act');
-  if(a==='newproj'){ libEdit={mode:'new'}; refreshBar(); focusLibIn() }
+  if(a==='newproj'){ openProjLb(null) }
   else if(a==='rename'){ libEdit={mode:'rename',id:libProj}; refreshBar(); focusLibIn() }
   else if(a==='cancel'){ libEdit=null; refreshBar() }
   else if(a==='export'){ libExport(libProj) }
@@ -1662,6 +1689,53 @@ function noteHtml(id,edit){
     '<textarea class="lp-ta" rows="5" maxlength="2000" placeholder="add a note" aria-label="Your note"'+(edit?'':' readonly')+'>'+esc(noteGet(id))+'</textarea>'+
     '<div class="lp-f"><span class="lp-btns lp-del"><button type="button" data-pa="delnote">delete</button></span><span class="lp-hint" id="lpHint"></span><span class="lp-btns"><button type="button" data-pa="'+(edit?'save':'edit')+'" id="lpDone">'+(edit?'save':'edit')+'</button></span></div>';
 }
+
+/* project lightbox */
+var pjEl=null, pjSt=null, pjDirty=false;
+var PJ_X='<svg viewBox="0 0 12 12" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 10.5 10.5M10.5 1.5 1.5 10.5"/></svg>';
+var PJ_PLUS='<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" aria-hidden="true"><path d="M8 1V15M1 8H15"/></svg>';
+var PJ_CK='<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 6.4 4.9 8.9 9.6 3.4"/></svg>';
+function pjBody(){
+  var st=pjSt, h='<button type="button" class="pj-x" data-pj-close aria-label="Close">'+PJ_X+'</button>';
+  if(st.view==='name'){
+    return h+'<h2 class="pj-t">give your project a name</h2><form class="pj-form" autocomplete="off"><input class="pj-in" type="text" maxlength="40" placeholder="UNTITLED PROJECT" aria-label="Project name"><button type="submit" class="pj-go">create</button></form>';
+  }
+  var ps=LIB.projects;
+  h+='<h2 class="pj-t">add to project</h2><button type="button" class="pj-row pj-newrow" data-pj-new><span class="pj-rt">'+PJ_PLUS+'create a new project</span></button>';
+  h+=ps.length?'<div class="pj-list">'+ps.map(function(p){var on=p.leads.indexOf(st.id)>-1;
+    return '<button type="button" class="pj-row" data-pj-pick="'+p.id+'" aria-pressed="'+on+'"><span class="pj-rt"><span class="pj-rn">'+esc(p.name)+'</span><span class="pj-rc">'+p.leads.length+(p.leads.length===1?' lead':' leads')+'</span></span><span class="pj-ck">'+PJ_CK+'</span></button>'}).join('')+'</div>':'<p class="pj-empty">no projects yet</p>';
+  return h+'<button type="button" class="pj-done" data-pj-close>done</button>';
+}
+function pjDraw(){ if(!pjEl) return; pjEl.firstChild.innerHTML=pjBody(); var i=pjEl.querySelector('.pj-in'); if(i) i.focus() }
+function openProjLb(id){   /* id: a lead (add it to projects), or null (just make a project) */
+  closePop(); pjClose(true);
+  pjSt={id:id,view:id==null?'name':'list'}; pjDirty=false;
+  pjEl=document.createElement('div'); pjEl.className='pj-lb';
+  pjEl.innerHTML='<div class="pj-card" role="dialog" aria-modal="true" aria-label="'+(id==null?'Create a project':'Add to project')+'"></div>';
+  document.body.appendChild(pjEl); pjDraw();
+}
+function pjClose(silent){
+  if(!pjEl) return; pjEl.remove(); pjEl=null; pjSt=null;
+  var d=pjDirty; pjDirty=false; if(d&&!silent) renderSaved();
+}
+function pjNewName(v){ v=projClean(v); if(v) return v; var base='untitled project', n=2, nm=base; while(projByName(nm)) nm=base+' '+(n++); return nm }
+document.addEventListener('mousedown',function(e){ if(pjEl&&e.target===pjEl) pjClose() });
+document.addEventListener('click',function(e){
+  if(!pjEl||!e.target.closest) return;
+  if(e.target.closest('[data-pj-close]')){ pjClose(); return }
+  var pk=e.target.closest('[data-pj-pick]');
+  if(pk){ projToggle(pk.getAttribute('data-pj-pick'),pjSt.id); pjDirty=true; refreshBar(); pjDraw(); return }
+  if(e.target.closest('[data-pj-new]')){ pjSt.view='name'; pjDraw() }
+});
+document.addEventListener('submit',function(e){
+  var f=e.target; if(!pjEl||!f||!f.matches||!f.matches('.pj-form')) return;
+  e.preventDefault();
+  var p=projAdd(pjNewName(f.querySelector('input').value));
+  if(p===false){ toast('you can have up to '+CONFIG.MAX_PROJECTS+' projects',null,null,false,4000); return }
+  if(!p) return;
+  if(pjSt.id!=null){ if(p.leads.indexOf(pjSt.id)<0) projToggle(p.id,pjSt.id); pjDirty=true; refreshBar(); pjSt.view='list'; pjDraw() }
+  else { pjDirty=true; pjClose() }
+});
 function projPopHtml(id){
   var ps=LIB.projects;
   return '<div class="lp-h">Add to project</div>'+
@@ -1695,6 +1769,7 @@ document.addEventListener('click',function(e){
   var t=e.target.closest&&e.target.closest('.row .nt,.row .pj'); if(!t) return;
   e.preventDefault(); e.stopPropagation();
   var id=+t.getAttribute('data-id'), kind=t.classList.contains('nt')?'note':'proj';
+  if(kind==='proj'){ openProjLb(id); return }
   if(popEl&&popKind===kind&&popId===id){ closePop(); return }
   openPop(kind,id,t);
 },true);
@@ -1759,7 +1834,7 @@ document.addEventListener('pointerdown',function(e){   /* tapping anywhere else 
 document.addEventListener('keydown',function(e){
   var t=e.target;
   if((e.key==='Enter'||e.key===' ')&&t&&t.matches&&t.matches('.row .nt,.row .pj,.row .del')){ e.preventDefault(); t.click(); return }   /* the icons work from the keyboard */
-  if(e.key==='Escape'){ if(popEl) closePop(); else if(libEdit){ libEdit=null; refreshBar() } return }
+  if(e.key==='Escape'){ if(pjEl) pjClose(); else if(popEl) closePop(); else if(libEdit){ libEdit=null; refreshBar() } return }
   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&popEl&&popKind==='note') closePop();
 });
 
