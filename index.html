@@ -146,8 +146,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lib-row{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .lib-projects{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pill.pill-new{border-style:dashed}
-.lib-sort,.lib-link{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;border-bottom:.5px solid var(--border);padding-bottom:2px;white-space:nowrap;line-height:1.4}
-.lib-sort{margin-left:auto;margin-top:6px}
+.lib-link{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;border-bottom:.5px solid var(--border);padding-bottom:2px;white-space:nowrap;line-height:1.4}
 .lib-tools{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
 .lib-form,.lp-new{display:flex;gap:12px;align-items:center}
 .lib-in,.lp-in{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1px;text-transform:uppercase;background:transparent;color:var(--text);border:0;border-bottom:.5px solid var(--border);border-radius:0;padding:6px 2px;min-width:0;width:200px;outline:0}
@@ -179,8 +178,8 @@ body.is-search main,body.is-search .view.on{min-height:0}
   .row .acts{position:absolute;right:-6px;bottom:29px;gap:0}   /* phone: the icons sit where the bin sat */
   .row .acts .del{position:static;right:auto;bottom:auto}
   .row .nt,.row .pj{width:44px;height:36px}
-  .lib-row{flex-direction:column;gap:14px}
-  .lib-sort{margin-left:0;margin-top:0}
+  .rows.saved.mem .row:not(.hd){padding-bottom:58px!important}   /* members: the icons get their own line under the text */
+  .rows.saved.mem .row .acts{bottom:10px}
 }
 @media(max-width:720px){
   .lib-pop{position:fixed;left:12px;right:12px;top:76px;width:auto}
@@ -1059,7 +1058,6 @@ function rank(list,cats,tags){
    · Logged-in accounts: kept for good on the account (Firestore: users/{uid}.libraryJson), see libLoadAccount.
    · Members (users/{uid}.plan === 'member') get the 50-lead limit, projects, private notes and CSV export. Sorting is for everyone. */
 var LIB=libEmpty(), LIBUID=null, LIBLOADED=false, MEMBER=false, libProj=null, libEdit=null;
-var libSortDir=(function(){try{return localStorage.getItem('bureau.libSort')==='old'?'old':'new'}catch(e){return 'new'}})();   /* default: latest saved first */
 function libEmpty(){return {leads:[],projects:[],notes:{}}}
 function libUid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function libWeekStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d.getDay());return d.getTime()}   /* Sunday 00:00, the visitor's own time */
@@ -1182,10 +1180,10 @@ function projRestore(s){ if(!s||projById(s.proj.id)) return; LIB.projects.splice
 function noteGet(id){return LIB.notes[+id]||''}
 function noteSet(id,text){ text=String(text||'').trim().slice(0,2000); if(text) LIB.notes[+id]=text; else delete LIB.notes[+id]; libCommit() }
 
-/* what the library page shows: everything, or one project, in date-saved order */
+/* what the library page shows: everything, or one project, most recently saved first */
 function libView(){
-  var p=libProj?projById(libProj):null, a=LIB.leads.filter(function(l){return !p||p.leads.indexOf(l.id)>-1}), o=libSortDir==='old'?1:-1;
-  return a.sort(function(x,y){return ((x.t-y.t)||(x.id-y.id))*o});
+  var p=libProj?projById(libProj):null, a=LIB.leads.filter(function(l){return !p||p.leads.indexOf(l.id)>-1});
+  return a.sort(function(x,y){return (y.t-x.t)||(y.id-x.id)});   /* most recently saved first */
 }
 
 /* ═══ Search view ═══ */
@@ -1575,8 +1573,7 @@ function barInner(){
     h+='<div class="lib-projects" role="group" aria-label="Projects"><button type="button" class="pill" data-proj="" aria-pressed="'+(!p)+'">All ('+n+')</button>'+
       LIB.projects.map(function(q){return '<button type="button" class="pill" data-proj="'+q.id+'" aria-pressed="'+(p===q)+'">'+esc(q.name)+' ('+q.leads.length+')</button>'}).join('')+
       (libEdit&&libEdit.mode==='new'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" placeholder="project name" aria-label="Project name"><button type="submit">add</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':'<button type="button" class="pill pill-new" data-act="newproj">+ New project</button>')+'</div>';
-  } else h+='<div></div>';
-  if(n>1) h+='<button type="button" class="lib-sort" data-act="sort" aria-label="Change the order">Date saved: '+(libSortDir==='old'?'earliest first ↑':'latest first ↓')+'</button>';
+  }
   h+='</div>';
   if(mem&&p){
     h+='<div class="lib-tools">'+(libEdit&&libEdit.mode==='rename'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" value="'+esc(p.name)+'" aria-label="Project name"><button type="submit">save</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':
@@ -1595,7 +1592,7 @@ function renderSaved(){
   else if(n&&libProj) body='<p class="empty">No leads in this project yet<br>Add one with the folder icon on a saved lead</p>';
   else body='<p class="empty">Your library is empty</p>';
   $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span><span>('+n+'/'+cap+')</span></h1></div>'+
-    (n?'<div class="lib-bar" id="libBar">'+barInner()+'</div>':'')+body+
+    (n&&mem?'<div class="lib-bar" id="libBar">'+barInner()+'</div>':'')+body+
     ((window.bureauUser||(window.bureauAuth&&!window.bureauAuthKnown))?'':'<p class="saved-note">Your saved leads live on this device only, and clear at 00:00 on Sundays. <br class="br-desk">To keep your library, <a href="#/" class="saved-login">create an account</a> or <a href="#/" class="saved-login">log in</a>.</p>');   /* only for visitors who are not logged in */
 }
 
@@ -1604,8 +1601,7 @@ document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('#savedBox [data-proj],#savedBox [data-act]'); if(!b) return;
   if(b.hasAttribute('data-proj')){ libProj=b.getAttribute('data-proj')||null; libEdit=null; renderSaved(); return }
   var a=b.getAttribute('data-act');
-  if(a==='sort'){ libSortDir=libSortDir==='old'?'new':'old'; try{localStorage.setItem('bureau.libSort',libSortDir)}catch(x){} renderSaved() }
-  else if(a==='newproj'){ libEdit={mode:'new'}; refreshBar(); focusLibIn() }
+  if(a==='newproj'){ libEdit={mode:'new'}; refreshBar(); focusLibIn() }
   else if(a==='rename'){ libEdit={mode:'rename',id:libProj}; refreshBar(); focusLibIn() }
   else if(a==='cancel'){ libEdit=null; refreshBar() }
   else if(a==='export'){ libExport(libProj) }
