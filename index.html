@@ -145,7 +145,8 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lib-bar{display:flex;flex-direction:column;gap:16px}
 .lib-row{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .lib-projects{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pill.pill-new{border-style:dashed}
+.pill.pill-new{border-style:dashed;display:inline-flex;align-items:center;gap:9px;font-family:var(--font-body);font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;padding:8px 14px 8px 11px}   /* create a project: dashed, big plus, lowercase Owners; the projects sit to its right */
+.pill.pill-new svg{flex:none}
 .lib-link{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;border-bottom:.5px solid var(--border);padding-bottom:2px;white-space:nowrap;line-height:1.4}
 .lib-tools{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
 .lib-form,.lp-new{display:flex;gap:12px;align-items:center}
@@ -1587,8 +1588,8 @@ function barInner(){
   var mem=isMember(), n=LIB.leads.length, h='<div class="lib-row">', p=libProj?projById(libProj):null;
   if(mem){
     h+='<div class="lib-projects" role="group" aria-label="Projects">'+
-      LIB.projects.map(function(q){return '<button type="button" class="pill" data-proj="'+q.id+'" aria-pressed="'+(p===q)+'">'+esc(q.name)+' ('+q.leads.length+')</button>'}).join('')+
-      (libEdit&&libEdit.mode==='new'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" placeholder="project name" aria-label="Project name"><button type="submit">add</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':'<button type="button" class="pill pill-new" data-act="newproj">+ New project</button>')+'</div>';
+      (libEdit&&libEdit.mode==='new'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" placeholder="project name" aria-label="Project name"><button type="submit">add</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':'<button type="button" class="pill pill-new" data-act="newproj"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" aria-hidden="true"><path d="M8 1.5V14.5M1.5 8H14.5"/></svg>create a project</button>')+
+      LIB.projects.map(function(q){return '<button type="button" class="pill" data-proj="'+q.id+'" aria-pressed="'+(p===q)+'">'+esc(q.name)+' ('+q.leads.length+')</button>'}).join('')+'</div>';
   }
   h+='</div>';
   if(mem&&p){
