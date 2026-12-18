@@ -172,15 +172,13 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lp-empty{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;opacity:.6;margin-bottom:12px}
 .lp-new .lp-in{flex:1;width:auto}
 @media(min-width:1001px){
-  .rows.saved .row .acts{grid-column:4;grid-row:1;align-self:end;justify-self:end}
-  .rows.saved.mem .row{grid-template-columns:minmax(150px,.72fr) 2.2fr minmax(190px,1fr) 96px}   /* members: room for the note, folder and bin icons */
+  .rows.saved .row .acts{grid-column:1;grid-row:1;align-self:end;justify-self:start;margin-left:-3px}   /* note and project icons: bottom left, under the company name; the bin stays on the right */
 }
 @media(max-width:1000px){
-  .row .acts{position:absolute;right:-6px;bottom:29px;gap:0}   /* phone: the icons sit where the bin sat */
-  .row .acts .del{position:static;right:auto;bottom:auto}
+  .row .acts{position:absolute;left:-6px;bottom:29px;gap:0}   /* phone: the note and project icons sit bottom left; the bin stays bottom right */
   .row .nt,.row .pj{width:44px;height:36px}
   .rows.saved.mem .row:not(.hd){padding-bottom:58px!important}   /* members: the icons get their own line under the text */
-  .rows.saved.mem .row .acts{bottom:10px}
+  .rows.saved.mem .row .acts,.rows.saved.mem .row .del{bottom:10px}
 }
 @media(max-width:720px){
   .lib-pop{position:fixed;left:12px;right:12px;top:76px;width:auto}
@@ -1341,7 +1339,7 @@ function filtersHtml(c){
   return a.map(function(v,i){return '<span class="ct">'+esc(v)+(i<a.length-1?',':'')+'</span>'}).join(' ');
 }
 function rowHtml(c,saved){
-  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?'<span class="acts">'+libActs(c.id)+'<span class="del" role="button" tabindex="0" aria-label="Delete from saved" data-cursor-note="delete" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span></span>':'')+'</a>';
+  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?libActs(c.id)+'<span class="del" role="button" tabindex="0" aria-label="Delete from saved" data-cursor-note="delete" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span>':'')+'</a>';
 }
 function renderResults(){
   if(resultsObserver){resultsObserver.disconnect();resultsObserver=null}
@@ -1565,8 +1563,8 @@ var popEl=null,popKind=null,popId=null,popDirty=false;
 function libActs(id){   /* the note and project icons on a saved row (members) */
   if(!isMember()) return '';
   var hn=!!noteGet(id), hp=inProjects(id);
-  return '<span class="pj'+(hp?' on':'')+'" role="button" tabindex="0" aria-label="Add to a project" data-cursor-note="projects" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2V16M1 9H15"/></svg></span>'+
-    '<span class="nt'+(hn?' on':'')+'" role="button" tabindex="0" aria-label="'+(hn?'Edit your note':'Add a note')+'" data-cursor-note="'+(hn?'your note':'add a note')+'" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2" width="13" height="14" rx="2.6"/><path class="ln" d="M4.6 6.2H11.4M4.6 9H11.4M4.6 11.8H11.4"/></svg></span>';
+  return '<span class="acts"><span class="pj'+(hp?' on':'')+'" role="button" tabindex="0" aria-label="Add to a project" data-cursor-note="projects" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2V16M1 9H15"/></svg></span>'+
+    '<span class="nt'+(hn?' on':'')+'" role="button" tabindex="0" aria-label="'+(hn?'Edit your note':'Add a note')+'" data-cursor-note="'+(hn?'your note':'add a note')+'" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2" width="13" height="14" rx="2.6"/><path class="ln" d="M4.6 6.2H11.4M4.6 9H11.4M4.6 11.8H11.4"/></svg></span></span>';
 }
 function barInner(){
   var mem=isMember(), n=LIB.leads.length, h='<div class="lib-row">', p=libProj?projById(libProj):null;
