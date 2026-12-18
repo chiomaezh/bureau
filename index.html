@@ -2517,6 +2517,8 @@ loadSheet(route);
       will-change: transform;
     }
     .sabi-note.is-visible { opacity: 1; }
+    .sabi-note.is-wine { background: rgba(46,0,13,.92); color: #FAFBE3; }   /* note and project icons: deep wine pill, off-white text (delete keeps the pink) */
+    html.sabi-on-dark .sabi-note.is-wine { color: #FAFBE3; }
 
     /* Hide the native cursor only once the custom one is actually running */
     html.sabi-cursor-on, html.sabi-cursor-on * { cursor: none !important; }
@@ -2569,6 +2571,7 @@ loadSheet(route);
       function showNote(t) {
         noteTarget = t;
         note.textContent = t.getAttribute('data-cursor-note');
+        note.classList.toggle('is-wine', !!t.closest('.nt, .pj'));
         note.classList.add('is-visible');
         noteW = note.offsetWidth; noteH = note.offsetHeight;
         queue();
