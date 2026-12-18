@@ -149,6 +149,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .pill.pill-new svg{flex:none}
 .pill.drop-on{background:var(--tint);border-color:var(--text);opacity:1}
 .pill.pill-new .pn-t{opacity:.9}
+@media(max-width:1000px){.lib-projects .pill-new{order:-1;margin-right:100%}}   /* phone: create a project always comes first, on its own line above the projects */
 .lib-link{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;border-bottom:.5px solid var(--border);padding-bottom:2px;white-space:nowrap;line-height:1.4}
 .lib-tools{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
 .lib-form,.lp-new{display:flex;gap:12px;align-items:center}
@@ -198,7 +199,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .pj-in{width:100%;text-align:center;font-family:var(--font-mono);font-weight:300;font-size:14px;letter-spacing:1px;text-transform:uppercase;background:transparent;color:#FAFBE3;border:0;border:0;border-bottom:.5px solid rgba(250,251,227,.9);border-radius:0;outline:0;box-shadow:none;padding:8px 2px}
 .pj-in:focus{border-bottom-color:rgba(250,251,227,.9);outline:0}
 .pj-in::placeholder{color:#FAFBE3;opacity:.4}
-.pj-go{background:#FAFBE3;color:#211D1D;font-weight:500;font-size:13px;text-transform:lowercase;border-radius:8px;padding:8px 22px}
+.pj-go{background:rgba(250,251,227,.8);color:#211D1D;font-weight:500;font-size:13px;text-transform:lowercase;border-radius:8px;padding:8px 22px}
 .pj-go:hover{opacity:.9}
 .pj-list{display:flex;flex-direction:column;margin:0 -8px 20px;max-height:46vh;overflow:auto}
 .pj-row{display:flex;align-items:center;gap:14px;width:calc(100% - 0px);text-align:left;padding:10px 8px;border-radius:10px;color:#FAFBE3}
