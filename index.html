@@ -165,6 +165,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lp-f{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
 .lp-hint{font-family:var(--font-body);font-style:italic;font-weight:300;font-size:13px;letter-spacing:0;text-transform:none;opacity:.5}
 .lp-btns button{font-family:var(--font-mono);text-transform:lowercase}
+.lp-f .lp-hint{flex:1;min-width:0;text-align:center}
 .lp-top{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .lib-pop.dragging .lp-top{cursor:grabbing}
 .lib-pop.dragging{box-shadow:0 8px 22px rgba(33,29,29,.12)}
@@ -1658,7 +1659,7 @@ function noteHtml(id,edit){
   var c=DB[id], has=!!noteGet(id);
   return '<div class="lp-top"><div class="lp-h lp-name">'+esc(c?c.name:'')+'</div><button type="button" class="lp-x" data-pa="x" aria-label="Close"><svg viewBox="0 0 10 10" width="11" height="11" aria-hidden="true"><path d="M1 1 9 9M9 1 1 9" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round"/></svg></button></div>'+
     '<textarea class="lp-ta" rows="5" maxlength="2000" placeholder="add a note" aria-label="Your note"'+(edit?'':' readonly')+'>'+esc(noteGet(id))+'</textarea>'+
-    '<div class="lp-f"><span class="lp-hint" id="lpHint">only you can see this</span><span class="lp-btns">'+(edit&&has?'<button type="button" data-pa="delnote">delete</button>':'')+'<button type="button" data-pa="'+(edit?'save':'edit')+'" id="lpDone">'+(edit?'save':'edit')+'</button></span></div>';
+    '<div class="lp-f"><span class="lp-btns lp-del"><button type="button" data-pa="delnote">delete</button></span><span class="lp-hint" id="lpHint"></span><span class="lp-btns"><button type="button" data-pa="'+(edit?'save':'edit')+'" id="lpDone">'+(edit?'save':'edit')+'</button></span></div>';
 }
 function projPopHtml(id){
   var ps=LIB.projects;
@@ -1701,11 +1702,19 @@ document.addEventListener('click',function(e){
   var act=b.getAttribute('data-pa'), ta=popEl.querySelector('textarea');
   if(act==='edit'){ popEdit=true; popEl.innerHTML=noteHtml(popId,true); var t=popEl.querySelector('textarea'); noteFit(t); if(t){ t.focus(); t.setSelectionRange(t.value.length,t.value.length) } return }
   if(act==='save'){ if(ta){ noteSet(popId,ta.value); popDirty=true } popEdit=false; if(!noteGet(popId)){ closePop(); return } popEl.innerHTML=noteHtml(popId,false); noteFit(popEl.querySelector('textarea')); return }
-  if(act==='delnote'&&ta) ta.value='';
+  if(act==='delnote'){
+    var old=noteGet(popId), nid=popId;
+    if(ta) ta.value='';
+    if(old){   /* a saved note can be brought back for 10 seconds, like a removed lead */
+      noteSet(nid,''); popDirty=true;
+      undoStack.push({undo:function(){noteSet(nid,old)},redo:function(){noteSet(nid,'')},msg:'note restored',gone:'note deleted'}); redoStack=[];
+      closePop(); toast('note deleted — tap to ','undo',doUndo,true,10000); return;
+    }
+  }
   closePop();   /* the x, delete, and clicking elsewhere all close the card */
 });
 /* a note is 40 words at most: anything typed or pasted past that is cut off, and the message sits where "only you can see this" does until there is room again */
-var NOTE_MAX=40, NOTE_ERR='Maximum limit (40 words).', NOTE_HINT='only you can see this';
+var NOTE_MAX=40, NOTE_ERR='Maximum limit (40 words).', NOTE_HINT='';
 function noteWords(v){ return (v.match(/\S+/g)||[]).length }
 function noteCut(v){ var re=/\S+/g,m,i=0; while((m=re.exec(v))){ if(++i===NOTE_MAX) return v.slice(0,m.index+m[0].length) } return v }
 document.addEventListener('input',function(e){
