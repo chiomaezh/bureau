@@ -731,6 +731,15 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 }
 </style>
 <script async src="https://news.google.com/swg/js/v1/publisher.js"></script>
+<!-- Google Analytics (GA4), shared with sabi.london. The site changes pages with the #address, so each change is sent as its own page view. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9ZHK592471"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());
+gtag('config','G-9ZHK592471',{send_page_view:false});
+function gaView(){ gtag('event','page_view',{page_location:location.href,page_path:location.pathname+location.hash,page_title:document.title}) }
+gaView(); window.addEventListener('hashchange',gaView);
+</script>
 </head>
 <body>
 
