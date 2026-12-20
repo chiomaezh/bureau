@@ -181,6 +181,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lib-acc.open .lib-acc-in{visibility:visible;transition-delay:0s}
 .lm-item{display:flex;flex-direction:row-reverse;justify-content:flex-start;align-items:center;gap:10px;width:100%;text-align:right;padding:7px 0;font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--text);transition:opacity .15s}   /* plain list, right-aligned under the FILTER label; the tick sits to the left of the current choice */
 .lm-item:hover{opacity:.6}
+.lm-new span{text-transform:lowercase}
 .lm-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lm-new{flex-direction:row;justify-content:flex-end}.lm-new svg{flex:none}
 .lm-new.limit{opacity:.4}
@@ -193,8 +194,8 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .pill.pill-new.limit:hover{background:transparent;opacity:.35}
 .pj-newrow.limit:hover{background:transparent}
 @media(max-width:1000px){.lib-projects .pill-new{order:-1;flex:none;white-space:nowrap}.lib-projects::after{content:'';order:-1;flex-basis:100%;height:0;margin-bottom:-8px}}   /* phone: create a project always comes first, on its own line above the projects */
-.lib-link{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;border-bottom:.5px solid var(--border);padding-bottom:2px;white-space:nowrap;line-height:1.4}
-.lib-tools{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+.lib-link{font-family:var(--font-body);font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;border-bottom:.5px solid var(--border);padding-bottom:2px;white-space:nowrap;line-height:1.4}
+.lib-tools{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .lib-form,.lp-new{display:flex;gap:12px;align-items:center}
 .lib-in,.lp-in{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1px;text-transform:uppercase;background:transparent;color:var(--text);border:0;border-bottom:.5px solid var(--border);border-radius:0;padding:6px 2px;min-width:0;width:200px;outline:0}
 .lib-in:focus,.lp-in:focus{border-bottom-color:var(--text)}
@@ -1685,13 +1686,13 @@ function barInner(){
     h+='<div class="lib-acc'+(libMenu?' open':'')+'" id="libAcc"><div class="lib-acc-in" role="menu">'+
         '<button type="button" class="lm-item" role="menuitemradio" aria-checked="'+(!p)+'" data-proj=""><span>all leads ('+n+')</span>'+(!p?LB_TICK:'')+'</button>'+
         LIB.projects.map(function(q){return '<button type="button" class="lm-item lm-proj" role="menuitemradio" aria-checked="'+(p===q)+'" data-proj="'+q.id+'"><span>'+esc(q.name)+' ('+q.leads.length+')</span>'+(p===q?LB_TICK:'')+'</button>'}).join('')+
-        '<button type="button" class="lm-item lm-new'+(lim?' limit':'')+'" role="menuitem" data-act="newproj">'+PJ_PLUS+'<span>create a project</span></button>'+
+        '<button type="button" class="lm-item lm-new'+(lim?' limit':'')+'" role="menuitem" data-act="newproj">'+PJ_PLUS+'<span>create a new project</span></button>'+
       '</div></div>';
     if(p) h+='<div class="lib-cur">'+esc(p.name)+'</div>';
   }
   if(mem&&p){
     h+='<div class="lib-tools">'+(libEdit&&libEdit.mode==='rename'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" value="'+esc(p.name)+'" aria-label="Project name"><button type="submit">save</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':
-      '<button type="button" class="lib-link" data-act="export">Export CSV</button><button type="button" class="lib-link" data-act="rename">Rename</button><button type="button" class="lib-link" data-act="delproj">Delete project</button>')+'</div>';
+      '<button type="button" class="lib-link" data-act="rename">rename</button><button type="button" class="lib-link" data-act="export">export csv</button><button type="button" class="lib-link" data-act="delproj">delete project</button>')+'</div>';
   }
   return h;
 }
