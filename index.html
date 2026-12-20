@@ -163,6 +163,21 @@ body.is-search main,body.is-search .view.on{min-height:0}
 /* ── Library: projects, notes, sorting, export ── */
 .lib-bar{display:flex;flex-direction:column;gap:16px}
 .lib-row{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.lib-cur{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1px;text-transform:uppercase;align-self:center;min-width:0;overflow-wrap:anywhere}
+.lib-filter{position:relative;margin-left:auto;flex:none}
+.lib-fbtn{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-body);font-weight:400;font-size:14px;text-transform:lowercase;border:.5px solid var(--border);border-radius:6px;padding:8px 12px 8px 14px;color:var(--text);transition:background .15s}
+.lib-fbtn:hover{background:var(--tint)}
+.lib-fbtn[data-on]{background:var(--text);color:var(--bg)}
+.lib-fbtn svg{transition:transform .2s}.lib-fbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.lib-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:250px;max-width:calc(100vw - 32px);background:#211D1D;color:#FAFBE3;border-radius:12px;padding:6px;box-shadow:0 6px 20px rgba(33,29,29,.18)}
+.lm-item{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;text-align:left;padding:10px 12px;border-radius:8px;font-family:var(--font-body);font-weight:400;font-size:14px;text-transform:lowercase;color:#FAFBE3}
+.lm-item:hover{background:rgba(250,251,227,.1)}
+.lm-item[aria-checked=true]{background:rgba(250,251,227,.06)}
+.lm-proj{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+.lm-proj span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-sep{height:.5px;background:rgba(250,251,227,.2);margin:6px 8px}
+.lm-new{justify-content:flex-start;gap:10px}.lm-new svg{flex:none}
+.lm-new.limit{opacity:.4}
 .lib-projects{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pill.pill-new{border-style:dashed;display:inline-flex;align-items:center;gap:9px;font-family:var(--font-body);font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;padding:8px 14px 8px 11px}   /* create a project: dashed, big plus, lowercase Owners; the projects sit to its right */
 .pill.pill-new svg{flex:none}
@@ -1426,7 +1441,7 @@ function filtersHtml(c){
   return a.map(function(v,i){return '<span class="ct">'+esc(v)+(i<a.length-1?',':'')+'</span>'}).join(' ');
 }
 function rowHtml(c,saved){
-  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+(saved===true&&isMember()?' draggable="true" data-lid="'+c.id+'"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?libActs(c.id)+'<span class="del" role="button" tabindex="0" aria-label="Delete from saved" data-cursor-note="delete" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span>':'')+'</a>';
+  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?libActs(c.id)+'<span class="del" role="button" tabindex="0" aria-label="Delete from saved" data-cursor-note="delete" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span>':'')+'</a>';
 }
 function renderResults(){
   if(resultsObserver){resultsObserver.disconnect();resultsObserver=null}
@@ -1653,12 +1668,21 @@ function libActs(id){   /* the note and project icons on a saved row (members) *
   return '<span class="acts"><span class="pj'+(hp?' on':'')+'" role="button" tabindex="0" aria-label="Add to a project" data-cursor-note="add to project" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2V16M1 9H15"/></svg></span>'+
     '<span class="nt'+(hn?' on':'')+'" role="button" tabindex="0" aria-label="'+(hn?'Edit your note':'Add a note')+'" data-cursor-note="'+(hn?'view note':'add a note')+'" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2" width="13" height="14" rx="2.6"/><path class="ln" d="M4.6 6.2H11.4M4.6 9H11.4M4.6 11.8H11.4"/></svg></span></span>';
 }
+var libMenu=false;
+var LB_CHEV='<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2 6 8 10 4.2"/></svg>';
+var LB_TICK='<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 6.4 4.9 8.9 9.6 3.4"/></svg>';
 function barInner(){
   var mem=isMember(), n=LIB.leads.length, h='<div class="lib-row">', p=libProj?projById(libProj):null;
   if(mem){
-    h+='<div class="lib-projects" role="group" aria-label="Projects">'+
-      (libEdit&&libEdit.mode==='new'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" placeholder="project name" aria-label="Project name"><button type="submit">add</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':'<button type="button" class="pill pill-new'+(LIB.projects.length>=CONFIG.MAX_PROJECTS?' limit':'')+'" data-act="newproj" aria-disabled="'+(LIB.projects.length>=CONFIG.MAX_PROJECTS)+'"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" aria-hidden="true"><path d="M8 1V15M1 8H15"/></svg><span class="pn-t">create a project</span></button>')+
-      LIB.projects.map(function(q){return '<button type="button" class="pill" data-proj="'+q.id+'" aria-pressed="'+(p===q)+'">'+esc(q.name)+(/^untitled project( \d+)?$/i.test(q.name)?' ('+q.leads.length+')':'')+'</button>'}).join('')+'</div>';
+    var lim=LIB.projects.length>=CONFIG.MAX_PROJECTS;
+    h+='<span class="lib-cur">'+(p?esc(p.name):'')+'</span>'+
+      '<div class="lib-filter"><button type="button" class="lib-fbtn" data-act="filter" aria-haspopup="menu" aria-expanded="'+libMenu+'"'+(p?' data-on="1"':'')+'>filter'+LB_CHEV+'</button>'+
+      (libMenu?'<div class="lib-menu" role="menu">'+
+        '<button type="button" class="lm-item" role="menuitemradio" aria-checked="'+(!p)+'" data-proj="">all leads'+(!p?LB_TICK:'')+'</button>'+
+        LIB.projects.map(function(q){return '<button type="button" class="lm-item lm-proj" role="menuitemradio" aria-checked="'+(p===q)+'" data-proj="'+q.id+'"><span>'+esc(q.name)+'</span>'+(p===q?LB_TICK:'')+'</button>'}).join('')+
+        '<div class="lm-sep"></div>'+
+        '<button type="button" class="lm-item lm-new'+(lim?' limit':'')+'" role="menuitem" data-act="newproj">'+PJ_PLUS+'create a project</button></div>':'')+
+      '</div>';
   }
   h+='</div>';
   if(mem&&p){
@@ -1683,11 +1707,14 @@ function renderSaved(){
 }
 
 /* the project bar */
+document.addEventListener('pointerdown',function(e){ if(libMenu&&!(e.target.closest&&e.target.closest('.lib-filter'))){ libMenu=false; refreshBar() } });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&libMenu&&!pjEl){ libMenu=false; refreshBar() } });
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('#savedBox [data-proj],#savedBox [data-act]'); if(!b) return;
-  if(b.hasAttribute('data-proj')){ var pv=b.getAttribute('data-proj')||null; libProj=(pv===libProj)?null:pv; libEdit=null; renderSaved(); return }
+  if(b.hasAttribute('data-proj')){ libProj=b.getAttribute('data-proj')||null; libEdit=null; libMenu=false; renderSaved(); return }
   var a=b.getAttribute('data-act');
-  if(a==='newproj'){ if(LIB.projects.length>=CONFIG.MAX_PROJECTS){ toast('you can have up to '+CONFIG.MAX_PROJECTS+' projects',null,null,false,4000) } else openProjLb(null) }
+  if(a==='filter'){ libMenu=!libMenu; refreshBar(); return }
+  if(a==='newproj'){ libMenu=false; refreshBar(); if(LIB.projects.length>=CONFIG.MAX_PROJECTS){ toast('you can have up to '+CONFIG.MAX_PROJECTS+' projects',null,null,false,4000) } else openProjLb(null) }
   else if(a==='rename'){ libEdit={mode:'rename',id:libProj}; refreshBar(); focusLibIn() }
   else if(a==='cancel'){ libEdit=null; refreshBar() }
   else if(a==='export'){ libExport(libProj) }
