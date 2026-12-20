@@ -183,7 +183,6 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .row .nt,.row .pj{width:22px;height:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text)}
 .row .nt.on .ln{stroke:var(--bg)}
 .row .nt.on svg rect{fill:var(--text)}
-.row .pj.on svg path{stroke-width:1.9}
 @media(hover:hover){.row .nt,.row .pj{opacity:.6;transition:opacity .15s}.row .nt:hover,.row .pj:hover,.row .nt.on,.row .pj.on{opacity:1}}
 .lib-pop{position:absolute;z-index:70;width:300px;background:var(--bg);color:var(--text);border:.5px solid var(--border);border-radius:10px;padding:16px;box-shadow:0 5px 15px rgba(33,29,29,.09)}
 .lp-h{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;opacity:.7;margin-bottom:10px;line-height:1.4}
@@ -838,7 +837,7 @@ gaView(); window.addEventListener('hashchange',gaView);
   </div>
   <div class="lb-foot">
     <div>
-      <p>+bureau is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling</p>
+      <p>+bureau is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling.</p>
       <p class="c">© 2026 SABI LDN</p>
     </div>
   </div>
@@ -908,7 +907,7 @@ gaView(); window.addEventListener('hashchange',gaView);
   </div>
   <div class="lb-foot">
     <div>
-      <p>+bureau is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling</p>
+      <p>+bureau is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling.</p>
       <p class="c">© 2026 SABI LDN</p>
     </div>
   </div>
@@ -1531,7 +1530,7 @@ function printSheetHtml(c){
   }).join('');
   return '<div class="ps-main"><h1 class="ps-name">'+esc(c.name)+'</h1><p class="ps-desc">'+esc(c.desc)+'</p>'+(rows?'<dl class="ps-dl">'+rows+'</dl>':'')+'</div>'+
     (sim?'<div class="ps-similar"><span class="ps-title">Similar leads</span><div class="ps-sim">'+sim+'</div></div>':'')+
-    '<div class="ps-foot"><p><a href="https://bureau.sabi.london" style="text-decoration:none">+bureau</a> is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling</p><p class="c">© 2026 SABI LDN</p></div>';
+    '<div class="ps-foot"><p><a href="https://bureau.sabi.london" style="text-decoration:none">+bureau</a> is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling.</p><p class="c">© 2026 SABI LDN</p></div>';
 }
 /* PDF: the page draws the A4 sheet off-screen with the site's own fonts, turns it into an image, and saves it as a PDF with the links laid over it.
    Two small libraries (html2canvas, jsPDF) are loaded from cdnjs the first time a lead page is opened. If anything fails, the browser's Print dialog opens instead. */
