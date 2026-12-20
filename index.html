@@ -253,32 +253,32 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lp-new .lp-in{flex:1;width:auto}
 /* project lightbox: add a lead to projects, or make a project. A card, not a full-screen takeover */
 .pj-lb{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(33,29,29,.4)}
-.pj-card{position:relative;width:min(380px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#211D1D;color:#FAFBE3;border-radius:18px;padding:30px 24px 26px;font-family:var(--font-body);box-shadow:0 12px 36px rgba(33,29,29,.25)}
-.pj-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:none;color:#FAFBE3}   /* just the x, no square behind it */
+.pj-card{position:relative;width:min(380px,100%);max-height:calc(100vh - 32px);overflow:auto;background:rgba(183,184,168,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#211D1D;border-radius:18px;padding:30px 24px 26px;font-family:var(--font-body);box-shadow:0 12px 36px rgba(33,29,29,.18)}
+.pj-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:none;color:#211D1D}   /* just the x, no square behind it */
 .pj-x:hover{opacity:.7}
 .pj-t{font-family:var(--font-mono);font-weight:300;letter-spacing:1px;text-transform:lowercase;font-size:16px;line-height:1.3;text-align:center;margin:6px 0 20px;padding:0 30px}
 .pj-t.pj-t-n{margin-bottom:0}
 .pj-form{display:flex;flex-direction:column;align-items:center;gap:26px;padding:16px 0 6px}
-.pj-in{width:100%;text-align:center;font-family:var(--font-mono);font-weight:300;font-size:14px;letter-spacing:1px;text-transform:uppercase;background:transparent;color:#FAFBE3;border:0;border:0;border-bottom:.5px solid rgba(250,251,227,.9);border-radius:0;outline:0;box-shadow:none;padding:8px 2px}
+.pj-in{width:100%;text-align:center;font-family:var(--font-mono);font-weight:300;font-size:14px;letter-spacing:1px;text-transform:uppercase;background:transparent;color:#211D1D;border:0;border:0;border-bottom:.5px solid rgba(33,29,29,.9);border-radius:0;outline:0;box-shadow:none;padding:8px 2px}
 @media(max-width:1000px){.pj-in{font-size:16px}}   /* phone: 16px stops iPhones zooming the page in when the field is focused (that zoom is what made this box look wider) */
 .pj-card,.pj-t{-webkit-text-size-adjust:100%}
-.pj-in:focus{border-bottom-color:rgba(250,251,227,.9);outline:0}
-.pj-in::placeholder{color:#FAFBE3;opacity:.4}
-.pj-go,.pj-done{background:rgba(250,251,227,.8);color:#211D1D;font-weight:400;font-size:13px;line-height:1.2;text-transform:lowercase;border-radius:8px;padding:8px 14px}   /* snug round-cornered pill, like the see results button */
+.pj-in:focus{border-bottom-color:rgba(33,29,29,.9);outline:0}
+.pj-in::placeholder{color:#211D1D;opacity:.4}
+.pj-go,.pj-done{background:rgba(33,29,29,.8);color:#FAFBE3;font-weight:400;font-size:13px;line-height:1.2;text-transform:lowercase;border-radius:8px;padding:8px 14px}   /* snug round-cornered pill, like the see results button */
 .pj-done{display:block;margin:0 auto}
 .pj-go:hover,.pj-done:hover{opacity:.9}
 .drag-pill{position:fixed;top:-300px;left:-300px;z-index:-1;font-family:var(--font-body);font-weight:500;font-size:13px;letter-spacing:.2px;color:#211D1D;background:#B7B8A8;border-radius:5px;padding:5px 10px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}   /* the pill that follows the cursor while a lead is dragged */
 .pj-list{display:flex;flex-direction:column;margin:0 -8px 14px;max-height:46vh;overflow:auto}
-.pj-row{display:flex;align-items:center;gap:14px;width:calc(100% - 0px);text-align:left;padding:10px 8px;border-radius:10px;color:#FAFBE3}
-.pj-row:hover{background:rgba(250,251,227,.08)}
+.pj-row{display:flex;align-items:center;gap:14px;width:calc(100% - 0px);text-align:left;padding:10px 8px;border-radius:10px;color:#211D1D}
+.pj-row:hover{background:rgba(33,29,29,.08)}
 .pj-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .pj-rn{font-family:var(--font-mono);font-weight:300;font-size:12.5px;letter-spacing:1px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pj-rc{font-weight:300;font-size:13px;opacity:.55}
-.pj-ck{flex:none;width:24px;height:24px;border-radius:6px;border:1px solid rgba(250,251,227,.5);display:flex;align-items:center;justify-content:center}
-.pj-row[aria-pressed=true] .pj-ck{background:#FAFBE3;border-color:#FAFBE3;color:#211D1D}
+.pj-ck{flex:none;width:24px;height:24px;border-radius:6px;border:1px solid rgba(33,29,29,.5);display:flex;align-items:center;justify-content:center}
+.pj-row[aria-pressed=true] .pj-ck{background:#211D1D;border-color:#211D1D;color:#FAFBE3}
 .pj-ck svg{display:none}.pj-row[aria-pressed=true] .pj-ck svg{display:block}
-.pj-newrow{display:inline-flex;align-items:center;gap:9px;width:auto;border:1px dashed rgba(250,251,227,.5);border-radius:6px;margin:0 0 20px;padding:8px 14px 8px 11px;font-family:var(--font-body);font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;color:#FAFBE3}   /* owners text, same format as the undo pill */
-.pj-newrow:hover{background:rgba(250,251,227,.08)}
+.pj-newrow{display:inline-flex;align-items:center;gap:9px;width:auto;border:1px dashed rgba(33,29,29,.5);border-radius:6px;margin:0 0 20px;padding:8px 14px 8px 11px;font-family:var(--font-body);font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;color:#211D1D}   /* owners text, same format as the undo pill */
+.pj-newrow:hover{background:rgba(33,29,29,.08)}
 .pj-newrow svg{flex:none}
 .pj-newrow span{opacity:.9}
 .pj-wrap{display:flex}
