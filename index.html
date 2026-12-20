@@ -159,6 +159,9 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .rows.inproj .row .del{display:none}   /* inside a project the bin is hidden, so it can't be mistaken for taking a lead out of the project */
 .rows .row.hd{font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase;opacity:.6;padding-top:12px;padding-bottom:12px;pointer-events:none}
 #sentinel{height:1px}
+.sv-empty{flex:1;display:grid;grid-template-rows:1fr auto 1fr;margin:-28px 0 -32px;min-height:0}   /* spans from the bottom of the heading (and project bar) to the footer line; equal 1fr rows above and below centre the message exactly */
+.sv-empty .empty{grid-row:2;padding:0;margin:0}
+.sv-empty .saved-note{grid-row:3;align-self:end;margin:0 0 32px}
 .empty{font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:60px 0;text-align:center}
 
 /* ── Library: projects, notes, sorting, export ── */
@@ -1725,10 +1728,12 @@ function renderSaved(){
   if(a.length) body='<div class="rows saved'+(mem?' mem':'')+(libProj?' inproj':'')+'"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c,true)}).join('')+'</div>';
   else if(n&&libProj) body='<p class="empty">This project is empty.<br>Add some leads to get started.</p>';
   else body='<p class="empty">Your library is empty</p>';
+  svNote=svNoteHtml();
   $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span>'+(n&&!mem?'<button type="button" class="sv-filter sv-locked" data-act="locked" aria-disabled="true" data-cursor-note="member feature">'+LB_LOCK+'<span class="sv-ft">Filter</span><span class="sv-ic">'+LB_ICON+'</span></button>':n?'<button type="button" class="sv-filter" data-act="filter" aria-haspopup="menu" aria-controls="libAcc" aria-expanded="'+libMenu+'"><span class="sv-ft">Filter</span><span class="sv-ic">'+LB_ICON+(mem&&libProj&&projById(libProj)?'<i class="sv-dot" aria-hidden="true"></i>':'')+'</span></button>':'<span>('+n+'/'+cap+')</span>')+'</h1></div>'+
-    (n&&mem?'<div class="lib-bar'+(libMenu?' acc-open':'')+'" id="libBar">'+barInner()+'</div>':'')+body+
-    ((window.bureauUser||(window.bureauAuth&&!window.bureauAuthKnown))?'':'<p class="saved-note">Your saved leads live on this device only, and clear at 00:00 on Sundays. <br class="br-desk">To keep your library, <a href="#/" class="saved-login">create an account</a> or <a href="#/" class="saved-login">log in</a>.</p>');   /* only for visitors who are not logged in */
+    (n&&mem?'<div class="lib-bar'+(libMenu?' acc-open':'')+'" id="libBar">'+barInner()+'</div>':'')+(a.length?body+svNote:'<div class="sv-empty">'+body+svNote+'</div>');   /* the empty messages sit exactly half way between the heading and the footer line */
 }
+var svNote='';
+function svNoteHtml(){ return ((window.bureauUser||(window.bureauAuth&&!window.bureauAuthKnown))?'':'<p class="saved-note">Your saved leads live on this device only, and clear at 00:00 on Sundays. <br class="br-desk">To keep your library, <a href="#/" class="saved-login">create an account</a> or <a href="#/" class="saved-login">log in</a>.</p>') }   /* only for visitors who are not logged in */
 
 /* the project bar */
 function optsSet(on){ libOpts=!!on; var o=$('libOpts'), b=document.querySelector('.lib-more'); if(o) o.classList.toggle('open',libOpts||!!(libEdit&&libEdit.mode==='rename')); if(b) b.setAttribute('aria-expanded',libOpts) }
