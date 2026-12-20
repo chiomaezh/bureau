@@ -196,7 +196,10 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lm-item:hover{opacity:.6}
 .lm-new span{text-transform:lowercase}
 .lm-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lm-new{flex-direction:row;justify-content:flex-end;padding-top:17.5px}.lm-new svg{flex:none}
+.lm-new{flex-direction:row;justify-content:flex-end;padding-top:26.25px}
+.lm-item:first-child{padding-bottom:14px}   /* double the space under 'all leads' */
+.lm-tip{position:fixed;z-index:120;pointer-events:none;font-family:var(--font-mono);font-weight:300;font-size:11px;line-height:1.3;letter-spacing:.02em;padding:5px 10px;border-radius:999px;background:rgba(46,0,13,.92);color:#FAFBE3;white-space:nowrap}
+.lm-lock{cursor:default}.lm-lock.tap{opacity:.6}.lm-new svg{flex:none}
 .lm-new.limit{opacity:.4}
 .lib-projects{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pill.pill-new{border-style:dashed;display:inline-flex;align-items:center;gap:9px;font-family:var(--font-body);font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;padding:8px 14px 8px 11px}   /* create a project: dashed, big plus, lowercase Owners; the projects sit to its right */
@@ -1692,9 +1695,16 @@ var libMenu=false, libOpts=false;
 var LB_DOTS='<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="13" cy="8" r="1.25"/></svg>';
 var LB_ICON='<svg viewBox="0 0 20 20" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 5H17M6 10H14M8.5 15H11.5"/></svg>';
 var LB_CHEV='<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2 6 8 10 4.2"/></svg>';
+var LB_LOCK='<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
 var LB_TICK='<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 6.4 4.9 8.9 9.6 3.4"/></svg>';
 function barInner(){
-  var mem=isMember(), n=LIB.leads.length, h='', p=libProj?projById(libProj):null;
+  var mem=isMember(), n=LIB.leads.length, h='', p=(mem&&libProj)?projById(libProj):null;
+  if(!mem){
+    h+='<div class="lib-acc'+(libMenu?' open':'')+'" id="libAcc"><div class="lib-acc-in" role="menu">'+
+        '<button type="button" class="lm-item" role="menuitemradio" aria-checked="true" data-proj=""><span>all leads ('+n+')</span>'+LB_TICK+'</button>'+
+        '<button type="button" class="lm-item lm-new lm-lock" role="menuitem" aria-disabled="true" data-act="locked" data-cursor-note="member feature">'+LB_LOCK+PJ_PLUS+'<span>create a new project</span></button>'+
+      '</div></div>';
+  }
   if(mem){
     var lim=LIB.projects.length>=CONFIG.MAX_PROJECTS;
     h+='<div class="lib-acc'+(libMenu?' open':'')+'" id="libAcc"><div class="lib-acc-in" role="menu">'+
@@ -1720,8 +1730,8 @@ function renderSaved(){
   if(a.length) body='<div class="rows saved'+(mem?' mem':'')+(libProj?' inproj':'')+'"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c,true)}).join('')+'</div>';
   else if(n&&libProj) body='<p class="empty">This project is empty. Add some leads to get started.</p>';
   else body='<p class="empty">Your library is empty</p>';
-  $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span>'+(mem&&n?'<button type="button" class="sv-filter" data-act="filter" aria-haspopup="menu" aria-controls="libAcc" aria-expanded="'+libMenu+'"><span class="sv-ft">Filter</span><span class="sv-ic">'+LB_ICON+(libProj&&projById(libProj)?'<i class="sv-dot" aria-hidden="true"></i>':'')+'</span></button>':'<span>('+n+'/'+cap+')</span>')+'</h1></div>'+
-    (n&&mem?'<div class="lib-bar'+(libMenu?' acc-open':'')+'" id="libBar">'+barInner()+'</div>':'')+body+
+  $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span>'+(n?'<button type="button" class="sv-filter" data-act="filter" aria-haspopup="menu" aria-controls="libAcc" aria-expanded="'+libMenu+'"><span class="sv-ft">Filter</span><span class="sv-ic">'+LB_ICON+(mem&&libProj&&projById(libProj)?'<i class="sv-dot" aria-hidden="true"></i>':'')+'</span></button>':'<span>('+n+'/'+cap+')</span>')+'</h1></div>'+
+    (n?'<div class="lib-bar'+(libMenu?' acc-open':'')+'" id="libBar">'+barInner()+'</div>':'')+body+
     ((window.bureauUser||(window.bureauAuth&&!window.bureauAuthKnown))?'':'<p class="saved-note">Your saved leads live on this device only, and clear at 00:00 on Sundays. <br class="br-desk">To keep your library, <a href="#/" class="saved-login">create an account</a> or <a href="#/" class="saved-login">log in</a>.</p>');   /* only for visitors who are not logged in */
 }
 
@@ -1737,6 +1747,7 @@ document.addEventListener('click',function(e){
   var a=b.getAttribute('data-act');
   if(a==='filter'){ accSet(!libMenu); return }
   if(a==='more'){ optsSet(!libOpts); return }
+  if(a==='locked'){ lockTip(b); return }
   if(a==='newproj'){ accSet(false); if(LIB.projects.length>=CONFIG.MAX_PROJECTS){ toast('you can have up to '+CONFIG.MAX_PROJECTS+' projects',null,null,false,4000) } else openProjLb(null) }
   else if(a==='rename'){ openProjLb(null,libProj) }
   else if(a==='cancel'){ libEdit=null; refreshBar() }
@@ -1747,6 +1758,18 @@ document.addEventListener('click',function(e){
     renderSaved();toast('project deleted — tap to ','undo',doUndo,true);
   }
 });
+var lockT=null, lockTip_el=null;
+function lockTip(b){   /* non-members: tapping the locked row dims it and shows a 'member feature' pill (the mouse cursor shows its own on hover) */
+  b.classList.add('tap'); clearTimeout(lockT);
+  if(!document.documentElement.classList.contains('sabi-cursor-on')){
+    if(lockTip_el) lockTip_el.remove();
+    var t=lockTip_el=document.createElement('div'); t.className='lm-tip'; t.textContent='member feature'; document.body.appendChild(t);
+    var r=b.getBoundingClientRect(), w=t.offsetWidth, hh=t.offsetHeight, left=Math.max(8,Math.min(r.left-w-8,window.innerWidth-w-8));
+    if(r.left-w-8<8) left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8));
+    t.style.left=left+'px'; t.style.top=Math.max(8,r.top+(r.height-hh)/2-(r.left-w-8<8?hh+8:0))+'px';
+  }
+  lockT=setTimeout(function(){ b.classList.remove('tap'); if(lockTip_el){ lockTip_el.remove(); lockTip_el=null } },1800);
+}
 document.addEventListener('submit',function(e){
   var f=e.target; if(!f||!f.matches) return;
   if(f.matches('.lib-form')){
@@ -2830,7 +2853,7 @@ loadSheet(route);
       function showNote(t) {
         noteTarget = t;
         note.textContent = t.getAttribute('data-cursor-note');
-        note.classList.toggle('is-wine', !!t.closest('.nt, .pj'));
+        note.classList.toggle('is-wine', !!t.closest('.nt, .pj, .lm-lock'));
         note.classList.add('is-visible');
         noteW = note.offsetWidth; noteH = note.offsetHeight;
         queue();
