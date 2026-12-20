@@ -175,7 +175,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lib-opts.open{grid-template-rows:1fr;margin-top:0}
 .lib-opts-in{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .25s}
 .lib-opts.open .lib-opts-in{visibility:visible;transition-delay:0s}
-.lib-cur{color:var(--text);opacity:1;font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1px;text-transform:uppercase;align-self:flex-start;min-width:0;overflow-wrap:anywhere}
+.lib-cur{color:var(--text);opacity:1;font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1px;text-transform:uppercase;align-self:center;min-width:0;overflow-wrap:anywhere;line-height:24px}
 .lib-filter{position:relative;margin-left:auto;flex:none}
 .lib-fbtn{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-body);font-weight:400;font-size:14px;text-transform:lowercase;border:.5px solid var(--border);border-radius:6px;padding:8px 12px 8px 14px;color:var(--text);transition:background .15s}
 .lib-fbtn:hover{background:var(--tint)}
@@ -196,7 +196,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lm-item:hover{opacity:.6}
 .lm-new span{text-transform:lowercase}
 .lm-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lm-new{flex-direction:row;justify-content:flex-end}.lm-new svg{flex:none}
+.lm-new{flex-direction:row;justify-content:flex-end;padding-top:17.5px}.lm-new svg{flex:none}
 .lm-new.limit{opacity:.4}
 .lib-projects{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pill.pill-new{border-style:dashed;display:inline-flex;align-items:center;gap:9px;font-family:var(--font-body);font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;padding:8px 14px 8px 11px}   /* create a project: dashed, big plus, lowercase Owners; the projects sit to its right */
@@ -1738,7 +1738,7 @@ document.addEventListener('click',function(e){
   if(a==='filter'){ accSet(!libMenu); return }
   if(a==='more'){ optsSet(!libOpts); return }
   if(a==='newproj'){ accSet(false); if(LIB.projects.length>=CONFIG.MAX_PROJECTS){ toast('you can have up to '+CONFIG.MAX_PROJECTS+' projects',null,null,false,4000) } else openProjLb(null) }
-  else if(a==='rename'){ libEdit={mode:'rename',id:libProj}; refreshBar(); focusLibIn() }
+  else if(a==='rename'){ openProjLb(null,libProj) }
   else if(a==='cancel'){ libEdit=null; refreshBar() }
   else if(a==='export'){ libExport(libProj) }
   else if(a==='delproj'){ libOpts=false;
@@ -1818,7 +1818,7 @@ var PJ_CK='<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="c
 function pjBody(){
   var st=pjSt, h='<button type="button" class="pj-x" data-pj-close aria-label="Close">'+PJ_X+'</button>';
   if(st.view==='name'){
-    return h+'<h2 class="pj-t pj-t-n">name your project</h2><form class="pj-form" autocomplete="off"><input class="pj-in" type="text" maxlength="40" placeholder="UNTITLED PROJECT" aria-label="Project name"><button type="submit" class="pj-go">create</button></form>';
+    return h+'<h2 class="pj-t pj-t-n">'+(st.ren?'rename project':'name your project')+'</h2><form class="pj-form" autocomplete="off"><input class="pj-in" type="text" maxlength="40" placeholder="UNTITLED PROJECT" aria-label="Project name"><button type="submit" class="pj-go">'+(st.ren?'save':'create')+'</button></form>';
   }
   var ps=LIB.projects;
   h+='<h2 class="pj-t">add to project</h2><div class="pj-wrap"><button type="button" class="pj-newrow'+(LIB.projects.length>=CONFIG.MAX_PROJECTS?' limit':'')+'" data-pj-new>'+PJ_PLUS+'<span>create a project</span></button></div>';
@@ -1826,12 +1826,12 @@ function pjBody(){
     return '<button type="button" class="pj-row" data-pj-pick="'+p.id+'" aria-pressed="'+on+'"><span class="pj-rt"><span class="pj-rn">'+esc(p.name)+'</span><span class="pj-rc">'+p.leads.length+(p.leads.length===1?' lead':' leads')+'</span></span><span class="pj-ck">'+PJ_CK+'</span></button>'}).join('')+'</div>':'<p class="pj-empty">no projects yet</p>';
   return h+'<button type="button" class="pj-done" data-pj-close>done</button>';
 }
-function pjDraw(){ if(!pjEl) return; pjEl.firstChild.innerHTML=pjBody(); var i=pjEl.querySelector('.pj-in'); if(i) i.focus() }
-function openProjLb(id){   /* id: a lead (add it to projects), or null (just make a project) */
+function pjDraw(){ if(!pjEl) return; pjEl.firstChild.innerHTML=pjBody(); var i=pjEl.querySelector('.pj-in'); if(i){ if(pjSt.ren){ var rp=projById(pjSt.ren); if(rp) i.value=rp.name } i.focus(); if(pjSt.ren) i.select() } }
+function openProjLb(id,ren){   /* id: a lead (add it to projects), or null (just make a project) */
   closePop(); pjClose(true);
-  pjSt={id:id,view:id==null?'name':'list'}; pjDirty=false;
+  pjSt={id:id,ren:ren||null,view:(id==null||ren)?'name':'list'}; pjDirty=false;
   pjEl=document.createElement('div'); pjEl.className='pj-lb';
-  pjEl.innerHTML='<div class="pj-card" role="dialog" aria-modal="true" aria-label="'+(id==null?'Create a project':'Add to project')+'"></div>';
+  pjEl.innerHTML='<div class="pj-card" role="dialog" aria-modal="true" aria-label="'+(ren?'Rename project':id==null?'Create a project':'Add to project')+'"></div>';
   document.body.appendChild(pjEl); pjDraw();
 }
 function pjClose(silent){
@@ -1850,6 +1850,11 @@ document.addEventListener('click',function(e){
 document.addEventListener('submit',function(e){
   var f=e.target; if(!pjEl||!f||!f.matches||!f.matches('.pj-form')) return;
   e.preventDefault();
+  if(pjSt.ren){
+    var nv=projClean(f.querySelector('input').value);
+    if(nv){ var rr=projRename(pjSt.ren,nv); if(rr===false){ toast('you already have a project with that name',null,null,false,4000); return } pjDirty=true }
+    pjClose(); return;
+  }
   var p=projAdd(pjNewName(f.querySelector('input').value));
   if(p===false){ toast('you can have up to '+CONFIG.MAX_PROJECTS+' projects',null,null,false,4000); return }
   if(!p) return;
