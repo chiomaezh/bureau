@@ -140,6 +140,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .back.back-top{display:none}
 .sv-title{display:flex;justify-content:space-between;align-items:baseline}
 .r-title{font-weight:400;font-size:clamp(15px,calc(3vw - 6px),19px);letter-spacing:2px;text-transform:uppercase;line-height:1.1;margin-top:20px}
+@media(min-width:1001px){.r-title{font-size:17px}}   /* PC: 2px smaller (was 19px); the filter icon is 1.15em so it scales with it */
 .rows{border-top:.5px solid var(--border)}
 .row{display:grid;grid-template-columns:minmax(150px,1fr) 2.2fr minmax(240px,1.6fr) minmax(190px,1fr) 44px;gap:var(--gutter);align-items:baseline;padding:18px 8px;position:relative;border-bottom:.5px solid var(--border);text-decoration:none;width:100%;text-align:left}
 .row:hover{background:var(--tint);opacity:1}
