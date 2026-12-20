@@ -163,19 +163,25 @@ body.is-search main,body.is-search .view.on{min-height:0}
 /* ── Library: projects, notes, sorting, export ── */
 .lib-bar{display:flex;flex-direction:column;gap:16px}
 .lib-row{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
-.lib-cur{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1px;text-transform:uppercase;align-self:center;min-width:0;overflow-wrap:anywhere}
+.lib-cur{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1px;text-transform:uppercase;align-self:flex-start;min-width:0;overflow-wrap:anywhere}
 .lib-filter{position:relative;margin-left:auto;flex:none}
 .lib-fbtn{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-body);font-weight:400;font-size:14px;text-transform:lowercase;border:.5px solid var(--border);border-radius:6px;padding:8px 12px 8px 14px;color:var(--text);transition:background .15s}
 .lib-fbtn:hover{background:var(--tint)}
 .lib-fbtn[data-on]{background:var(--text);color:var(--bg)}
 .lib-fbtn svg{transition:transform .2s}.lib-fbtn[aria-expanded=true] svg{transform:rotate(180deg)}
-.lib-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:250px;max-width:calc(100vw - 32px);background:#211D1D;color:#FAFBE3;border-radius:12px;padding:6px;box-shadow:0 6px 20px rgba(33,29,29,.18)}
-.lm-item{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;text-align:left;padding:10px 12px;border-radius:8px;font-family:var(--font-body);font-weight:400;font-size:14px;text-transform:lowercase;color:#FAFBE3}
-.lm-item:hover{background:rgba(250,251,227,.1)}
-.lm-item[aria-checked=true]{background:rgba(250,251,227,.06)}
+.sv-filter{display:inline-flex;align-items:center;gap:10px;font:inherit;letter-spacing:inherit;text-transform:uppercase;color:inherit;cursor:pointer;line-height:inherit}
+.sv-filter svg{flex:none;transition:opacity .15s}
+.sv-filter:hover svg{opacity:.7}
+/* the filter list: an inline panel that pushes the page down when open and folds away when closed */
+.lib-acc{display:grid;grid-template-rows:0fr;margin-bottom:-16px;transition:grid-template-rows .28s ease,margin-bottom .28s ease}   /* the -16px cancels the bar's gap while folded */
+.lib-acc.open{grid-template-rows:1fr;margin-bottom:0}
+.lib-acc-in{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .28s}
+.lib-acc.open .lib-acc-in{visibility:visible;transition-delay:0s}
+.lm-item{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;text-align:left;padding:13px 0;border-bottom:.5px solid var(--border);font-family:var(--font-body);font-weight:400;font-size:14px;text-transform:lowercase;color:var(--text)}
+.lm-item:first-child{border-top:.5px solid var(--border)}
+.lm-item:hover{background:var(--tint)}
 .lm-proj{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1px;text-transform:uppercase}
 .lm-proj span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lm-sep{height:.5px;background:rgba(250,251,227,.2);margin:6px 8px}
 .lm-new{justify-content:flex-start;gap:10px}.lm-new svg{flex:none}
 .lm-new.limit{opacity:.4}
 .lib-projects{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -1669,22 +1675,20 @@ function libActs(id){   /* the note and project icons on a saved row (members) *
     '<span class="nt'+(hn?' on':'')+'" role="button" tabindex="0" aria-label="'+(hn?'Edit your note':'Add a note')+'" data-cursor-note="'+(hn?'view note':'add a note')+'" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2" width="13" height="14" rx="2.6"/><path class="ln" d="M4.6 6.2H11.4M4.6 9H11.4M4.6 11.8H11.4"/></svg></span></span>';
 }
 var libMenu=false;
+var LB_ICON='<svg viewBox="0 0 20 20" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 5H17M6 10H14M8.5 15H11.5"/></svg>';
 var LB_CHEV='<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.2 6 8 10 4.2"/></svg>';
 var LB_TICK='<svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 6.4 4.9 8.9 9.6 3.4"/></svg>';
 function barInner(){
-  var mem=isMember(), n=LIB.leads.length, h='<div class="lib-row">', p=libProj?projById(libProj):null;
+  var mem=isMember(), n=LIB.leads.length, h='', p=libProj?projById(libProj):null;
   if(mem){
     var lim=LIB.projects.length>=CONFIG.MAX_PROJECTS;
-    h+='<span class="lib-cur">'+(p?esc(p.name):'')+'</span>'+
-      '<div class="lib-filter"><button type="button" class="lib-fbtn" data-act="filter" aria-haspopup="menu" aria-expanded="'+libMenu+'"'+(p?' data-on="1"':'')+'>filter'+LB_CHEV+'</button>'+
-      (libMenu?'<div class="lib-menu" role="menu">'+
+    h+='<div class="lib-acc'+(libMenu?' open':'')+'" id="libAcc"><div class="lib-acc-in" role="menu">'+
         '<button type="button" class="lm-item" role="menuitemradio" aria-checked="'+(!p)+'" data-proj="">all leads'+(!p?LB_TICK:'')+'</button>'+
         LIB.projects.map(function(q){return '<button type="button" class="lm-item lm-proj" role="menuitemradio" aria-checked="'+(p===q)+'" data-proj="'+q.id+'"><span>'+esc(q.name)+'</span>'+(p===q?LB_TICK:'')+'</button>'}).join('')+
-        '<div class="lm-sep"></div>'+
-        '<button type="button" class="lm-item lm-new'+(lim?' limit':'')+'" role="menuitem" data-act="newproj">'+PJ_PLUS+'create a project</button></div>':'')+
-      '</div>';
+        '<button type="button" class="lm-item lm-new'+(lim?' limit':'')+'" role="menuitem" data-act="newproj">'+PJ_PLUS+'create a project</button>'+
+      '</div></div>';
+    if(p) h+='<div class="lib-cur">'+esc(p.name)+'</div>';
   }
-  h+='</div>';
   if(mem&&p){
     h+='<div class="lib-tools">'+(libEdit&&libEdit.mode==='rename'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" value="'+esc(p.name)+'" aria-label="Project name"><button type="submit">save</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':
       '<button type="button" class="lib-link" data-act="export">Export CSV</button><button type="button" class="lib-link" data-act="rename">Rename</button><button type="button" class="lib-link" data-act="delproj">Delete project</button>')+'</div>';
@@ -1701,20 +1705,22 @@ function renderSaved(){
   if(a.length) body='<div class="rows saved'+(mem?' mem':'')+(libProj?' inproj':'')+'"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c,true)}).join('')+'</div>';
   else if(n&&libProj) body='<p class="empty">This project is empty. Add some leads to get started.</p>';
   else body='<p class="empty">Your library is empty</p>';
-  $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span><span>('+n+'/'+cap+')</span></h1></div>'+
+  $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span>'+(mem&&n?'<button type="button" class="sv-filter" data-act="filter" aria-haspopup="menu" aria-controls="libAcc" aria-expanded="'+libMenu+'">Filter'+LB_ICON+'</button>':'<span>('+n+'/'+cap+')</span>')+'</h1></div>'+
     (n&&mem?'<div class="lib-bar" id="libBar">'+barInner()+'</div>':'')+body+
     ((window.bureauUser||(window.bureauAuth&&!window.bureauAuthKnown))?'':'<p class="saved-note">Your saved leads live on this device only, and clear at 00:00 on Sundays. <br class="br-desk">To keep your library, <a href="#/" class="saved-login">create an account</a> or <a href="#/" class="saved-login">log in</a>.</p>');   /* only for visitors who are not logged in */
 }
 
 /* the project bar */
-document.addEventListener('pointerdown',function(e){ if(libMenu&&!(e.target.closest&&e.target.closest('.lib-filter'))){ libMenu=false; refreshBar() } });
-document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&libMenu&&!pjEl){ libMenu=false; refreshBar() } });
+function accSet(on){ libMenu=!!on; var a=$('libAcc'), b=document.querySelector('.sv-filter'); if(a) a.classList.toggle('open',libMenu); if(b) b.setAttribute('aria-expanded',libMenu) }
+/* the filter list is an inline panel: it only closes from the Filter button, Esc, a choice, or a click elsewhere on the page */
+document.addEventListener('pointerdown',function(e){ if(libMenu&&!(e.target.closest&&e.target.closest('.sv-filter,#libAcc,.pj-lb'))) accSet(false) });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&libMenu&&!pjEl) accSet(false) });
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('#savedBox [data-proj],#savedBox [data-act]'); if(!b) return;
   if(b.hasAttribute('data-proj')){ libProj=b.getAttribute('data-proj')||null; libEdit=null; libMenu=false; renderSaved(); return }
   var a=b.getAttribute('data-act');
-  if(a==='filter'){ libMenu=!libMenu; refreshBar(); return }
-  if(a==='newproj'){ libMenu=false; refreshBar(); if(LIB.projects.length>=CONFIG.MAX_PROJECTS){ toast('you can have up to '+CONFIG.MAX_PROJECTS+' projects',null,null,false,4000) } else openProjLb(null) }
+  if(a==='filter'){ accSet(!libMenu); return }
+  if(a==='newproj'){ accSet(false); if(LIB.projects.length>=CONFIG.MAX_PROJECTS){ toast('you can have up to '+CONFIG.MAX_PROJECTS+' projects',null,null,false,4000) } else openProjLb(null) }
   else if(a==='rename'){ libEdit={mode:'rename',id:libProj}; refreshBar(); focusLibIn() }
   else if(a==='cancel'){ libEdit=null; refreshBar() }
   else if(a==='export'){ libExport(libProj) }
