@@ -199,7 +199,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lm-new{flex-direction:row;justify-content:flex-end;padding-top:26.25px}
 .lm-item:first-child{padding-bottom:14px}   /* double the space under 'all leads' */
 .lm-tip{position:fixed;z-index:120;pointer-events:none;font-family:var(--font-mono);font-weight:300;font-size:11px;line-height:1.3;letter-spacing:.02em;padding:5px 10px;border-radius:999px;background:rgba(46,0,13,.92);color:#FAFBE3;white-space:nowrap}
-.sv-locked{opacity:.5;cursor:default;transition:opacity .15s}.sv-locked:hover,.sv-locked.tap{opacity:.35}.sv-locked:hover svg{opacity:1}
+.sv-locked{opacity:.8;cursor:default}.sv-locked:hover svg{opacity:1}   /* 80% at rest, no extra dimming on hover or tap */
 .sv-filter>svg:first-child:not(.x){flex:none}.sv-locked>svg:first-child{width:1.05em;height:1.05em}.lm-new svg{flex:none}
 .lm-new.limit{opacity:.4}
 .lib-projects{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
