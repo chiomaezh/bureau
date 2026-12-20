@@ -194,11 +194,11 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lib-acc.open .lib-acc-in{visibility:visible;transition-delay:0s}
 .lm-item{display:flex;flex-direction:row-reverse;justify-content:flex-start;align-items:center;gap:10px;width:100%;text-align:right;padding:7px 0;font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--text);transition:opacity .15s}   /* plain list, right-aligned under the FILTER label; the tick sits to the left of the current choice */
 .lm-item:hover{opacity:.6}
-.lm-new span{text-transform:lowercase}
+.lm-new span{text-transform:lowercase;font-family:var(--font-body);font-weight:400;font-size:14px;letter-spacing:0}   /* owners text, same format as the undo pill */
 .lm-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lm-new{flex-direction:row;justify-content:flex-end;padding-top:26.25px}
 .lm-item:first-child{padding-bottom:14px}   /* double the space under 'all leads' */
-.lm-tip{position:fixed;z-index:120;pointer-events:none;font-family:var(--font-mono);font-weight:300;font-size:11px;line-height:1.3;letter-spacing:1.5px;padding:5px 10px;border-radius:999px;background:rgba(46,0,13,.92);color:#FAFBE3;white-space:nowrap}
+.lm-tip{position:fixed;z-index:120;pointer-events:none;font-family:var(--font-body);font-weight:400;font-size:14px;line-height:1.3;letter-spacing:0;text-transform:lowercase;padding:5px 10px;border-radius:999px;background:rgba(46,0,13,.92);color:#FAFBE3;white-space:nowrap}
 .sv-locked{opacity:.65;cursor:default}.sv-locked:hover svg{opacity:1}   /* 65% at rest, no extra dimming on hover or tap */
 .sv-filter>svg:first-child:not(.x){flex:none}.sv-locked>svg:first-child{width:1.05em;height:1.05em}.lm-new svg{flex:none}
 .lm-new.limit{opacity:.4}
@@ -273,7 +273,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .pj-ck{flex:none;width:24px;height:24px;border-radius:6px;border:1px solid rgba(250,251,227,.5);display:flex;align-items:center;justify-content:center}
 .pj-row[aria-pressed=true] .pj-ck{background:#FAFBE3;border-color:#FAFBE3;color:#211D1D}
 .pj-ck svg{display:none}.pj-row[aria-pressed=true] .pj-ck svg{display:block}
-.pj-newrow{display:inline-flex;align-items:center;gap:9px;width:auto;border:1px dashed rgba(250,251,227,.5);border-radius:6px;margin:0 0 20px;padding:8px 14px 8px 11px;font-family:var(--font-mono);font-weight:300;font-size:12.5px;letter-spacing:1px;text-transform:lowercase;color:#FAFBE3}   /* gemeli mono, same size as the project names above it */
+.pj-newrow{display:inline-flex;align-items:center;gap:9px;width:auto;border:1px dashed rgba(250,251,227,.5);border-radius:6px;margin:0 0 20px;padding:8px 14px 8px 11px;font-family:var(--font-body);font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;color:#FAFBE3}   /* owners text, same format as the undo pill */
 .pj-newrow:hover{background:rgba(250,251,227,.08)}
 .pj-newrow svg{flex:none}
 .pj-newrow span{opacity:.9}
@@ -2781,10 +2781,12 @@ loadSheet(route);
 
     /* Footnote-style note (typewriter mono, paper background so it reads over anything) */
     .sabi-note {
-      font-family: 'gemeli-mono', ui-monospace, Menlo, Consolas, monospace;
-      font-size: 11px;
+      font-family: var(--font-body);       /* same as the undo pill */
+      font-weight: 400;
+      font-size: 14px;
       line-height: 1.3;
-      letter-spacing: 1.5px;
+      letter-spacing: 0;
+      text-transform: lowercase;
       max-width: 220px;
       padding: 5px 10px;
       background: rgba(203,149,147,.92);   /* same pink as the undo bubble */
