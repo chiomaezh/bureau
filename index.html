@@ -171,18 +171,18 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lib-fbtn svg{transition:transform .2s}.lib-fbtn[aria-expanded=true] svg{transform:rotate(180deg)}
 .sv-filter{display:inline-flex;align-items:center;gap:10px;font:inherit;letter-spacing:inherit;text-transform:uppercase;color:inherit;cursor:pointer;line-height:inherit}
 .sv-filter svg{flex:none;transition:opacity .15s}
+.sv-filter svg{transform:translateY(-.12em)}   /* the capitals sit above the middle of the text line, so the icon is lifted to share their centre */
+@supports (text-box:trim-both cap alphabetic){.sv-ft{text-box:trim-both cap alphabetic}.sv-filter svg{transform:none}}   /* where supported, the text box is trimmed to the capitals instead, so plain centring does it */
 .sv-filter:hover svg{opacity:.7}
 /* the filter list: an inline panel that pushes the page down when open and folds away when closed */
-.lib-acc{display:grid;grid-template-rows:0fr;margin-bottom:-16px;transition:grid-template-rows .28s ease,margin-bottom .28s ease}   /* the -16px cancels the bar's gap while folded */
+.lib-acc{display:grid;grid-template-rows:0fr;align-self:flex-end;max-width:100%;margin-bottom:-16px;transition:grid-template-rows .28s ease,margin-bottom .28s ease}   /* the -16px cancels the bar's gap while folded */
 .lib-acc.open{grid-template-rows:1fr;margin-bottom:0}
-.lib-acc-in{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .28s}
+.lib-acc-in{overflow:hidden;min-height:0;padding:0 0 0 24px;visibility:hidden;transition:visibility 0s .28s}
 .lib-acc.open .lib-acc-in{visibility:visible;transition-delay:0s}
-.lm-item{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;text-align:left;padding:13px 0;border-bottom:.5px solid var(--border);font-family:var(--font-body);font-weight:400;font-size:14px;text-transform:lowercase;color:var(--text)}
-.lm-item:first-child{border-top:.5px solid var(--border)}
-.lm-item:hover{background:var(--tint)}
-.lm-proj{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1px;text-transform:uppercase}
-.lm-proj span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lm-new{justify-content:flex-start;gap:10px}.lm-new svg{flex:none}
+.lm-item{display:flex;flex-direction:row-reverse;justify-content:flex-start;align-items:center;gap:10px;width:100%;text-align:right;padding:7px 0;font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--text);transition:opacity .15s}   /* plain list, right-aligned under the FILTER label; the tick sits to the left of the current choice */
+.lm-item:hover{opacity:.6}
+.lm-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-new{flex-direction:row;justify-content:flex-end}.lm-new svg{flex:none}
 .lm-new.limit{opacity:.4}
 .lib-projects{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pill.pill-new{border-style:dashed;display:inline-flex;align-items:center;gap:9px;font-family:var(--font-body);font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;padding:8px 14px 8px 11px}   /* create a project: dashed, big plus, lowercase Owners; the projects sit to its right */
@@ -1683,9 +1683,9 @@ function barInner(){
   if(mem){
     var lim=LIB.projects.length>=CONFIG.MAX_PROJECTS;
     h+='<div class="lib-acc'+(libMenu?' open':'')+'" id="libAcc"><div class="lib-acc-in" role="menu">'+
-        '<button type="button" class="lm-item" role="menuitemradio" aria-checked="'+(!p)+'" data-proj="">all leads'+(!p?LB_TICK:'')+'</button>'+
-        LIB.projects.map(function(q){return '<button type="button" class="lm-item lm-proj" role="menuitemradio" aria-checked="'+(p===q)+'" data-proj="'+q.id+'"><span>'+esc(q.name)+'</span>'+(p===q?LB_TICK:'')+'</button>'}).join('')+
-        '<button type="button" class="lm-item lm-new'+(lim?' limit':'')+'" role="menuitem" data-act="newproj">'+PJ_PLUS+'create a project</button>'+
+        '<button type="button" class="lm-item" role="menuitemradio" aria-checked="'+(!p)+'" data-proj=""><span>all leads ('+n+')</span>'+(!p?LB_TICK:'')+'</button>'+
+        LIB.projects.map(function(q){return '<button type="button" class="lm-item lm-proj" role="menuitemradio" aria-checked="'+(p===q)+'" data-proj="'+q.id+'"><span>'+esc(q.name)+' ('+q.leads.length+')</span>'+(p===q?LB_TICK:'')+'</button>'}).join('')+
+        '<button type="button" class="lm-item lm-new'+(lim?' limit':'')+'" role="menuitem" data-act="newproj">'+PJ_PLUS+'<span>create a project</span></button>'+
       '</div></div>';
     if(p) h+='<div class="lib-cur">'+esc(p.name)+'</div>';
   }
@@ -1705,7 +1705,7 @@ function renderSaved(){
   if(a.length) body='<div class="rows saved'+(mem?' mem':'')+(libProj?' inproj':'')+'"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c,true)}).join('')+'</div>';
   else if(n&&libProj) body='<p class="empty">This project is empty. Add some leads to get started.</p>';
   else body='<p class="empty">Your library is empty</p>';
-  $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span>'+(mem&&n?'<button type="button" class="sv-filter" data-act="filter" aria-haspopup="menu" aria-controls="libAcc" aria-expanded="'+libMenu+'">Filter'+LB_ICON+'</button>':'<span>('+n+'/'+cap+')</span>')+'</h1></div>'+
+  $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span>'+(mem&&n?'<button type="button" class="sv-filter" data-act="filter" aria-haspopup="menu" aria-controls="libAcc" aria-expanded="'+libMenu+'"><span class="sv-ft">Filter</span>'+LB_ICON+'</button>':'<span>('+n+'/'+cap+')</span>')+'</h1></div>'+
     (n&&mem?'<div class="lib-bar" id="libBar">'+barInner()+'</div>':'')+body+
     ((window.bureauUser||(window.bureauAuth&&!window.bureauAuthKnown))?'':'<p class="saved-note">Your saved leads live on this device only, and clear at 00:00 on Sundays. <br class="br-desk">To keep your library, <a href="#/" class="saved-login">create an account</a> or <a href="#/" class="saved-login">log in</a>.</p>');   /* only for visitors who are not logged in */
 }
