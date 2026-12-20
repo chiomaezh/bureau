@@ -224,6 +224,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .row .nt,.row .pj{width:22px;height:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text)}
 .row .nt.on .ln{stroke:var(--bg)}
 .row .nt.on svg rect{fill:var(--text)}
+.lib-pop-shield{position:fixed;inset:0;z-index:69;background:transparent}
 .lib-pop{position:absolute;z-index:70;width:300px;background:var(--bg);color:var(--text);border:.5px solid var(--border);border-radius:10px;padding:16px;box-shadow:0 5px 15px rgba(33,29,29,.09)}
 .lp-h{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;opacity:.7;margin-bottom:10px;line-height:1.4}
 .lp-ta{display:block;width:100%;font-family:var(--font-body);font-weight:300;font-size:14px;line-height:1.55;background:transparent;color:var(--text);border:.5px solid var(--border);border-radius:6px;padding:10px;resize:vertical;min-height:110px;outline:0}
@@ -1897,11 +1898,13 @@ function placePop(el,a){
   if(r.bottom+8+h>window.innerHeight&&r.top-8-h>0) top=r.top+sy-8-h;
   el.style.left=left+'px'; el.style.top=top+'px';
 }
+var popShield=null;
 function openPop(kind,id,anchor){
   closePop(); popKind=kind; popId=id;
   var el=document.createElement('div'); el.className='lib-pop'; el.setAttribute('role','dialog'); el.setAttribute('aria-label',kind==='note'?'Your note':'Add to project');
   popEdit=kind==='note'&&!noteGet(id);   /* a note that already exists opens to read; an empty one opens ready to write */
   el.innerHTML=kind==='note'?noteHtml(id,popEdit):projPopHtml(id);
+  if(kind==='note'){ var sh=document.createElement('div'); sh.className='lib-pop-shield'; document.body.appendChild(sh); popShield=sh }   /* invisible: the page behind an open note can't be clicked */
   document.body.appendChild(el); popEl=el; if(kind==='note') noteFit(el.querySelector('textarea')); placePop(el,anchor);
   var f=kind==='note'&&!popEdit?null:el.querySelector(kind==='note'?'textarea':'.lp-in'); if(f){ f.focus(); if(kind==='note'&&f.setSelectionRange) f.setSelectionRange(f.value.length,f.value.length) }
 }
@@ -1910,6 +1913,7 @@ function closePop(silent){
     if(popKind==='note'){ var ta=popEl.querySelector('textarea'); if(ta&&ta.value.trim()!==noteGet(popId)){ noteSet(popId,ta.value); popDirty=true } }   /* what was typed is always kept */
     popEl.remove(); popEl=null;
   }
+  if(popShield){ popShield.remove(); popShield=null }
   popKind=null; popId=null;
   var d=popDirty; popDirty=false; if(d&&!silent) renderSaved();
 }
