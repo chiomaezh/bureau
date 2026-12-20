@@ -163,7 +163,11 @@ body.is-search main,body.is-search .view.on{min-height:0}
 /* ── Library: projects, notes, sorting, export ── */
 .lib-bar{display:flex;flex-direction:column;gap:16px}
 .lib-row{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
-.lib-cur{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1px;text-transform:uppercase;align-self:flex-start;min-width:0;overflow-wrap:anywhere}
+.lib-info{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s ease,margin-top .28s ease,opacity .2s ease}
+.lib-info-in{overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:16px}
+.lib-bar.acc-open .lib-info{grid-template-rows:0fr;margin-top:-16px;opacity:0;pointer-events:none}   /* while the filter list is open the project name and its actions fold away instead of being pushed down */
+.lib-bar.acc-open .lib-info-in{visibility:hidden;transition:visibility 0s .28s}
+.lib-cur{font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1px;text-transform:uppercase;align-self:flex-start;min-width:0;overflow-wrap:anywhere}
 .lib-filter{position:relative;margin-left:auto;flex:none}
 .lib-fbtn{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-body);font-weight:400;font-size:14px;text-transform:lowercase;border:.5px solid var(--border);border-radius:6px;padding:8px 12px 8px 14px;color:var(--text);transition:background .15s}
 .lib-fbtn:hover{background:var(--tint)}
@@ -179,7 +183,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lib-acc.open{grid-template-rows:1fr;margin-bottom:0}
 .lib-acc-in{overflow:hidden;min-height:0;padding:0 0 0 24px;visibility:hidden;transition:visibility 0s .28s}
 .lib-acc.open .lib-acc-in{visibility:visible;transition-delay:0s}
-.lm-item{display:flex;flex-direction:row-reverse;justify-content:flex-start;align-items:center;gap:10px;width:100%;text-align:right;padding:7px 0;font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--text);transition:opacity .15s}   /* plain list, right-aligned under the FILTER label; the tick sits to the left of the current choice */
+.lm-item{display:flex;flex-direction:row-reverse;justify-content:flex-start;align-items:center;gap:10px;width:100%;text-align:right;padding:7px 0;font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--text);transition:opacity .15s}   /* plain list, right-aligned under the FILTER label; the tick sits to the left of the current choice */
 .lm-item:hover{opacity:.6}
 .lm-new span{text-transform:lowercase}
 .lm-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1688,11 +1692,10 @@ function barInner(){
         LIB.projects.map(function(q){return '<button type="button" class="lm-item lm-proj" role="menuitemradio" aria-checked="'+(p===q)+'" data-proj="'+q.id+'"><span>'+esc(q.name)+' ('+q.leads.length+')</span>'+(p===q?LB_TICK:'')+'</button>'}).join('')+
         '<button type="button" class="lm-item lm-new'+(lim?' limit':'')+'" role="menuitem" data-act="newproj">'+PJ_PLUS+'<span>create a new project</span></button>'+
       '</div></div>';
-    if(p) h+='<div class="lib-cur">'+esc(p.name)+'</div>';
   }
   if(mem&&p){
-    h+='<div class="lib-tools">'+(libEdit&&libEdit.mode==='rename'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" value="'+esc(p.name)+'" aria-label="Project name"><button type="submit">save</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':
-      '<button type="button" class="lib-link" data-act="rename">rename</button><button type="button" class="lib-link" data-act="export">export csv</button><button type="button" class="lib-link" data-act="delproj">delete project</button>')+'</div>';
+    h+='<div class="lib-info"><div class="lib-info-in"><div class="lib-cur">'+esc(p.name)+'</div><div class="lib-tools">'+(libEdit&&libEdit.mode==='rename'?'<form class="lib-form" autocomplete="off"><input class="lib-in" type="text" maxlength="40" value="'+esc(p.name)+'" aria-label="Project name"><button type="submit">save</button><button type="button" data-act="cancel" aria-label="Cancel">×</button></form>':
+      '<button type="button" class="lib-link" data-act="rename">rename</button><button type="button" class="lib-link" data-act="export">export csv</button><button type="button" class="lib-link" data-act="delproj">delete project</button>')+'</div></div></div>';
   }
   return h;
 }
@@ -1707,12 +1710,12 @@ function renderSaved(){
   else if(n&&libProj) body='<p class="empty">This project is empty. Add some leads to get started.</p>';
   else body='<p class="empty">Your library is empty</p>';
   $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span>'+(mem&&n?'<button type="button" class="sv-filter" data-act="filter" aria-haspopup="menu" aria-controls="libAcc" aria-expanded="'+libMenu+'"><span class="sv-ft">Filter</span>'+LB_ICON+'</button>':'<span>('+n+'/'+cap+')</span>')+'</h1></div>'+
-    (n&&mem?'<div class="lib-bar" id="libBar">'+barInner()+'</div>':'')+body+
+    (n&&mem?'<div class="lib-bar'+(libMenu?' acc-open':'')+'" id="libBar">'+barInner()+'</div>':'')+body+
     ((window.bureauUser||(window.bureauAuth&&!window.bureauAuthKnown))?'':'<p class="saved-note">Your saved leads live on this device only, and clear at 00:00 on Sundays. <br class="br-desk">To keep your library, <a href="#/" class="saved-login">create an account</a> or <a href="#/" class="saved-login">log in</a>.</p>');   /* only for visitors who are not logged in */
 }
 
 /* the project bar */
-function accSet(on){ libMenu=!!on; var a=$('libAcc'), b=document.querySelector('.sv-filter'); if(a) a.classList.toggle('open',libMenu); if(b) b.setAttribute('aria-expanded',libMenu) }
+function accSet(on){ libMenu=!!on; var a=$('libAcc'), b=document.querySelector('.sv-filter'); var bar=$('libBar'); if(bar) bar.classList.toggle('acc-open',libMenu); if(a) a.classList.toggle('open',libMenu); if(b) b.setAttribute('aria-expanded',libMenu) }
 /* the filter list is an inline panel: it only closes from the Filter button, Esc, a choice, or a click elsewhere on the page */
 document.addEventListener('pointerdown',function(e){ if(libMenu&&!(e.target.closest&&e.target.closest('.sv-filter,#libAcc,.pj-lb'))) accSet(false) });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&libMenu&&!pjEl) accSet(false) });
