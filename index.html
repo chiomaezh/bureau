@@ -198,7 +198,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lm-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lm-new{flex-direction:row;justify-content:flex-end;padding-top:26.25px}
 .lm-item:first-child{padding-bottom:14px}   /* double the space under 'all leads' */
-.lm-tip{position:fixed;z-index:120;pointer-events:none;font-family:var(--font-mono);font-weight:300;font-size:11px;line-height:1.3;letter-spacing:.02em;padding:5px 10px;border-radius:999px;background:rgba(46,0,13,.92);color:#FAFBE3;white-space:nowrap}
+.lm-tip{position:fixed;z-index:120;pointer-events:none;font-family:var(--font-mono);font-weight:300;font-size:11px;line-height:1.3;letter-spacing:1.5px;padding:5px 10px;border-radius:999px;background:rgba(46,0,13,.92);color:#FAFBE3;white-space:nowrap}
 .sv-locked{opacity:.8;cursor:default}.sv-locked:hover svg{opacity:1}   /* 80% at rest, no extra dimming on hover or tap */
 .sv-filter>svg:first-child:not(.x){flex:none}.sv-locked>svg:first-child{width:1.05em;height:1.05em}.lm-new svg{flex:none}
 .lm-new.limit{opacity:.4}
@@ -273,7 +273,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .pj-ck{flex:none;width:24px;height:24px;border-radius:6px;border:1px solid rgba(250,251,227,.5);display:flex;align-items:center;justify-content:center}
 .pj-row[aria-pressed=true] .pj-ck{background:#FAFBE3;border-color:#FAFBE3;color:#211D1D}
 .pj-ck svg{display:none}.pj-row[aria-pressed=true] .pj-ck svg{display:block}
-.pj-newrow{display:inline-flex;align-items:center;gap:9px;width:auto;border:1px dashed rgba(250,251,227,.5);border-radius:6px;margin:0 0 20px;padding:8px 14px 8px 11px;font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;color:#FAFBE3}   /* same format as the main create a project button */
+.pj-newrow{display:inline-flex;align-items:center;gap:9px;width:auto;border:1px dashed rgba(250,251,227,.5);border-radius:6px;margin:0 0 20px;padding:8px 14px 8px 11px;font-family:var(--font-mono);font-weight:300;font-size:12.5px;letter-spacing:1px;text-transform:lowercase;color:#FAFBE3}   /* gemeli mono, same size as the project names above it */
 .pj-newrow:hover{background:rgba(250,251,227,.08)}
 .pj-newrow svg{flex:none}
 .pj-newrow span{opacity:.9}
@@ -1841,7 +1841,7 @@ function pjBody(){
   h+='<h2 class="pj-t">add to project</h2>';
   h+=ps.length?'<div class="pj-list">'+ps.map(function(p){var on=p.leads.indexOf(st.id)>-1;
     return '<button type="button" class="pj-row" data-pj-pick="'+p.id+'" aria-pressed="'+on+'"><span class="pj-rt"><span class="pj-rn">'+esc(p.name)+'</span><span class="pj-rc">'+p.leads.length+(p.leads.length===1?' lead':' leads')+'</span></span><span class="pj-ck">'+PJ_CK+'</span></button>'}).join('')+'</div>':'<p class="pj-empty">no projects yet</p>';
-  h+='<div class="pj-wrap"><button type="button" class="pj-newrow'+(LIB.projects.length>=CONFIG.MAX_PROJECTS?' limit':'')+'" data-pj-new>'+PJ_PLUS+'<span>create a project</span></button></div>';
+  h+='<div class="pj-wrap"><button type="button" class="pj-newrow'+(LIB.projects.length>=CONFIG.MAX_PROJECTS?' limit':'')+'" data-pj-new>'+PJ_PLUS+'<span>create a new project</span></button></div>';
   return h+'<button type="button" class="pj-done" data-pj-close>done</button>';
 }
 function pjDraw(){ if(!pjEl) return; pjEl.firstChild.innerHTML=pjBody(); var i=pjEl.querySelector('.pj-in'); if(i){ if(pjSt.ren){ var rp=projById(pjSt.ren); if(rp) i.value=rp.name } i.focus(); if(pjSt.ren) i.select() } }
@@ -2784,7 +2784,7 @@ loadSheet(route);
       font-family: 'gemeli-mono', ui-monospace, Menlo, Consolas, monospace;
       font-size: 11px;
       line-height: 1.3;
-      letter-spacing: 0.02em;
+      letter-spacing: 1.5px;
       max-width: 220px;
       padding: 5px 10px;
       background: rgba(203,149,147,.92);   /* same pink as the undo bubble */
