@@ -1723,7 +1723,7 @@ function renderSaved(){
   if(libProj&&!projById(libProj)) libProj=null;
   var n=LIB.leads.length, cap=libCap(), a=libView().map(function(l){return DB[l.id]}).filter(Boolean), body;
   if(a.length) body='<div class="rows saved'+(mem?' mem':'')+(libProj?' inproj':'')+'"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c,true)}).join('')+'</div>';
-  else if(n&&libProj) body='<p class="empty">This project is empty. Add some leads to get started.</p>';
+  else if(n&&libProj) body='<p class="empty">This project is empty.<br>Add some leads to get started.</p>';
   else body='<p class="empty">Your library is empty</p>';
   $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span>'+(n&&!mem?'<button type="button" class="sv-filter sv-locked" data-act="locked" aria-disabled="true" data-cursor-note="member feature">'+LB_LOCK+'<span class="sv-ft">Filter</span><span class="sv-ic">'+LB_ICON+'</span></button>':n?'<button type="button" class="sv-filter" data-act="filter" aria-haspopup="menu" aria-controls="libAcc" aria-expanded="'+libMenu+'"><span class="sv-ft">Filter</span><span class="sv-ic">'+LB_ICON+(mem&&libProj&&projById(libProj)?'<i class="sv-dot" aria-hidden="true"></i>':'')+'</span></button>':'<span>('+n+'/'+cap+')</span>')+'</h1></div>'+
     (n&&mem?'<div class="lib-bar'+(libMenu?' acc-open':'')+'" id="libBar">'+barInner()+'</div>':'')+body+
