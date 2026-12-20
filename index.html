@@ -168,7 +168,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .lib-info-in{overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:16px}
 .lib-bar.acc-open .lib-info{grid-template-rows:0fr;margin-top:-16px;opacity:0;pointer-events:none}   /* while the filter list is open the project name and its actions fold away instead of being pushed down */
 .lib-bar.acc-open .lib-info-in{visibility:hidden;transition:visibility 0s .28s}
-.lib-curbar{display:flex;align-items:center;gap:6px}
+.lib-curbar{display:flex;align-items:center;gap:6px;padding-left:8px}   /* lines the name up with the lead names in the rows below (the rows have 8px side padding) */
 .lib-more{display:inline-flex;align-items:center;justify-content:center;width:30px;height:24px;color:var(--text);opacity:1;transition:opacity .15s}
 .lib-more:hover{opacity:.6}
 .lib-opts{display:grid;grid-template-rows:0fr;margin-top:-16px;transition:grid-template-rows .25s ease,margin-top .25s ease}
@@ -263,16 +263,16 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .pj-done{display:block;margin:0 auto}
 .pj-go:hover,.pj-done:hover{opacity:.9}
 .drag-pill{position:fixed;top:-300px;left:-300px;z-index:-1;font-family:var(--font-body);font-weight:500;font-size:13px;letter-spacing:.2px;color:#211D1D;background:#B7B8A8;border-radius:5px;padding:5px 10px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}   /* the pill that follows the cursor while a lead is dragged */
-.pj-list{display:flex;flex-direction:column;margin:0 -8px 20px;max-height:46vh;overflow:auto}
+.pj-list{display:flex;flex-direction:column;margin:0 -8px 14px;max-height:46vh;overflow:auto}
 .pj-row{display:flex;align-items:center;gap:14px;width:calc(100% - 0px);text-align:left;padding:10px 8px;border-radius:10px;color:#FAFBE3}
 .pj-row:hover{background:rgba(250,251,227,.08)}
 .pj-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .pj-rn{font-family:var(--font-mono);font-weight:300;font-size:12.5px;letter-spacing:1px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pj-rc{font-weight:300;font-size:13px;opacity:.55}
-.pj-ck{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid rgba(250,251,227,.5);display:flex;align-items:center;justify-content:center}
+.pj-ck{flex:none;width:24px;height:24px;border-radius:6px;border:1px solid rgba(250,251,227,.5);display:flex;align-items:center;justify-content:center}
 .pj-row[aria-pressed=true] .pj-ck{background:#FAFBE3;border-color:#FAFBE3;color:#211D1D}
 .pj-ck svg{display:none}.pj-row[aria-pressed=true] .pj-ck svg{display:block}
-.pj-newrow{display:inline-flex;align-items:center;gap:9px;width:auto;border:1px dashed rgba(250,251,227,.5);border-radius:6px;margin:0 0 14px;padding:8px 14px 8px 11px;font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;color:#FAFBE3}   /* same format as the main create a project button */
+.pj-newrow{display:inline-flex;align-items:center;gap:9px;width:auto;border:1px dashed rgba(250,251,227,.5);border-radius:6px;margin:0 0 20px;padding:8px 14px 8px 11px;font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;color:#FAFBE3}   /* same format as the main create a project button */
 .pj-newrow:hover{background:rgba(250,251,227,.08)}
 .pj-newrow svg{flex:none}
 .pj-newrow span{opacity:.9}
@@ -1844,9 +1844,10 @@ function pjBody(){
     return h+'<h2 class="pj-t pj-t-n">'+(st.ren?'rename project':'name your project')+'</h2><form class="pj-form" autocomplete="off"><input class="pj-in" type="text" maxlength="40" placeholder="UNTITLED PROJECT" aria-label="Project name"><button type="submit" class="pj-go">'+(st.ren?'save':'create')+'</button></form>';
   }
   var ps=LIB.projects;
-  h+='<h2 class="pj-t">add to project</h2><div class="pj-wrap"><button type="button" class="pj-newrow'+(LIB.projects.length>=CONFIG.MAX_PROJECTS?' limit':'')+'" data-pj-new>'+PJ_PLUS+'<span>create a project</span></button></div>';
+  h+='<h2 class="pj-t">add to project</h2>';
   h+=ps.length?'<div class="pj-list">'+ps.map(function(p){var on=p.leads.indexOf(st.id)>-1;
     return '<button type="button" class="pj-row" data-pj-pick="'+p.id+'" aria-pressed="'+on+'"><span class="pj-rt"><span class="pj-rn">'+esc(p.name)+'</span><span class="pj-rc">'+p.leads.length+(p.leads.length===1?' lead':' leads')+'</span></span><span class="pj-ck">'+PJ_CK+'</span></button>'}).join('')+'</div>':'<p class="pj-empty">no projects yet</p>';
+  h+='<div class="pj-wrap"><button type="button" class="pj-newrow'+(LIB.projects.length>=CONFIG.MAX_PROJECTS?' limit':'')+'" data-pj-new>'+PJ_PLUS+'<span>create a project</span></button></div>';
   return h+'<button type="button" class="pj-done" data-pj-close>done</button>';
 }
 function pjDraw(){ if(!pjEl) return; pjEl.firstChild.innerHTML=pjBody(); var i=pjEl.querySelector('.pj-in'); if(i){ if(pjSt.ren){ var rp=projById(pjSt.ren); if(rp) i.value=rp.name } i.focus(); if(pjSt.ren) i.select() } }
