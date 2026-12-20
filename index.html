@@ -101,14 +101,14 @@ body.is-search main,body.is-search .view.on{min-height:0}
   body.is-search .fields::-webkit-scrollbar-button:single-button:vertical:decrement{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M1.5 6.5 5 3 8.5 6.5' fill='none' stroke='%23FAFBE3' stroke-opacity='.85' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/></svg>")}
   body.is-search .fields::-webkit-scrollbar-button:single-button:vertical:increment{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M1.5 3.5 5 7 8.5 3.5' fill='none' stroke='%23FAFBE3' stroke-opacity='.85' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/></svg>")}
 }
-/* Phone/tablet search page: same pane, lighter bar. Track = page background, thumb = off-black (both follow light/dark mode), rounded, no arrows */
+/* Phone/tablet search page: iPhones ignore scrollbar styling, so the native bar is hidden here and a drawn one (see the script at the end of the page) takes its place */
 @media(max-width:1000px){
-  body.is-search .fields::-webkit-scrollbar{width:8px;background:var(--bg)}
-  body.is-search .fields::-webkit-scrollbar-track{background:var(--bg)}
-  body.is-search .fields::-webkit-scrollbar-thumb{background:var(--text);background-clip:padding-box;border:1px solid transparent;border-radius:999px}
-  body.is-search .fields::-webkit-scrollbar-button{display:none;width:0;height:0}
+  body.is-search .fields{scrollbar-width:none}
+  body.is-search .fields::-webkit-scrollbar{display:none}
 }
-@supports not selector(::-webkit-scrollbar){@media(min-width:1001px){body.is-search .fields{scrollbar-width:auto;scrollbar-color:#FAFBE3 #211D1D}}@media(max-width:1000px){body.is-search .fields{scrollbar-width:thin;scrollbar-color:var(--text) var(--bg)}}}   /* Firefox: it ignores the rules above and has no arrows, so it gets the two colours only. Kept apart because Chrome would otherwise drop the arrow-free styling above whenever these are set */
+.pb-track{position:fixed;right:0;width:9px;background:var(--bg);z-index:90;display:none;pointer-events:none}
+.pb-thumb{position:absolute;right:1px;width:7px;border-radius:999px;background:var(--text);pointer-events:auto;touch-action:none}
+@supports not selector(::-webkit-scrollbar){@media(min-width:1001px){body.is-search .fields{scrollbar-width:auto;scrollbar-color:#FAFBE3 #211D1D}}@media(max-width:1000px){body.is-search .fields{scrollbar-width:none}}}   /* Firefox: it ignores the rules above and has no arrows, so it gets the two colours only. Kept apart because Chrome would otherwise drop the arrow-free styling above whenever these are set */
 
 
 .sec-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.5px solid var(--border);padding-bottom:12px;margin-bottom:6px}
@@ -2860,6 +2860,41 @@ window.bureauAuth = {
   support: { send: (data) => addDoc(collection(db, "enquiries"), { ...data, createdAt: serverTimestamp() }) }
 };
 onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.bureauAuthKnown = true; window.dispatchEvent(new CustomEvent("bureau:auth", { detail: { user } })); });
+</script>
+<script>
+/* phone/tablet search page: a drawn scroll bar (page-colour track, off-black thumb) for the categories/tags pane */
+(function(){
+  var f=document.querySelector('.fields'); if(!f) return;
+  var tr=document.createElement('div'); tr.className='pb-track'; tr.setAttribute('aria-hidden','true');
+  var th=document.createElement('div'); th.className='pb-thumb'; tr.appendChild(th); document.body.appendChild(tr);
+  var drag=null, raf=0;
+  function on(){ return document.body.classList.contains('is-search')&&window.innerWidth<=1000&&f.clientHeight>0&&f.scrollHeight>f.clientHeight+1 }
+  function upd(){
+    raf=0;
+    if(!on()){ tr.style.display='none'; return }
+    var r=f.getBoundingClientRect(), ch=f.clientHeight, sh=f.scrollHeight, max=sh-ch;
+    var top=Math.max(0,r.top), H=Math.min(window.innerHeight,r.bottom)-top;
+    if(H<=0){ tr.style.display='none'; return }
+    var h=Math.max(44,Math.round(H*ch/sh)), t=max?Math.round(f.scrollTop/max*(H-h)):0;
+    tr.style.display='block'; tr.style.top=top+'px'; tr.style.height=H+'px'; th.style.height=h+'px'; th.style.top=t+'px';
+  }
+  function q(){ if(!raf) raf=requestAnimationFrame(upd) }
+  f.addEventListener('scroll',q,{passive:true});
+  window.addEventListener('resize',q); window.addEventListener('orientationchange',q); window.addEventListener('hashchange',function(){ setTimeout(q,50) });
+  if(window.visualViewport) window.visualViewport.addEventListener('resize',q);
+  var sr=document.querySelector('.search')||f;
+  if(window.ResizeObserver){ var ro=new ResizeObserver(q); ro.observe(f); ro.observe(sr); var rl=document.querySelector('.rail'); if(rl) ro.observe(rl); [].forEach.call(f.children,function(c){ ro.observe(c) }) }
+  new MutationObserver(q).observe(sr,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']});
+  new MutationObserver(q).observe(document.body,{attributes:true,attributeFilter:['class']});
+  th.addEventListener('pointerdown',function(e){ drag={y:e.clientY,s:f.scrollTop}; try{ th.setPointerCapture(e.pointerId) }catch(x){} e.preventDefault() });
+  th.addEventListener('pointermove',function(e){
+    if(!drag) return; var H=tr.offsetHeight, h=th.offsetHeight, max=f.scrollHeight-f.clientHeight;
+    f.scrollTop=drag.s+(e.clientY-drag.y)*max/Math.max(1,H-h);
+  });
+  function end(){ drag=null }
+  th.addEventListener('pointerup',end); th.addEventListener('pointercancel',end);
+  q();
+})();
 </script>
 </body>
 </html>
