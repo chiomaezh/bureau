@@ -106,8 +106,8 @@ body.is-search main,body.is-search .view.on{min-height:0}
   body.is-search .fields{scrollbar-width:none}
   body.is-search .fields::-webkit-scrollbar{display:none}
 }
-.pb-track{position:fixed;right:0;width:9px;background:var(--bg);z-index:90;display:none;pointer-events:none}
-.pb-thumb{position:absolute;right:1px;width:7px;border-radius:999px;background:var(--text);pointer-events:auto;touch-action:none}
+.pb-track{position:fixed;right:0;width:7px;background:var(--bg);z-index:90;display:none;pointer-events:none}
+.pb-thumb{position:absolute;right:1px;width:5px;border-radius:999px;background:var(--text);pointer-events:auto;touch-action:none}
 @supports not selector(::-webkit-scrollbar){@media(min-width:1001px){body.is-search .fields{scrollbar-width:auto;scrollbar-color:#FAFBE3 #211D1D}}@media(max-width:1000px){body.is-search .fields{scrollbar-width:none}}}   /* Firefox: it ignores the rules above and has no arrows, so it gets the two colours only. Kept apart because Chrome would otherwise drop the arrow-free styling above whenever these are set */
 
 
