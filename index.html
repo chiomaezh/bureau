@@ -151,13 +151,14 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .row .m{opacity:.8;line-height:1.5}
 .row .hql{display:none}   /* the "HQ" label only shows on phone, where there is no column header */
 .row .bk{justify-self:end;font-family:var(--font-mono);font-size:16px}
-.row .del{grid-row:1;align-self:end;justify-self:end;width:22px;height:18px;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;color:#CB9593}
+.row .del,.row .rm{grid-row:1;align-self:end;justify-self:end;width:22px;height:18px;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;color:#CB9593}
 .rows.saved .row:not(.hd){min-height:92px}
 .undo-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:210;background:rgba(203,149,147,.92);color:#211D1D;font-size:14px;padding:12px 18px;border-radius:999px;white-space:nowrap;text-transform:lowercase;font-family:var(--font-body)}
 .undo-toast[hidden]{display:none}
 .undo-toast button{color:#211D1D;font:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
 .row .del:hover{opacity:1}
-.rows.inproj .row .del{display:none}   /* inside a project the bin is hidden, so it can't be mistaken for taking a lead out of the project */
+.rows.inproj .row .del{display:none}
+.row .rm{color:#CB9593;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;width:22px;height:18px}   /* in a project the bin's slot holds a pink minus: take this lead out of the project (the library keeps it) */   /* inside a project the bin is hidden, so it can't be mistaken for taking a lead out of the project */
 .rows .row.hd{font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase;opacity:.6;padding-top:12px;padding-bottom:12px;pointer-events:none}
 #sentinel{height:1px}
 .sv-empty{flex:1;display:grid;grid-template-rows:1fr auto 1fr;margin:-28px 0 -32px;min-height:0}   /* spans from the bottom of the heading (and project bar) to the footer line; equal 1fr rows above and below centre the message exactly */
@@ -299,7 +300,7 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
   .row .acts{position:absolute;left:-6px;bottom:29px;gap:0}   /* phone: the note and project icons sit bottom left; the bin stays bottom right */
   .row .nt,.row .pj{width:44px;height:36px}
   .rows.saved.mem .row:not(.hd){padding-bottom:58px!important}   /* members: the icons get their own line under the text */
-  .rows.saved.mem .row .acts,.rows.saved.mem .row .del{bottom:10px}
+  .rows.saved.mem .row .acts,.rows.saved.mem .row .del,.rows.saved.mem .row .rm{bottom:10px}
 }
 @media(max-width:720px){
   .lib-pop{position:fixed;left:12px;right:12px;top:76px;width:auto}
@@ -401,7 +402,7 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 @media(min-width:1001px){
   .rows.saved .row{grid-template-columns:minmax(150px,.72fr) 2.2fr minmax(190px,1fr) 44px}   /* saved table: no Categories & tags column, so the table is narrower */
   .rows.saved .row .m:nth-child(3),.rows.saved .row.hd span:nth-child(3){display:none}
-  .rows.saved .row .bk,.rows.saved .row .del{grid-column:4;grid-row:1}
+  .rows.saved .row .bk,.rows.saved .row .del,.rows.saved .row .rm{grid-column:4;grid-row:1}
   .rows.saved .row .ds{margin-right:66px}
   .rows.saved .row .m:nth-child(4),.rows.saved .row.hd span:nth-child(4){margin-left:0}
   .row .ds{margin-right:73px}   /* gap between Details and Categories & tags: 32px column gap + 73px = 105px */
@@ -442,7 +443,7 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
   .row{grid-template-columns:1fr 36px;row-gap:6px}
   .row .ds,.row .m{grid-column:1/2}
   .row .bk{grid-row:1;grid-column:2}
-  .row .del{position:absolute;right:-6px;bottom:29px;margin:0;width:44px;height:36px;justify-content:center}   /* phone: bin at the bottom right of the row, always the same distance from the bottom (icon 38px up) */
+  .row .del,.row .rm{position:absolute;right:-6px;bottom:29px;margin:0;width:44px;height:36px;justify-content:center}   /* phone: bin at the bottom right of the row, always the same distance from the bottom (icon 38px up) */
   .row .ds{margin-bottom:18px}   /* details -> metadata gap: 24px */
   .row .nm{margin-bottom:3.5px}   /* space under the company name: 7px -> 10.5px (+50%) */
   .row .nm{order:-3}.row .ds{order:-2}.row .m:nth-child(4){order:-1}   /* phone: name, details, HQ, then categories & tags */
@@ -1474,7 +1475,7 @@ function filtersHtml(c){
   return a.map(function(v,i){return '<span class="ct">'+esc(v)+(i<a.length-1?',':'')+'</span>'}).join(' ');
 }
 function rowHtml(c,saved){
-  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?libActs(c.id)+'<span class="del" role="button" tabindex="0" aria-label="Delete from saved" data-cursor-note="delete" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span>':'')+'</a>';
+  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?libActs(c.id)+(libProj&&isMember()?'<span class="rm" role="button" tabindex="0" aria-label="Remove from project" data-cursor-note="remove from project" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" aria-hidden="true"><path d="M1 9H15"/></svg></span>':'<span class="del" role="button" tabindex="0" aria-label="Delete from saved" data-cursor-note="delete" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span>'):'')+'</a>';
 }
 function renderResults(){
   if(resultsObserver){resultsObserver.disconnect();resultsObserver=null}
@@ -1671,6 +1672,13 @@ document.addEventListener('click',function(e){
   var id=+d.getAttribute('data-id'),snap=libRemoveLead(id);if(!snap)return;
   undoStack.push({undo:function(){libRestoreLead(snap)},redo:function(){libRemoveLead(id)},msg:'restored to library',gone:'removed from library'});redoStack=[];
   renderSaved();toast('removed from library — tap to ','undo',doUndo,true)},true);
+document.addEventListener('click',function(e){
+  var d=e.target.closest&&e.target.closest('.row .rm');if(!d)return;e.preventDefault();e.stopPropagation();
+  var id=+d.getAttribute('data-id'),pid=libProj,p=pid&&projById(pid);if(!p||p.leads.indexOf(id)<0)return;
+  function inP(){var q=projById(pid);return q&&q.leads.indexOf(id)>-1}
+  projToggle(pid,id);
+  undoStack.push({undo:function(){if(projById(pid)&&!inP())projToggle(pid,id)},redo:function(){if(projById(pid)&&inP())projToggle(pid,id)},msg:'added back to project',gone:'removed from project'});redoStack=[];
+  renderSaved();toast('removed from project — tap to ','undo',doUndo,true)},true);
 document.addEventListener('keydown',function(e){
   if(location.hash!=='#/library'||!(e.ctrlKey||e.metaKey)||e.altKey)return;
   var t=e.target,tag=t&&t.tagName; if(tag==='INPUT'||tag==='TEXTAREA'||(t&&t.isContentEditable))return;
@@ -1990,7 +1998,7 @@ document.addEventListener('pointerdown',function(e){   /* tapping anywhere else 
 },true);
 document.addEventListener('keydown',function(e){
   var t=e.target;
-  if((e.key==='Enter'||e.key===' ')&&t&&t.matches&&t.matches('.row .nt,.row .pj,.row .del')){ e.preventDefault(); t.click(); return }   /* the icons work from the keyboard */
+  if((e.key==='Enter'||e.key===' ')&&t&&t.matches&&t.matches('.row .nt,.row .pj,.row .del,.row .rm')){ e.preventDefault(); t.click(); return }   /* the icons work from the keyboard */
   if(e.key==='Escape'){ if(pjEl) pjClose(); else if(popEl) closePop(); else if(libEdit){ libEdit=null; refreshBar() } return }
   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&popEl&&popKind==='note') closePop();
 });
@@ -2904,7 +2912,7 @@ loadSheet(route);
         if (n) showNote(n); else if (noteTarget) hideNote();
 
         cursor.classList.toggle('is-active', !!t.closest(ACTIVE_SEL) || !!n);
-        cursor.classList.toggle('is-bin', !!t.closest('.row .del'));
+        cursor.classList.toggle('is-bin', !!t.closest('.row .del,.row .rm'));
       });
 
       document.addEventListener('mousedown', function () { cursor.classList.add('is-down'); });
