@@ -202,7 +202,7 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .lm-new span{text-transform:uppercase}   /* gemeli mono caps at the same size as 'all leads' (inherited from .lm-item) */
 .lm-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lm-new{flex-direction:row;justify-content:flex-end;padding-top:26.25px}
-.lm-item:first-child{padding-bottom:14px}   /* double the space under 'all leads' */
+.lm-item:first-child{padding-bottom:26.25px}   /* same as the space above 'create a new project' */
 .lm-tip{position:fixed;z-index:120;pointer-events:none;font-family:var(--font-mono);font-weight:300;font-size:12px;line-height:1.3;letter-spacing:1.5px;text-transform:lowercase;padding:5px 10px;border-radius:999px;background:rgba(46,0,13,.92);color:#FAFBE3;white-space:nowrap}
 .sv-locked{opacity:.65;cursor:default}.sv-locked:hover svg{opacity:1}   /* 65% at rest, no extra dimming on hover or tap */
 .sv-filter>svg:first-child:not(.x){flex:none}.sv-locked>svg:first-child{width:1.05em;height:1.05em}.lm-new svg{flex:none}
@@ -217,6 +217,7 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .pill.pill-new.limit:hover{background:transparent;opacity:.35}
 .pj-newrow.limit:hover{background:transparent}
 .pj-lb button:hover,.pj-lb a:hover{opacity:1}   /* no hover fade inside the lightboxes */
+.pj-lb .pj-newrow:hover{opacity:.7}   /* the one hover fade kept in the lightbox: create a new project */
 .pj-lb .pj-newrow.limit:hover{opacity:.35}
 @media(max-width:1000px){.lib-projects .pill-new{order:-1;flex:none;white-space:nowrap}.lib-projects::after{content:'';order:-1;flex-basis:100%;height:0;margin-bottom:-8px}}   /* phone: create a project always comes first, on its own line above the projects */
 .lib-link{font-family:var(--font-body);font-weight:400;font-size:14px;letter-spacing:0;text-transform:lowercase;border-bottom:.5px solid var(--border);padding-bottom:2px;white-space:nowrap;line-height:1.4}
