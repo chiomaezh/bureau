@@ -1740,7 +1740,16 @@ function lblPos(){
   var inn=a.querySelector('.lib-acc-in'), t=document.querySelector('.sv-title span'); if(!inn||!t) return;
   var x=t.getBoundingClientRect().left;
   if(window.innerWidth<=1000) x=x*2.5;   /* phone: the space to the left of PROJECTS is 2.5x what it was (20px becomes 50px) */
-  if(window.innerWidth>1000){ var hq=document.querySelector('.rows .row.hd span:nth-child(4)'); if(hq) x=hq.getBoundingClientRect().left }
+  if(window.innerWidth>1000){
+    var hq=document.querySelector('#savedBox .rows .row.hd span:nth-child(4)'), probe=null;
+    if(!hq){   /* empty project: no table to line up with, so measure a hidden, zero-height copy of its header */
+      probe=document.createElement('div'); probe.className='rows saved mem inproj'; probe.style.cssText='visibility:hidden;height:0;overflow:hidden';
+      probe.innerHTML='<div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>';
+      $('savedBox').appendChild(probe); hq=probe.querySelector('span:nth-child(4)');
+    }
+    x=hq.getBoundingClientRect().left;
+    if(probe) probe.remove();
+  }
   var left=inn.getBoundingClientRect().left+parseFloat(getComputedStyle(inn).paddingLeft);
   a.style.setProperty('--lbl-x',(x-left)+'px');   /* can go negative: the 24px of padding on the list gives it room */
 }
