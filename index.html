@@ -83,6 +83,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 .bm-link{gap:8px}
 .bm-n{font-family:var(--font-body);font-weight:400;font-size:14px;line-height:1;letter-spacing:.3px;font-variant-numeric:tabular-nums}   /* how many are saved */
 .bm-link:hover{opacity:.6}
+body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:active,body.is-saved .bm-link:focus{opacity:1;-webkit-tap-highlight-color:transparent}   /* library pages: no fade on hover or tap */
 .bm-link[hidden]{display:none}
 .head-r .go-head{font-weight:400;text-transform:lowercase;padding:8px 13px;gap:5.5px;font-size:12.1px;letter-spacing:1.05px;border-radius:4px}   /* 70% of the previous 13px / 11px-padding button */
 .go[disabled]{opacity:.35;cursor:not-allowed}
@@ -2717,6 +2718,7 @@ function route(){
   if(view!=='search') $('goBtn').hidden=true;
   $('bmLink').hidden=!(view==='results'||view==='profile'||view==='saved'); updateBm();
   document.body.classList.toggle('is-search',view==='search');
+  document.body.classList.toggle('is-saved',view==='saved');
   $('v-'+view).classList.add('on');
   if(view==='search'){ var fl=document.querySelector('.fields'); if(fl) fl.scrollTop=0 }   /* the search page always opens with the categories in view */
   window.scrollTo(0,0);
