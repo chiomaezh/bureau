@@ -158,7 +158,7 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .undo-toast button{color:#211D1D;font:inherit;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
 .row .del:hover{opacity:1}
 .rows.inproj .row .del{display:none}
-.row .rm{color:#CB9593;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;width:22px;height:18px}   /* in a project the bin's slot holds a pink minus: take this lead out of the project (the library keeps it) */   /* inside a project the bin is hidden, so it can't be mistaken for taking a lead out of the project */
+.row .rm{color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:flex-end;width:22px;height:18px}   /* in a project the bin's slot holds an off-black x: take this lead out of the project (the library keeps it) */   /* inside a project the bin is hidden, so it can't be mistaken for taking a lead out of the project */
 .rows .row.hd{font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase;opacity:.6;padding-top:12px;padding-bottom:12px;pointer-events:none}
 #sentinel{height:1px}
 .sv-empty{flex:1;display:grid;grid-template-rows:1fr auto 1fr;margin:-28px 0 -32px;min-height:0}   /* spans from the bottom of the heading (and project bar) to the footer line; equal 1fr rows above and below centre the message exactly */
@@ -194,13 +194,15 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 @supports (text-box:trim-both cap alphabetic){.sv-ft{text-box:trim-both cap alphabetic}.sv-ic{transform:none}}   /* where supported, the text box is trimmed to the capitals instead, so plain centring does it */
 .sv-filter:hover svg{opacity:.7}
 /* the filter list: an inline panel that pushes the page down when open and folds away when closed */
-.lib-acc{display:grid;grid-template-rows:0fr;align-self:flex-end;max-width:100%;margin-bottom:-16px;transition:grid-template-rows .28s ease,margin-bottom .28s ease}   /* the -16px cancels the bar's gap while folded */
+.lib-acc{display:grid;grid-template-rows:0fr;align-self:stretch;max-width:100%;margin-bottom:-16px;transition:grid-template-rows .28s ease,margin-bottom .28s ease}   /* the -16px cancels the bar's gap while folded */
 .lib-acc.open{grid-template-rows:1fr;margin-bottom:0}
-.lib-acc-in{overflow:hidden;min-height:0;padding:0 0 0 24px;visibility:hidden;transition:visibility 0s .28s}
+.lib-acc-in{display:flex;flex-direction:column;align-items:flex-end;overflow:hidden;min-height:0;padding:0 0 0 24px;visibility:hidden;transition:visibility 0s .28s}
 .lib-acc.open .lib-acc-in{visibility:visible;transition-delay:0s}
-.lm-item{display:flex;flex-direction:row-reverse;justify-content:flex-start;align-items:center;gap:10px;width:100%;text-align:right;padding:7px 0;font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--text);transition:opacity .15s}   /* plain list, right-aligned under the FILTER label; the tick sits to the left of the current choice */
+.lm-item{display:flex;flex-direction:row-reverse;justify-content:flex-start;align-items:center;gap:10px;width:auto;text-align:right;padding:7px 0;font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--text);transition:opacity .15s}   /* plain list, right-aligned under the FILTER label; the tick sits to the left of the current choice */
 .lm-item:hover{opacity:.6}
-.lm-new span{text-transform:uppercase}   /* gemeli mono caps at the same size as 'all leads' (inherited from .lm-item) */
+.lm-new span{text-transform:uppercase}
+.lm-row{display:flex;align-items:center;justify-content:space-between;width:100%}
+.lm-label{margin-left:var(--lbl-x,0);font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1px;text-transform:uppercase;opacity:.8}   /* PROJECTS: the same muted shade as the HQ label on the lead rows */   /* gemeli mono caps at the same size as 'all leads' (inherited from .lm-item) */
 .lm-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lm-new{flex-direction:row;justify-content:flex-end;padding-top:26.25px}
 .lm-item:first-child{padding-bottom:26.25px}   /* same as the space above 'create a new project' */
@@ -1475,7 +1477,7 @@ function filtersHtml(c){
   return a.map(function(v,i){return '<span class="ct">'+esc(v)+(i<a.length-1?',':'')+'</span>'}).join(' ');
 }
 function rowHtml(c,saved){
-  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?libActs(c.id)+(libProj&&isMember()?'<span class="rm" role="button" tabindex="0" aria-label="Remove from project" data-cursor-note="remove from project" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" aria-hidden="true"><path d="M1 9H15"/></svg></span>':'<span class="del" role="button" tabindex="0" aria-label="Delete from saved" data-cursor-note="delete" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span>'):'')+'</a>';
+  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?libActs(c.id)+(libProj&&isMember()?'<span class="rm" role="button" tabindex="0" aria-label="Remove from project" data-cursor-note="remove from project" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.5L13.5 14.5M13.5 3.5L2.5 14.5"/></svg></span>':'<span class="del" role="button" tabindex="0" aria-label="Delete from saved" data-cursor-note="delete" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span>'):'')+'</a>';
 }
 function renderResults(){
   if(resultsObserver){resultsObserver.disconnect();resultsObserver=null}
@@ -1721,7 +1723,7 @@ function barInner(){
     var lim=LIB.projects.length>=CONFIG.MAX_PROJECTS;
     h+='<div class="lib-acc'+(libMenu?' open':'')+'" id="libAcc"><div class="lib-acc-in" role="menu">'+
         '<button type="button" class="lm-item" role="menuitemradio" aria-checked="'+(!p)+'" data-proj=""><span>all leads ('+n+')</span>'+(!p?LB_TICK:'')+'</button>'+
-        LIB.projects.map(function(q){return '<button type="button" class="lm-item lm-proj" role="menuitemradio" aria-checked="'+(p===q)+'" data-proj="'+q.id+'"><span>'+esc(q.name)+' ('+q.leads.length+')</span>'+(p===q?LB_TICK:'')+'</button>'}).join('')+
+        LIB.projects.map(function(q,i){var b='<button type="button" class="lm-item lm-proj" role="menuitemradio" aria-checked="'+(p===q)+'" data-proj="'+q.id+'"><span>'+esc(q.name)+' ('+q.leads.length+')</span>'+(p===q?LB_TICK:'')+'</button>'; return i?b:'<div class="lm-row"><span class="lm-label" aria-hidden="true">projects</span>'+b+'</div>'}).join('')+
         '<button type="button" class="lm-item lm-new'+(lim?' limit':'')+'" role="menuitem" data-act="newproj">'+PJ_PLUS+'<span>create a new project</span></button>'+
       '</div></div>';
   }
@@ -1732,7 +1734,16 @@ function barInner(){
   }
   return h;
 }
-function refreshBar(){var b=$('libBar'); if(b) b.innerHTML=barInner()}
+function lblPos(){
+  var a=$('libAcc'); if(!a) return;
+  var inn=a.querySelector('.lib-acc-in'), t=document.querySelector('.sv-title span'); if(!inn||!t) return;
+  var x=t.getBoundingClientRect().left;
+  if(window.innerWidth>1000){ var hq=document.querySelector('.rows .row.hd span:nth-child(4)'); if(hq) x=hq.getBoundingClientRect().left }
+  var left=inn.getBoundingClientRect().left+parseFloat(getComputedStyle(inn).paddingLeft);
+  a.style.setProperty('--lbl-x',(x-left)+'px');   /* can go negative: the 24px of padding on the list gives it room */
+}
+window.addEventListener('resize',lblPos);
+function refreshBar(){var b=$('libBar'); if(b){ b.innerHTML=barInner(); lblPos() }}
 function focusLibIn(){var i=document.querySelector('#libBar .lib-in'); if(i){ i.focus(); if(i.select) i.select() }}
 function renderSaved(){
   guestFresh(); closePop(true);
@@ -1745,13 +1756,14 @@ function renderSaved(){
   svNote=svNoteHtml();
   $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Library</span>'+(n&&!mem?'<button type="button" class="sv-filter sv-locked" data-act="locked" aria-disabled="true" data-cursor-note="member feature">'+LB_LOCK+'<span class="sv-ft">Filter</span><span class="sv-ic">'+LB_ICON+'</span></button>':n?'<button type="button" class="sv-filter" data-act="filter" aria-haspopup="menu" aria-controls="libAcc" aria-expanded="'+libMenu+'"><span class="sv-ft">Filter</span><span class="sv-ic">'+LB_ICON+(mem&&libProj&&projById(libProj)?'<i class="sv-dot" aria-hidden="true"></i>':'')+'</span></button>':'<span>('+n+'/'+cap+')</span>')+'</h1></div>'+
     (n&&mem?'<div class="lib-bar'+(libMenu?' acc-open':'')+(libProj&&projById(libProj)?'':' no-proj')+'" id="libBar">'+barInner()+'</div>':'')+(a.length?body+svNote:'<div class="sv-empty">'+body+svNote+'</div>');   /* the empty messages sit exactly half way between the heading and the footer line */
+  lblPos();
 }
 var svNote='';
 function svNoteHtml(){ return ((window.bureauUser||(window.bureauAuth&&!window.bureauAuthKnown))?'':'<p class="saved-note">Your saved leads live on this device only, and clear at 00:00 on Sundays. <br class="br-desk">To keep your library, <a href="#/" class="saved-login">create an account</a> or <a href="#/" class="saved-login">log in</a>.</p>') }   /* only for visitors who are not logged in */
 
 /* the project bar */
 function optsSet(on){ libOpts=!!on; var o=$('libOpts'), b=document.querySelector('.lib-more'); if(o) o.classList.toggle('open',libOpts||!!(libEdit&&libEdit.mode==='rename')); if(b) b.setAttribute('aria-expanded',libOpts) }
-function accSet(on){ libMenu=!!on; var a=$('libAcc'), b=document.querySelector('.sv-filter'); var bar=$('libBar'); if(bar) bar.classList.toggle('acc-open',libMenu); if(a) a.classList.toggle('open',libMenu); if(b) b.setAttribute('aria-expanded',libMenu) }
+function accSet(on){ libMenu=!!on; lblPos(); var a=$('libAcc'), b=document.querySelector('.sv-filter'); var bar=$('libBar'); if(bar) bar.classList.toggle('acc-open',libMenu); if(a) a.classList.toggle('open',libMenu); if(b) b.setAttribute('aria-expanded',libMenu) }
 /* the filter list is an inline panel: it only closes from the Filter button, Esc, a choice, or a click elsewhere on the page */
 document.addEventListener('pointerdown',function(e){ if(libMenu&&!(e.target.closest&&e.target.closest('.sv-filter,#libAcc,.pj-lb'))) accSet(false) });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&libMenu&&!pjEl) accSet(false) });
