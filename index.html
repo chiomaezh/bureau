@@ -1771,7 +1771,7 @@ function lockTip(b){   /* non-members: tapping the locked row dims it and shows 
     if(lockTip_el) lockTip_el.remove();
     var t=lockTip_el=document.createElement('div'); t.className='lm-tip'; t.textContent='member feature'; document.body.appendChild(t);
     var r=b.getBoundingClientRect(), w=t.offsetWidth;
-    t.style.left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8))+'px'; t.style.top=(r.bottom+8)+'px';
+    t.style.left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8))+'px'; t.style.top=(r.bottom+(window.innerWidth<=1000?16:8))+'px';   /* phone: 16px gap under FILTER (double the PC 8px) */
   }
   lockT=setTimeout(function(){ b.classList.remove('tap'); if(lockTip_el){ lockTip_el.remove(); lockTip_el=null } },1800);
 }
