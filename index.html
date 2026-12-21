@@ -396,7 +396,8 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .foot{padding:28px var(--gutter);border-top:.5px solid var(--border);display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap;font-size:12px}
 .foot p{font-weight:400;font-size:14px;line-height:1.5}
 .foot .c{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:.5px;margin-top:.6rem}
-.foot .fav-wrap{align-self:flex-start;line-height:0}   /* PC: Google's button sits on the right, level with the top of the footer text */
+.foot .fav-wrap{align-self:flex-start;line-height:0}
+@media(min-width:721px){.foot .fav-wrap{min-width:220px;min-height:40px}}   /* PC: give Google's button a box to draw into. On phone the box is full width, so it showed; on PC it was 0px wide until the button arrived, so there was nothing to draw into */   /* PC: Google's button sits on the right, level with the top of the footer text */
 @media(max-width:720px){.foot{row-gap:0}.foot .fav-wrap{flex-basis:100%;margin-top:28px}}   /* phone: underneath, 28px below the © line; the footer's own 28px bottom padding sits under it */
 .foot nav{display:flex;gap:2.5rem;align-items:flex-start}
 .foot nav a{font-weight:300;font-size:12px}
