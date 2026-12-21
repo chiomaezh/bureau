@@ -289,7 +289,7 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .pj-newrow svg{flex:none}
 .pj-newrow span{opacity:.9}
 .pj-wrap{display:flex}
-.pj-foot{display:flex;flex-direction:column;align-items:center;gap:20px}.pj-foot .pj-newrow{margin:0}.pj-newrow span{text-transform:uppercase}.pj-foot .pj-done{margin:0}
+.pj-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.pj-foot .pj-newrow{margin:0}.pj-newrow span{text-transform:uppercase}.pj-foot .pj-done{margin:0}
 .pj-empty{font-weight:300;font-size:14px;opacity:.6;text-align:center;margin:0 0 20px}
 
 @media(min-width:1001px){
@@ -1738,6 +1738,7 @@ function lblPos(){
   var a=$('libAcc'); if(!a) return;
   var inn=a.querySelector('.lib-acc-in'), t=document.querySelector('.sv-title span'); if(!inn||!t) return;
   var x=t.getBoundingClientRect().left;
+  if(window.innerWidth<=1000) x=x*2.5;   /* phone: the space to the left of PROJECTS is 2.5x what it was (20px becomes 50px) */
   if(window.innerWidth>1000){ var hq=document.querySelector('.rows .row.hd span:nth-child(4)'); if(hq) x=hq.getBoundingClientRect().left }
   var left=inn.getBoundingClientRect().left+parseFloat(getComputedStyle(inn).paddingLeft);
   a.style.setProperty('--lbl-x',(x-left)+'px');   /* can go negative: the 24px of padding on the list gives it room */
