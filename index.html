@@ -167,6 +167,7 @@ body.is-search main,body.is-search .view.on{min-height:0}
 /* ── Library: projects, notes, sorting, export ── */
 .lib-bar{display:flex;flex-direction:column;gap:16px}
 .lib-row{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.lib-bar.no-proj:not(.acc-open){margin-bottom:-28px}   /* no project selected and the filter closed: the bar is empty, so don't add its extra 28px gap. Heading to line is then 28px, the same as the pill to the line, and the same as the non-member library */
 .lib-info{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s ease,margin-top .28s ease,opacity .2s ease}
 .lib-info-in{overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:16px}
 .lib-bar.acc-open .lib-info{grid-template-rows:0fr;margin-top:-16px;opacity:0;pointer-events:none}   /* while the filter list is open the project name and its actions fold away instead of being pushed down */
@@ -1732,7 +1733,7 @@ function renderSaved(){
   else body='<p class="empty">Your library is empty</p>';
   svNote=svNoteHtml();
   $('savedBox').innerHTML='<div><a class="back" href="'+DIR+'">← Back</a><h1 class="r-title sv-title"><span>Saved leads</span>'+(n&&!mem?'<button type="button" class="sv-filter sv-locked" data-act="locked" aria-disabled="true" data-cursor-note="member feature">'+LB_LOCK+'<span class="sv-ft">Filter</span><span class="sv-ic">'+LB_ICON+'</span></button>':n?'<button type="button" class="sv-filter" data-act="filter" aria-haspopup="menu" aria-controls="libAcc" aria-expanded="'+libMenu+'"><span class="sv-ft">Filter</span><span class="sv-ic">'+LB_ICON+(mem&&libProj&&projById(libProj)?'<i class="sv-dot" aria-hidden="true"></i>':'')+'</span></button>':'<span>('+n+'/'+cap+')</span>')+'</h1></div>'+
-    (n&&mem?'<div class="lib-bar'+(libMenu?' acc-open':'')+'" id="libBar">'+barInner()+'</div>':'')+(a.length?body+svNote:'<div class="sv-empty">'+body+svNote+'</div>');   /* the empty messages sit exactly half way between the heading and the footer line */
+    (n&&mem?'<div class="lib-bar'+(libMenu?' acc-open':'')+(libProj&&projById(libProj)?'':' no-proj')+'" id="libBar">'+barInner()+'</div>':'')+(a.length?body+svNote:'<div class="sv-empty">'+body+svNote+'</div>');   /* the empty messages sit exactly half way between the heading and the footer line */
 }
 var svNote='';
 function svNoteHtml(){ return ((window.bureauUser||(window.bureauAuth&&!window.bureauAuthKnown))?'':'<p class="saved-note">Your saved leads live on this device only, and clear at 00:00 on Sundays. <br class="br-desk">To keep your library, <a href="#/" class="saved-login">create an account</a> or <a href="#/" class="saved-login">log in</a>.</p>') }   /* only for visitors who are not logged in */
