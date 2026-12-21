@@ -162,7 +162,8 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .rows .row.hd{font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase;opacity:.6;padding-top:12px;padding-bottom:12px;pointer-events:none}
 #sentinel{height:1px}
 .sv-empty{flex:1;display:grid;grid-template-rows:1fr auto 1fr;margin:-28px 0 -32px;min-height:0}   /* spans from the bottom of the heading (and project bar) to the footer line; equal 1fr rows above and below centre the message exactly */
-.sv-empty .empty{grid-row:2;padding:0;margin:0}
+.sv-empty .empty{grid-row:2;padding:0;margin:0;transition:padding .28s ease}
+.lib-bar.acc-open~.sv-empty .empty{padding:48px 0}   /* filter list open: keep the message clear of the list above and the footer line below */
 .sv-empty .saved-note{grid-row:3;align-self:end;margin:0 0 32px}
 .empty{font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:60px 0;text-align:center}
 
@@ -1739,7 +1740,16 @@ function lblPos(){
   var inn=a.querySelector('.lib-acc-in'), t=document.querySelector('.sv-title span'); if(!inn||!t) return;
   var x=t.getBoundingClientRect().left;
   if(window.innerWidth<=1000) x=x*2.5;   /* phone: the space to the left of PROJECTS is 2.5x what it was (20px becomes 50px) */
-  if(window.innerWidth>1000){ var hq=document.querySelector('.rows .row.hd span:nth-child(4)'); if(hq) x=hq.getBoundingClientRect().left }
+  if(window.innerWidth>1000){
+    var hq=document.querySelector('#savedBox .rows .row.hd span:nth-child(4)'), probe=null;
+    if(!hq){   /* empty project: no table to line up with, so measure a hidden, zero-height copy of its header */
+      probe=document.createElement('div'); probe.className='rows saved mem inproj'; probe.style.cssText='visibility:hidden;height:0;overflow:hidden';
+      probe.innerHTML='<div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>';
+      $('savedBox').appendChild(probe); hq=probe.querySelector('span:nth-child(4)');
+    }
+    x=hq.getBoundingClientRect().left;
+    if(probe) probe.remove();
+  }
   var left=inn.getBoundingClientRect().left+parseFloat(getComputedStyle(inn).paddingLeft);
   a.style.setProperty('--lbl-x',(x-left)+'px');   /* can go negative: the 24px of padding on the list gives it room */
 }
