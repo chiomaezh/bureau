@@ -236,7 +236,7 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .row .nt.on .ln{stroke:var(--bg)}
 .row .nt.on svg rect{fill:var(--text)}
 .lib-pop-shield{position:fixed;inset:0;z-index:69;background:transparent}
-.lib-pop{position:absolute;z-index:70;width:300px;background:var(--bg);color:var(--text);border:.5px solid var(--border);border-radius:10px;padding:16px;box-shadow:0 5px 15px rgba(33,29,29,.09)}
+.lib-pop{position:absolute;z-index:70;width:300px;background:var(--bg);background:color-mix(in srgb,var(--bg) 60%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--text);border:.5px solid var(--border);border-radius:10px;padding:16px;box-shadow:0 5px 15px rgba(33,29,29,.09)}   /* the note is 60% paper-white with the same blur as the sage lightboxes */
 .lp-h{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;opacity:.7;margin-bottom:10px;line-height:1.4}
 .lp-ta{display:block;width:100%;font-family:var(--font-body);font-weight:300;font-size:14px;line-height:1.55;background:transparent;color:var(--text);border:.5px solid var(--border);border-radius:6px;padding:10px;resize:vertical;min-height:110px;outline:0}
 .lp-ta:focus{border-color:var(--text)}
