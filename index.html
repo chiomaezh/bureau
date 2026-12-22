@@ -773,6 +773,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 #acSave.err{color:var(--err,#2E000D)}
 #acSave.busy,#spSend.busy{font-style:italic;cursor:default;pointer-events:none}
 #acSave.busy:not(.err),#spSend.busy{text-decoration:none}   /* saving… / saved / sending… / sent: never underlined */   /* the save button itself reads saving… then saved, in italics, then goes back to save */
+@media(max-width:1000px){#acSave,#spSend{font-size:13px}}   /* phone: the save button (also reads saving… / saved) and the send button (sending… / sent) 13px, was 12px */
 .sub-wrap{position:relative}
 .sub-card{position:relative;box-sizing:border-box;margin-top:12px;padding:30px 24px 22px;background:#FAFBE3;border:1px solid rgba(33,29,29,.3);border-radius:18px}   /* plain box: one per subscription option */
 .sub-eye{margin:0 0 6px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(33,29,29,.62)}
@@ -876,7 +877,7 @@ gaView(); window.addEventListener('hashchange',gaView);
       <div class="lb-logo">+bureau</div>
       <ul class="lb-menu" id="lbMenu">
         <li class="lb-about"><button type="button" class="lb-item" id="lbAbout" aria-expanded="false" data-desc="+bureau is for the brands seeking cultural currency while maintaining a distinct, exceptional quality. It connects people to specialists, resources and opportunities on the inside, looking beyond the most widely recognised names towards the more quiet but highly regarded influences in the business of consumer experiences."><span class="lb-name">About</span></button><p class="lb-d">+bureau is for brands that want to grow their cultural currency while staying distinct, elusive and exclusive. It connects them with the resources and people on the inside, going beyond the biggest names and the usual industry functions to something more specialised.</p></li>
-        <li><button type="button" class="lb-item" id="lbDir" data-desc="A curated directory of people, companies, services and resources to support consumer brands in the masstige to luxury segment."><span class="lb-name">Directory</span></button><p class="lb-d">Find companies, services and resources across consumer enterprise and luxury.</p></li>
+        <li><button type="button" class="lb-item" id="lbDir" data-desc="A curated directory of people, companies and resources to support consumer brands in the masstige to luxury segment."><span class="lb-name">Directory</span></button><p class="lb-d">Find companies, services and resources across consumer enterprise and luxury.</p></li>
         <li class="lb-login-li"><button type="button" class="lb-item lb-loginitem" id="lbLogin3"><span class="lb-name">Log in</span></button></li>
         <li><button type="button" class="lb-item" id="lbContact" data-desc="Send questions, feedback, and support queries to office@sabi.london"><span class="lb-name">Contact</span></button></li>
       </ul>
