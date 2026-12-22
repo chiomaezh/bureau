@@ -143,7 +143,7 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .r-title{font-weight:400;font-size:clamp(15px,calc(3vw - 6px),19px);letter-spacing:2px;text-transform:uppercase;line-height:1.1;margin-top:20px}
 @media(min-width:1001px){.r-title{font-size:17px}}   /* PC: 2px smaller (was 19px); the filter icon is 1.15em so it scales with it */
 .rows{border-top:.5px solid var(--border)}
-.row{display:grid;grid-template-columns:minmax(150px,1fr) 2.2fr minmax(240px,1.6fr) minmax(190px,1fr) 44px;gap:var(--gutter);align-items:baseline;padding:18px 8px;position:relative;border-bottom:.5px solid var(--border);text-decoration:none;width:100%;text-align:left}
+.row{display:grid;grid-template-columns:minmax(190px,1.21fr) 1.99fr minmax(240px,1.6fr) minmax(190px,1fr) 44px;gap:var(--gutter);align-items:baseline;padding:18px 8px;position:relative;border-bottom:.5px solid var(--border);text-decoration:none;width:100%;text-align:left}
 .row:hover{background:var(--tint);opacity:1}
 .row .m{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase}
 .row .nm{font-weight:500;font-size:15px;letter-spacing:.2px}
@@ -404,7 +404,7 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .foot nav a{font-weight:300;font-size:12px}
 
 @media(min-width:1001px){
-  .rows.saved .row{grid-template-columns:minmax(150px,.72fr) 2.2fr minmax(190px,1fr) 44px}   /* saved table: no Categories & tags column, so the table is narrower */
+  .rows.saved .row{grid-template-columns:minmax(190px,.86fr) 2.06fr minmax(190px,1fr) 44px}   /* saved table: no Categories & tags column, so the table is narrower */
   .rows.saved .row .m:nth-child(3),.rows.saved .row.hd span:nth-child(3){display:none}
   .rows.saved .row .bk,.rows.saved .row .del,.rows.saved .row .rm{grid-column:4;grid-row:1}
   .rows.saved .row .ds{margin-right:66px}
