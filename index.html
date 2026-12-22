@@ -129,6 +129,7 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .pill:hover{background:var(--tint);opacity:1}
 .pill[aria-pressed=true]{background:var(--text);color:var(--bg)}
 .pill.off{opacity:.3}
+@media(max-width:1000px){.hint{font-size:12px}.sec-h h2{font-size:13px}.sec-h span{font-size:12px}.tag-list .pill{font-size:12.5px}.chip{font-size:12px}}   /* phone only, +1px: 'no selections made', the Categories / Tags headings, the 'x / 3 selected' counters, the tag capsules and the selected-filter capsules (search, results and lead pages) */
 .pill.off:hover{opacity:.6}
 .pill[disabled]{opacity:.28;cursor:not-allowed;pointer-events:none}
 .pill[aria-pressed=true][disabled]{opacity:1;pointer-events:auto;cursor:pointer;background:transparent;color:var(--text);text-decoration:line-through;border-style:dashed}
