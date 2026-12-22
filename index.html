@@ -238,7 +238,7 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .row .nt.on .ln{stroke:var(--bg)}
 .row .nt.on svg rect{fill:var(--text)}
 .lib-pop-shield{position:fixed;inset:0;z-index:69;background:transparent}
-.lib-pop{position:absolute;z-index:70;width:300px;background:var(--bg);background:color-mix(in srgb,var(--bg) 60%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--text);border:.5px solid var(--border);border-radius:10px;padding:16px;box-shadow:0 5px 15px rgba(33,29,29,.09)}   /* the note is 60% paper-white with the same blur as the sage lightboxes */
+.lib-pop{position:absolute;z-index:70;width:300px;background:var(--bg);background:color-mix(in srgb,var(--bg) 45%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--text);border:.5px solid var(--border);border-radius:10px;padding:16px;box-shadow:0 5px 15px rgba(33,29,29,.09)}   /* the note is 45% paper-white with the same blur as the sage lightboxes */
 .lp-h{font-family:var(--font-mono);font-weight:300;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;opacity:.7;margin-bottom:10px;line-height:1.4}
 .lp-ta{display:block;width:100%;font-family:var(--font-body);font-weight:300;font-size:14px;line-height:1.55;background:transparent;color:var(--text);border:.5px solid var(--border);border-radius:6px;padding:10px;resize:vertical;min-height:110px;outline:0}
 .lp-ta:focus{border-color:var(--text)}
@@ -304,8 +304,8 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 @media(max-width:1000px){
   .row .acts{position:absolute;left:-6px;bottom:29px;gap:0}   /* phone: the note and project icons sit bottom left; the bin stays bottom right */
   .row .nt,.row .pj{width:44px;height:36px}
-  .rows.saved.mem .row:not(.hd){padding-bottom:58px!important}   /* members: the icons get their own line under the text */
-  .rows.saved.mem .row .acts,.rows.saved.mem .row .del,.rows.saved.mem .row .rm{bottom:10px}
+  .rows.saved.noted .row:not(.hd){padding-bottom:58px!important}   /* account holders: the icons get their own line under the text */
+  .rows.saved.noted .row .acts,.rows.saved.noted .row .del,.rows.saved.noted .row .rm{bottom:10px}
 }
 @media(max-width:720px){
   .lib-pop{position:fixed;left:12px;right:12px;top:76px;width:auto}
@@ -1199,7 +1199,7 @@ function rank(list,cats,tags){
    · A lead is saved once (leads). Projects only list ids, so a lead can sit in several projects without using more of the limit.
    · Visitors who are not logged in: kept on the device (localStorage) and cleared at Sunday 00:00.
    · Logged-in accounts: kept for good on the account (Firestore: users/{uid}.libraryJson), see libLoadAccount.
-   · Members (users/{uid}.plan === 'member') get the 50-lead limit, projects, private notes and CSV export. Sorting is for everyone. */
+   · Members (users/{uid}.plan === 'member') get the 50-lead limit, projects and CSV export. Private notes are for any logged-in account. Sorting is for everyone. */
 var LIB=libEmpty(), LIBUID=null, LIBLOADED=false, MEMBER=false, libProj=null, libEdit=null;
 function libEmpty(){return {leads:[],projects:[],notes:{}}}
 function libUid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
@@ -1711,10 +1711,11 @@ window.addEventListener('hashchange',function(){navCount++;hideUndo();undoStack=
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#savedBox .back');if(!b)return;if(navCount>0){e.preventDefault();history.back()}});   /* library back button returns to wherever the user was; falls back to the search page if the library was opened directly */
 /* ── Library page: projects, notes, sorting, export ── */
 var popEl=null,popKind=null,popId=null,popDirty=false,popEdit=false;
-function libActs(id){   /* the note and project icons on a saved row (members) */
-  if(!isMember()) return '';
+function canNote(){ return isMember()||!!(LIBUID&&LIBLOADED) }   /* private notes: any logged-in account */
+function libActs(id){   /* the icons on a saved row: notes for account holders, projects for members */
+  if(!canNote()) return '';
   var hn=!!noteGet(id), hp=inProjects(id);
-  return '<span class="acts"><span class="pj'+(hp?' on':'')+'" role="button" tabindex="0" aria-label="Add to a project" data-cursor-note="add to project" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2V16M1 9H15"/></svg></span>'+
+  return '<span class="acts">'+(isMember()?'<span class="pj'+(hp?' on':'')+'" role="button" tabindex="0" aria-label="Add to a project" data-cursor-note="add to project" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2V16M1 9H15"/></svg></span>':'')+
     '<span class="nt'+(hn?' on':'')+'" role="button" tabindex="0" aria-label="'+(hn?'Edit your note':'Add a note')+'" data-cursor-note="'+(hn?'view note':'add a note')+'" data-id="'+id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2" width="13" height="14" rx="2.6"/><path class="ln" d="M4.6 6.2H11.4M4.6 9H11.4M4.6 11.8H11.4"/></svg></span></span>';
 }
 var libMenu=false, libOpts=false;
@@ -1766,7 +1767,7 @@ function renderSaved(){
   var mem=isMember(); if(!mem){ libProj=null; libEdit=null }
   if(libProj&&!projById(libProj)) libProj=null;
   var n=LIB.leads.length, cap=libCap(), a=libView().map(function(l){return DB[l.id]}).filter(Boolean), body;
-  if(a.length) body='<div class="rows saved'+(mem?' mem':'')+(libProj?' inproj':'')+'"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c,true)}).join('')+'</div>';
+  if(a.length) body='<div class="rows saved'+(mem?' mem':'')+(canNote()?' noted':'')+(libProj?' inproj':'')+'"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div>'+a.map(function(c){return rowHtml(c,true)}).join('')+'</div>';
   else if(n&&libProj) body='<p class="empty">This project is empty.<br>Add some leads to get started.</p>';
   else body='<p class="empty">Your library is empty</p>';
   svNote=svNoteHtml();
