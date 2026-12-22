@@ -773,7 +773,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 #acSave.err{color:var(--err,#2E000D)}
 #acSave.busy,#spSend.busy{font-style:italic;cursor:default;pointer-events:none}
 #acSave.busy:not(.err),#spSend.busy{text-decoration:none}   /* saving… / saved / sending… / sent: never underlined */   /* the save button itself reads saving… then saved, in italics, then goes back to save */
-@media(max-width:1000px){#acSave,#spSend{font-size:13px}}   /* phone: the save button (also reads saving… / saved) and the send button (sending… / sent) 13px, was 12px */
+@media(max-width:1000px){#acSave,#spSend,#wall .wall-form .lb-submit{font-size:13px}}   /* phone: the save button (also reads saving… / saved), the send button (sending… / sent) and the search-limit lightbox's sign up button 13px, was 12px */
 .sub-wrap{position:relative}
 .sub-card{position:relative;box-sizing:border-box;margin-top:12px;padding:30px 24px 22px;background:#FAFBE3;border:1px solid rgba(33,29,29,.3);border-radius:18px}   /* plain box: one per subscription option */
 .sub-eye{margin:0 0 6px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(33,29,29,.62)}
