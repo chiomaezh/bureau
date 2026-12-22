@@ -381,8 +381,9 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .sim{margin-top:14px}
 .p-meta{margin-top:0}
 .p-chips{margin-top:34px}
-.reset{font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1px;opacity:1;text-transform:lowercase;background:none;border:0;border-bottom:.5px solid var(--border);padding:0 0 2px;margin-top:0;color:inherit;cursor:pointer;align-self:flex-start}
+.reset{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1px;opacity:1;text-transform:lowercase;background:none;border:0;border-bottom:.5px solid var(--border);padding:0 0 2px;margin-top:0;color:inherit;cursor:pointer;align-self:flex-start}
 .reset[hidden]{display:none}
+@media(max-width:1000px){.reset{font-size:13px}}   /* clear all filters: 12px on PC, 13px on phone */
 @media(max-width:1000px){.p-chips{flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:0;order:2}
   .prof>div:nth-child(1){display:flex;flex-direction:column}
   .prof>div:nth-child(1) .back{order:1;align-self:flex-start;margin:0 0 24px}   /* bottom link sits above the chosen filters */
