@@ -1635,7 +1635,7 @@ function discPlace(){   /* starts under the logo bar; the title sits where the r
   var bk=document.querySelector('#resultsBox .r-top .back'); if(bk) o.style.setProperty('--disc-back',(bk.getBoundingClientRect().bottom-hb.bottom)+'px');
   discFit();
 }
-function discSpace(o,c){   /* phone: spare height shared as: under the title 0.7, under the hint line and between the stacks 1.125 each, above the bottom of the visible screen 1.05. False if the screen is too short */
+function discSpace(o,c){   /* phone: spare height shared as: under the title 0.56, under the hint line and between the stacks 1.09 each, above the bottom of the visible screen 1.26. False if the screen is too short */
   var g=c.querySelector('.disc-grid'), hint=c.querySelector('.disc-hint'), top=c.querySelector('.disc-top');
   top.style.marginBottom='0'; hint.style.top='0'; hint.style.margin='0';
   var pt=parseFloat(o.style.getPropertyValue('--disc-pt'))||0, ip=10, gap, rows;
@@ -1649,10 +1649,10 @@ function discSpace(o,c){   /* phone: spare height shared as: under the title 0.7
   while(gap<28&&ip>3){ ip-=.5; measure() }
   while(gap<28&&pt>56){ pt-=4; o.style.setProperty('--disc-pt',pt+'px'); measure() }
   if(gap<16){ top.removeAttribute('style'); hint.removeAttribute('style'); return false }
-  hint.style.marginTop=(.7*gap)+'px';
+  hint.style.marginTop=(.56*gap)+'px';
   g.style.flex='none'; g.style.marginBottom='0';
-  g.style.height=g.style.minHeight=(rows+1.125*gap-ip)+'px';
-  g.style.marginTop=(1.125*gap-(g.getBoundingClientRect().top-hint.getBoundingClientRect().bottom))+'px';
+  g.style.height=g.style.minHeight=(rows+1.09*gap-ip)+'px';
+  g.style.marginTop=(1.09*gap-(g.getBoundingClientRect().top-hint.getBoundingClientRect().bottom))+'px';
   c.style.paddingBottom='0';
   return true;
 }
