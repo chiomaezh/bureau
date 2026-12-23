@@ -246,8 +246,9 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .lp-hint{font-family:var(--font-body);font-style:italic;font-weight:300;font-size:13px;letter-spacing:0;text-transform:none;opacity:.5}
 .lp-btns button{font-family:var(--font-mono);font-size:12.5px;text-transform:lowercase}
 .lp-f .lp-hint{flex:1;min-width:0;text-align:center}
-.lp-top{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.lib-pop.dragging .lp-top{cursor:grabbing}
+.lib-pop:has(textarea){cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.lib-pop textarea{cursor:text;touch-action:auto;user-select:text;-webkit-user-select:text}
+.lib-pop.dragging{cursor:grabbing}
 .lib-pop.dragging{box-shadow:0 8px 22px rgba(33,29,29,.12)}
 .lp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
 .lp-top .lp-h{margin-bottom:0}
@@ -1245,12 +1246,29 @@ var libChan=null; try{ libChan=new BroadcastChannel('bureau.lib') }catch(e){}
 function libTell(){ if(libChan) libChan.postMessage({uid:LIBLOADED?LIBUID:null,lib:JSON.stringify(LIB)}) }
 if(libChan) libChan.onmessage=function(e){
   var m=e.data; if(!m||m.uid!==(LIBUID||null)||(LIBUID&&!LIBLOADED)) return;   /* only the same account (or both logged out) */
+  libApply(libParse(m.lib));
+};
+function libApply(next,planChanged){   /* a newer copy arrived from another tab or device */
+  if(!planChanged&&JSON.stringify(next)===JSON.stringify(LIB)) return;
   var ta=popEl&&popKind==='note'?popEl.querySelector('textarea'):null, typing=!!ta&&ta.value.trim()!==noteGet(popId);
-  LIB=libParse(m.lib); updateBm();
+  LIB=next; updateBm();
   if(typing){ popDirty=true; return }   /* a half-typed note stays open; the list redraws when it closes */
   if(ta){ popKind=null; closePop(true) }   /* an untouched note closes without writing its old text back */
   if(/^#\/(library|saved)/.test(location.hash)&&$('savedBox')) renderSaved();
-};
+}
+/* live link to the account, so other devices' changes show without a reload */
+var libUnwatch=null, libMissed=false;
+function libStopWatch(){ if(libUnwatch){ libUnwatch(); libUnwatch=null } libMissed=false }
+function libRemote(d){
+  if(!d||!LIBLOADED||!window.bureauUser||window.bureauUser.uid!==LIBUID) return;
+  if(libBusy){ libMissed=true; return }   /* our own save is still going: look again once it lands */
+  var was=MEMBER; MEMBER=d.plan==='member';
+  libApply(typeof d.libraryJson==='string'?libParse(d.libraryJson):LIB, was!==MEMBER);
+}
+function libWatch(){
+  var svc=window.bureauAuth; libStopWatch();
+  if(svc&&svc.profile.watch) libUnwatch=svc.profile.watch(LIBUID,libRemote,function(e){ console.warn('Library live updates stopped',e) });
+}
 function libFlush(){
   var svc=window.bureauAuth; if(!svc||!LIBUID) return;
   if(libBusy){ libAgain=true; return }
@@ -1258,12 +1276,12 @@ function libFlush(){
   svc.profile.set(LIBUID,{libraryJson:JSON.stringify(LIB)}).then(function(){ libWarned=false },function(e){
     console.warn('Library not saved',e);
     if(!libWarned){ libWarned=true; toast('couldn’t save your library — check your connection',null,null,false,6000) }
-  }).then(function(){ libBusy=false; if(libAgain){ libAgain=false; libFlush() } });
+  }).then(function(){ libBusy=false; if(libAgain){ libAgain=false; libFlush() } else if(libMissed){ libMissed=false; svc.profile.get(LIBUID).then(libRemote,function(){}) } });
 }
 function libLoadAccount(u){
   var svc=window.bureauAuth; if(!svc||!u) return;
   if(LIBUID===u.uid&&LIBLOADED) return;
-  LIBUID=u.uid; LIBLOADED=false;
+  libStopWatch(); LIBUID=u.uid; LIBLOADED=false;
   svc.profile.get(u.uid).then(function(d){
     if(!window.bureauUser||window.bureauUser.uid!==u.uid) return;
     var acc=libParse(d&&d.libraryJson), guest=LIB, added=0, dropped=0;
@@ -1276,6 +1294,7 @@ function libLoadAccount(u){
     });
     guestClear(); LIB=acc; LIBLOADED=true; updateBm();
     if(added){ libFlush(); libTell() }
+    libWatch();
     if(dropped) toast('some leads weren’t added — your library is full',null,null,false,6000);
     if(/^#\/(library|saved)/.test(location.hash)&&$('savedBox')) renderSaved();
   },function(e){ console.warn('Library not loaded',e) });
@@ -1284,7 +1303,7 @@ window.addEventListener('bureau:auth',function(e){
   var u=e&&e.detail&&e.detail.user;
   if(u){ libLoadAccount(u); return }
   if(LIBUID){   /* logged out: the account's library leaves the device */
-    LIBUID=null; LIBLOADED=false; MEMBER=false; libProj=null; libEdit=null; closePop(true);
+    libStopWatch(); LIBUID=null; LIBLOADED=false; MEMBER=false; libProj=null; libEdit=null; closePop(true);
     LIB=guestLoad(); updateBm();
     if(/^#\/(library|saved)/.test(location.hash)&&$('savedBox')) renderSaved();
   }
@@ -2011,11 +2030,11 @@ document.addEventListener('change',function(e){
   var i=e.target; if(!popEl||popKind!=='proj'||!i.matches||!i.matches('input[data-pp]')) return;
   projToggle(i.getAttribute('data-pp'),popId); popDirty=true; refreshBar();
 });
-/* the note is a sticky: grab it by its top edge (the name) and drop it anywhere on the page */
+/* the note is a sticky: grab it anywhere but the text box and buttons and drop it anywhere on the page */
 (function(){
   var d=null;
   document.addEventListener('pointerdown',function(e){
-    var h=e.target.closest&&e.target.closest('.lib-pop .lp-top'); if(!h||!popEl||popKind!=='note'||e.target.closest('.lp-x')||(e.button&&e.button!==0)) return;
+    var h=e.target.closest&&e.target.closest('.lib-pop'); if(!h||!popEl||popKind!=='note'||e.target.closest('textarea,button,a,input')||(e.button&&e.button!==0)) return;
     var r=popEl.getBoundingClientRect(), fixed=getComputedStyle(popEl).position==='fixed';
     d={x:e.clientX,y:e.clientY,l:r.left,t:r.top,w:r.width,fixed:fixed,sx:window.pageXOffset,sy:window.pageYOffset};
     popEl.style.right='auto'; popEl.style.width=r.width+'px'; popEl.classList.add('dragging');
@@ -2975,7 +2994,7 @@ loadSheet(route);
 <script type="module">
 /* Firebase Authentication: email + password accounts. The page talks to it only through window.bureauAuth. */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 const app = initializeApp({
   apiKey: "AIzaSyCtpgX0N8KzY1X6n1xdrz5DPikimQGg7ZQ",
@@ -2992,7 +3011,8 @@ window.bureauAuth = {
   logIn: async (email, password) => (await signInWithEmailAndPassword(auth, email, password)).user,
   logOut: () => signOut(auth),
   reset: (email) => sendPasswordResetEmail(auth, email),
-  profile: { get: async (uid) => { const s = await getDoc(doc(db, "users", uid)); return s.exists() ? s.data() : null; }, set: (uid, data) => setDoc(doc(db, "users", uid), data, { merge: true }) },
+  profile: { get: async (uid) => { const s = await getDoc(doc(db, "users", uid)); return s.exists() ? s.data() : null; }, set: (uid, data) => setDoc(doc(db, "users", uid), data, { merge: true }),
+    watch: (uid, cb, fail) => onSnapshot(doc(db, "users", uid), (s) => { if (s.exists() && !s.metadata.hasPendingWrites) cb(s.data()); }, fail) },
   support: { send: (data) => addDoc(collection(db, "enquiries"), { ...data, createdAt: serverTimestamp() }) }
 };
 onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.bureauAuthKnown = true; window.dispatchEvent(new CustomEvent("bureau:auth", { detail: { user } })); });
