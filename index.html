@@ -140,6 +140,16 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .r-top .chosen{max-width:640px;align-items:flex-end}
 .back{font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1.5px;text-transform:lowercase;text-decoration:none;border-bottom:.5px solid var(--border);padding-bottom:2px;white-space:nowrap;display:inline-block}
 .back.back-top{display:none}
+.disc{display:flex;flex-direction:column;margin-bottom:18px}
+.disc-head{display:flex;justify-content:flex-end;margin:0 0 4px}
+.disc .lib-acc{margin:0}
+.disc .lib-acc-in{align-items:flex-end;padding:0}
+.disc-grid{display:grid;grid-template-columns:repeat(4,auto);justify-content:end;gap:24px 56px;padding-top:18px}
+.disc-col{display:flex;flex-direction:column;align-items:flex-end}
+.disc-col .lm-label{margin:0 0 8px}
+.disc-col .lm-item:first-of-type{padding-bottom:7px}
+.disc-clear{margin:18px 0 4px}.disc-clear:disabled{opacity:.4;cursor:default}
+@media(max-width:1000px){.disc-grid{grid-template-columns:1fr 1fr;width:100%;justify-content:stretch;gap:24px 16px}.disc-col .lm-item span{white-space:normal}}
 .sv-title{display:flex;justify-content:space-between;align-items:baseline}
 .r-title{font-weight:400;font-size:clamp(15px,calc(3vw - 6px),19px);letter-spacing:2px;text-transform:uppercase;line-height:1.1;margin-top:20px}
 @media(min-width:1001px){.r-title{font-size:17px}}   /* PC: 2px smaller (was 19px); the filter icon is 1.15em so it scales with it */
@@ -1312,6 +1322,7 @@ window.addEventListener('bureau:auth',function(e){
 /* saved leads */
 function getSaved(){return LIB.leads.map(function(l){return l.id})}
 function updateBm(){var b=$('pSave'); if(b){var on=isSaved(b.dataset.id); b.setAttribute('aria-pressed',on?'true':'false'); b.setAttribute('aria-label',on?'Remove from saved':'Save this lead')}   /* a lead page can be drawn before the account library arrives (new tab) */
+  if($('discBox')&&discMem!==isMember()) discApply();   /* membership arrived or ended while on the results */
   var n=$('bmN'),l=$('bmLink'); if(!n||!l)return; var c=LIB.leads.length; n.textContent=c; l.setAttribute('aria-label','Saved companies ('+c+')')}
 function isSaved(id){id=+id; return LIB.leads.some(function(l){return l.id===id})}
 function toggleSaved(id){
@@ -1500,7 +1511,7 @@ $('goBtn').addEventListener('click',function(){
   if($('goBtn').disabled||loading) return;
   if(!searchAllowed()){ showWall(true); return }
   loading=true;
-  showLoader(function(){ newSeed(); shown=CONFIG.PAGE_SIZE; location.hash='#/results'; loading=false });
+  showLoader(function(){ newSeed(); discSel={}; discOpen=false; shown=CONFIG.PAGE_SIZE; location.hash='#/results'; loading=false });
 });
 
 /* ═══ Results view ═══ */
@@ -1520,15 +1531,64 @@ function rowHtml(c,saved){
 function renderResults(){
   if(resultsObserver){resultsObserver.disconnect();resultsObserver=null}
   var cats=keys(selCats), tags=keys(selTags);
-  lastResults=rank(run(cats,tags),cats,tags);
+  lastResults=discSort(rank(run(cats,tags),cats,tags));
   var chips=cats.map(function(c){return chip(c,'cat')}).concat(tags.map(function(t){return chip(t,'tag')})).join('');
   shown=Math.min(Math.max(shown,CONFIG.PAGE_SIZE),Math.max(lastResults.length,CONFIG.PAGE_SIZE));
   var rows=lastResults.slice(0,shown).map(rowHtml).join('');
   $('resultsBox').innerHTML=
     '<div class="r-top"><div><a class="back" href="'+DIR+'">← Refine search</a><h1 class="r-title">'+lastResults.length+' '+(lastResults.length===1?'result':'results')+'</h1></div><div class="chosen">'+chips+'</div></div>'+
+    (lastResults.length?'<div class="disc" id="discBox">'+discHtml()+'</div>':'')+
     (lastResults.length?'<div class="rows"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div><div id="rowsBody">'+rows+'</div></div><div id="sentinel"></div>':'<p class="empty">No matches</p>');
   watchSentinel();
 }
+/* ═══ Advanced Discovery (members): re-orders the results, never removes any ═══
+   Attributes are read from the sheet's "Of note" column; spelling ignores case, spaces and punctuation. */
+var DISC=[['Ownership',['Black owned','Asian owned','Arab owned','First Nations','Female led','Employee owned','LGBTQ+ owned']],
+  ['Credentials',['B-Corp™','Circular']],
+  ['Maturity',['Pre-seed','Equity-free funding']],
+  ['Presence',['Worldwide','Africa','Middle East','Europe','North America','South America','Asia']]];
+var discSel={}, discOpen=false, discMem=false;
+function discKey(v){ return String(v).toLowerCase().replace(/[^a-z0-9]/g,'') }
+/* most matches first; the sort is stable, so ties keep the default order */
+function discSort(list){
+  var want=Object.keys(discSel);
+  if(!isMember()||!want.length) return list;
+  return list.map(function(c,i){ var has=c.ethos.map(discKey); return {c:c,i:i,n:want.filter(function(k){return has.indexOf(k)>-1}).length} })
+    .sort(function(a,b){ return b.n-a.n||a.i-b.i }).map(function(x){return x.c});
+}
+function discHtml(){
+  discMem=isMember();
+  if(!discMem) return '<div class="r-title disc-head"><button type="button" class="sv-filter sv-locked" data-disc="locked" aria-disabled="true" data-cursor-note="member feature">'+LB_LOCK+'<span class="sv-ft">Discovery</span><span class="sv-ic">'+LB_ICON+'</span></button></div>';
+  var n=Object.keys(discSel).length;
+  return '<div class="r-title disc-head"><button type="button" class="sv-filter" data-disc="toggle" aria-controls="discAcc" aria-expanded="'+discOpen+'"><span class="sv-ft">Discovery</span><span class="sv-ic">'+LB_ICON+(n?'<i class="sv-dot" aria-hidden="true"></i>':'')+'</span></button></div>'+
+    '<div class="lib-acc'+(discOpen?' open':'')+'" id="discAcc"><div class="lib-acc-in"><div class="disc-grid">'+DISC.map(function(g){
+      return '<div class="disc-col" role="group" aria-label="'+g[0]+'"><span class="lm-label">'+g[0]+'</span>'+g[1].map(function(o){ var k=discKey(o), on=!!discSel[k];
+        return '<button type="button" class="lm-item" aria-pressed="'+on+'" data-disc="opt" data-k="'+k+'"><span>'+o+'</span>'+(on?LB_TICK:'')+'</button>' }).join('')+'</div>' }).join('')+
+    '</div><button type="button" class="lib-link disc-clear" data-disc="clear"'+(n?'':' disabled')+'>clear selections</button></div></div>';
+}
+function discSet(on){ discOpen=on; var a=$('discAcc'), b=document.querySelector('#discBox .sv-filter'); if(a) a.classList.toggle('open',on); if(b) b.setAttribute('aria-expanded',on) }
+/* re-order the list in place, leaving the panel open */
+function discApply(){
+  var cats=keys(selCats), tags=keys(selTags), box=$('discBox'), body=$('rowsBody'); if(!box||!body) return;
+  lastResults=discSort(rank(run(cats,tags),cats,tags));
+  box.innerHTML=discHtml();
+  if(resultsObserver){resultsObserver.disconnect();resultsObserver=null}
+  shown=Math.min(shown,Math.max(lastResults.length,CONFIG.PAGE_SIZE));
+  body.innerHTML=lastResults.slice(0,shown).map(rowHtml).join('');
+  watchSentinel();
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('#discBox [data-disc]'); if(!b) return;
+  var a=b.getAttribute('data-disc'), k=b.getAttribute('data-k');
+  if(a==='locked') return lockTip(b);
+  if(a==='toggle') return discSet(!discOpen);
+  if(a==='clear') discSel={}; else if(discSel[k]) delete discSel[k]; else discSel[k]=1;
+  discApply();
+  var f=document.querySelector(k?'#discBox [data-k="'+k+'"]':'#discBox .sv-filter'); if(f) f.focus({preventScroll:true});
+});
+document.addEventListener('pointerdown',function(e){ if(discOpen&&!(e.target.closest&&e.target.closest('#discBox'))) discSet(false) });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&discOpen) discSet(false) });
+
 /* Continuous scroll: when the end of the list nears the screen, the next batch is added */
 function watchSentinel(){
   var sen=$('sentinel'); if(!sen) return;
