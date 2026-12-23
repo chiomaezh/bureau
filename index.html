@@ -169,12 +169,13 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .disc-col .lm-item,.disc-col .lm-item:first-of-type{padding:var(--ip,7px) 0}
 .disc-card.snug .disc-clear{margin:12px 0 18px}.disc-card.snug .disc-grid{row-gap:12px}
 .disc-card.tight .lm-item{font-size:11.5px;line-height:1.15}.disc-card.tight .disc-clear{margin:8px 0 12px}.disc-card.tight .disc-grid{row-gap:10px}
-@media(max-width:1000px){   /* same method as the other lightboxes: run past the bottom of the screen, behind the browser's toolbar */
-  .disc-lb{bottom:auto;height:calc(100vh - var(--disc-top,0px) + 12px);height:calc(100lvh - var(--disc-top,0px) + 12px)}
-  .disc-card{padding-bottom:calc(100lvh - 100svh + 28px);background:#D9DAC6;-webkit-backdrop-filter:none;backdrop-filter:none}   /* #D9DAC6 is the 50% sage over paper */
-  html.disc-open{background:#D9DAC6}html.disc-open body{background:transparent}
-  html.disc-open body>*:not(.strip):not(.head):not(#discLb){visibility:hidden}
-  html.disc-open .head{background:var(--bg)}
+@media(max-width:1000px){   /* phone: part of the page rather than fixed to the screen, so Safari draws it behind its floating toolbar */
+  .disc-lb{position:absolute;bottom:auto;height:0;transition:visibility 0s .35s,height 0s .35s}
+  .disc-lb.on{height:calc(100vh - var(--disc-top,0px) + 120px);height:calc(100lvh - var(--disc-top,0px) + 120px)}
+  .disc-card{padding-bottom:148px;padding-bottom:calc(100lvh - 100svh + 148px);touch-action:none}
+  .disc-card.tight{touch-action:pan-y}
+  .disc-card .disc-clear,.disc-card.snug .disc-clear,.disc-card.tight .disc-clear{order:-1;margin:-32px 0 12px}   /* above the title, which stays where it was */
+  .disc-top{margin-bottom:34px}.disc-card.snug .disc-top{margin-bottom:18px}.disc-card.tight .disc-top{margin-bottom:12px}
 }
 .disc-card .lm-item,.disc-card .lm-item:hover{color:#211D1D;opacity:1}
 .disc-sq{flex:none;width:9px;height:9px;border-radius:2.5px;background:currentColor}
@@ -1621,10 +1622,10 @@ window.addEventListener('resize',function(){ if(discOpen) discPlace() });
 function discSet(on){
   if(on===discOpen&&!on) return;
   discOpen=on; var o=discLb(), b=document.querySelector('#discBox .sv-filter');
-  document.documentElement.classList.toggle('disc-open',on);
+  document.documentElement.classList.toggle('disc-open',on); o.classList.toggle('on',on);
   if(on){ window.scrollTo(0,0); o.firstChild.innerHTML=discPanel(); discPlace() }
   document.documentElement.style.overflow=on?'hidden':'';
-  o.classList.toggle('on',on); if(b) b.setAttribute('aria-expanded',on);
+  if(b) b.setAttribute('aria-expanded',on);
   var f=on?o.querySelector('[data-disc="close"]'):b; if(f) setTimeout(function(){ f.focus({preventScroll:true}) },60);
 }
 window.addEventListener('hashchange',function(){ discSet(false) });
