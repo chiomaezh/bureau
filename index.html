@@ -146,16 +146,21 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .disc .sv-ic{transform:none}
 @media(min-width:1001px){.r-top:has(.disc) .chosen{margin-right:64px}}
 @media(max-width:1000px){.r-line{margin-top:40px}}
-.disc-lb{position:fixed;inset:0;z-index:200;overflow:hidden;visibility:hidden;transition:visibility 0s .35s}
+.disc-lb{position:fixed;left:0;right:0;bottom:0;top:0;z-index:200;overflow:hidden;visibility:hidden;transition:visibility 0s .35s}
 .disc-lb.on{visibility:visible;transition:none}
-.disc-card{position:absolute;top:0;right:0;bottom:0;width:min(340px,86%);overflow:auto;overscroll-behavior:contain;background:rgba(183,184,168,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#211D1D;border-radius:18px 0 0 18px;padding:26px 24px;box-shadow:0 12px 36px rgba(33,29,29,.18);transform:translateX(105%);transition:transform .35s cubic-bezier(.7,0,.2,1)}
+.disc-card{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;background:rgba(183,184,168,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#211D1D;padding:var(--disc-pt,26px) var(--gutter) 40px;transform:translateX(100%);transition:transform .35s cubic-bezier(.7,0,.2,1)}
 @media(min-width:1001px){.disc-card{background:rgba(183,184,168,.3)}}   /* same sage and strength as the create-a-project box */
 .disc-lb.on .disc-card{transform:none}
-.disc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-.disc-top h2{font-weight:400;font-size:17px;letter-spacing:2px;text-transform:uppercase}.disc-top button{font-size:22px;line-height:1;color:inherit;cursor:pointer}
-.disc-col{display:flex;flex-direction:column;align-items:flex-end;margin-bottom:22px}
+.disc-top{display:flex;justify-content:space-between;align-items:flex-start}
+.disc-top .r-title{margin:0}.disc-top button{font-size:22px;line-height:1;margin:-8px;padding:8px;color:inherit;cursor:pointer}
+.disc-clear{display:block;margin:20px 0 34px}
+.disc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 24px;align-items:start}
+@media(max-width:1000px){.disc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.disc-col{display:flex;flex-direction:column;align-items:flex-start}
 .disc-col .lm-label{margin:0 0 4px}
 .disc-card .lm-item,.disc-card .lib-link{color:inherit}
+.disc-col .lm-item{flex-direction:row;text-align:left}
+.disc-col .lm-item span{white-space:normal}
 .disc-col .lm-item:first-of-type{padding-bottom:7px}
 .disc-clear:disabled{opacity:.4;cursor:default}
 .sv-title{display:flex;justify-content:space-between;align-items:baseline}
@@ -1570,20 +1575,28 @@ function discHtml(){   /* the symbol beside the result count */
 }
 function discPanel(){
   var n=Object.keys(discSel).length;
-  return '<div class="disc-top"><h2>Discovery</h2><button type="button" data-disc="close" aria-label="Close">×</button></div>'+DISC.map(function(g){
+  return '<div class="disc-top"><h2 class="r-title">Advanced Discovery</h2><button type="button" data-disc="close" aria-label="Close">×</button></div>'+
+    '<button type="button" class="lib-link disc-clear" data-disc="clear"'+(n?'':' disabled')+'>clear selections</button><div class="disc-grid">'+DISC.map(function(g){
       return '<div class="disc-col" role="group" aria-label="'+g[0]+'"><span class="lm-label">'+g[0]+'</span>'+g[1].map(function(o){ var k=discKey(o), on=!!discSel[k];
-        return '<button type="button" class="lm-item" aria-pressed="'+on+'" data-disc="opt" data-k="'+k+'"><span>'+o+'</span>'+(on?LB_TICK:'')+'</button>' }).join('')+'</div>' }).join('')+
-    '<button type="button" class="lib-link disc-clear" data-disc="clear"'+(n?'':' disabled')+'>clear selections</button>';
+        return '<button type="button" class="lm-item" aria-pressed="'+on+'" data-disc="opt" data-k="'+k+'"><span>'+o+'</span>'+(on?LB_TICK:'')+'</button>' }).join('')+'</div>' }).join('')+'</div>';
 }
 function discLb(){
   var o=$('discLb');
   if(!o){ o=document.createElement('div'); o.id='discLb'; o.className='disc-lb'; o.innerHTML='<div class="disc-card" role="dialog" aria-modal="true" aria-label="Discovery"></div>'; document.body.appendChild(o); o.offsetWidth }
   return o;
 }
+function discPlace(){   /* starts under the logo bar; the title sits where the result count does */
+  var o=$('discLb'), h=document.querySelector('header.head'), t=document.querySelector('#resultsBox .r-title'); if(!o||!h||!t) return;
+  var hb=h.getBoundingClientRect(), tb=t.getBoundingClientRect();
+  o.style.top=Math.max(0,hb.bottom)+'px';
+  o.style.setProperty('--disc-pt',Math.max(0,tb.top-hb.bottom)+'px');
+}
+window.addEventListener('resize',function(){ if(discOpen) discPlace() });
 function discSet(on){
   if(on===discOpen&&!on) return;
   discOpen=on; var o=discLb(), b=document.querySelector('#discBox .sv-filter');
-  if(on) o.firstChild.innerHTML=discPanel();
+  if(on){ window.scrollTo(0,0); o.firstChild.innerHTML=discPanel(); discPlace() }
+  document.documentElement.style.overflow=on?'hidden':'';
   o.classList.toggle('on',on); if(b) b.setAttribute('aria-expanded',on);
   var f=on?o.querySelector('[data-disc="close"]'):b; if(f) setTimeout(function(){ f.focus({preventScroll:true}) },60);
 }
@@ -1600,7 +1613,6 @@ function discApply(){
   watchSentinel();
 }
 document.addEventListener('click',function(e){
-  if(e.target.id==='discLb') return discSet(false);   /* a click beside the panel */
   var b=e.target.closest&&e.target.closest('#discBox [data-disc],#discLb [data-disc]'); if(!b) return;
   var a=b.getAttribute('data-disc'), k=b.getAttribute('data-k');
   if(a==='locked') return lockTip(b);
