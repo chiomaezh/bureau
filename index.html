@@ -182,6 +182,11 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
   .disc-top{margin-bottom:85px}.disc-card.snug .disc-top{margin-bottom:45px}.disc-card.tight .disc-top{margin-bottom:30px}
 }
 .disc-card .lm-item,.disc-card .lm-item:hover{color:#211D1D;opacity:1}
+.disc-hint{display:none}
+@media(min-width:1001px){
+  .r-line .disc{margin-bottom:52px}   /* PC: 50% more room under the filter icon (about 57px -> 86px) */
+  .disc-card .disc-hint{display:block;margin:10px 0 0;font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:.5px}   /* one-line explainer under the title */
+}
 .disc-sq{flex:none;width:9px;height:9px;border-radius:2.5px;background:currentColor}
 .disc-clear:disabled{cursor:default}
 .disc-card .disc-clear,.disc-card .disc-clear:hover,.disc-card .disc-clear:active,.disc-card .disc-clear:disabled{opacity:1;-webkit-tap-highlight-color:transparent}   /* clear selections never fades */
@@ -1610,6 +1615,7 @@ function discHtml(){   /* the symbol beside the result count */
 function discPanel(){
   var n=Object.keys(discSel).length;
   return '<div class="disc-top"><h2 class="r-title">Advanced Discovery</h2><button type="button" data-disc="close" aria-label="Close"><svg viewBox="0 0 18 16" width="18" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5 8.5 8 3 13.5M10 2.5 15.5 8 10 13.5"/></svg></button></div>'+
+    '<p class="disc-hint">Prioritise your results: leads matching your picks move to the top.</p>'+
     '<button type="button" class="lib-link disc-clear" data-disc="clear"'+(n?'':' disabled')+'>clear selections</button><div class="disc-grid">'+DISC.map(function(g){
       return '<div class="disc-col" role="group" aria-label="'+g[0]+'"><span class="lm-label">'+g[0]+'</span>'+g[1].map(function(o){ var k=discKey(o), on=!!discSel[k];
         return '<button type="button" class="lm-item" aria-pressed="'+on+'" data-disc="opt" data-k="'+k+'"><span>'+o+'</span>'+(on?'<i class="disc-sq" aria-hidden="true"></i>':'')+'</button>' }).join('')+'</div>' }).join('')+'</div>';
