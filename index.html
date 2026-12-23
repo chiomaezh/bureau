@@ -148,20 +148,27 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 @media(max-width:1000px){.r-line{margin-top:40px}}
 .disc-lb{position:fixed;left:0;right:0;bottom:0;top:0;z-index:200;overflow:hidden;visibility:hidden;transition:visibility 0s .35s}
 .disc-lb.on{visibility:visible;transition:none}
-.disc-card{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;background:rgba(183,184,168,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#211D1D;padding:var(--disc-pt,26px) var(--gutter) 40px;transform:translateX(100%);transition:transform .35s cubic-bezier(.7,0,.2,1)}
+.disc-card{position:absolute;display:flex;flex-direction:column;inset:0;overflow:auto;overscroll-behavior:contain;background:rgba(183,184,168,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#211D1D;padding:var(--disc-pt,26px) var(--gutter) 40px;transform:translateX(100%);transition:transform .35s cubic-bezier(.7,0,.2,1)}
 @media(min-width:1001px){.disc-card{background:rgba(183,184,168,.3)}}   /* same sage and strength as the create-a-project box */
 .disc-lb.on .disc-card{transform:none}
 .disc-top{display:flex;justify-content:space-between;align-items:flex-start}
-.disc-top .r-title{margin:0}.disc-top button{font-size:22px;line-height:1;margin:-8px;padding:8px;color:inherit;cursor:pointer}
-.disc-clear{display:block;margin:20px 0 34px}
+.disc-top .r-title{margin:0}.disc-top button{position:absolute;top:12px;right:calc(var(--gutter) - 8px);padding:8px;line-height:0;color:inherit;cursor:pointer}
+.disc-card .disc-clear{display:block;align-self:flex-start;margin:20px 0 34px;font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1px;text-transform:lowercase}
 .disc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 24px;align-items:start}
-@media(max-width:1000px){.disc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){   /* phone: ownership top left, credentials top right, maturity bottom left, presence bottom right */
+  .disc-grid{flex:1 0 auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}
+  .disc-grid .disc-col:nth-child(n+3){align-self:end;margin:0}
+  .disc-grid .disc-col:nth-child(even){align-items:flex-end;text-align:right}
+  .disc-grid .disc-col:nth-child(even) .lm-item{flex-direction:row-reverse;text-align:right}
+}
 .disc-col{display:flex;flex-direction:column;align-items:flex-start}
 .disc-col .lm-label{margin:0 0 4px}
 .disc-card .lm-item,.disc-card .lib-link{color:inherit}
 .disc-col .lm-item{flex-direction:row;text-align:left}
 .disc-col .lm-item span{white-space:normal}
 .disc-col .lm-item:first-of-type{padding-bottom:7px}
+.disc-card .lm-item,.disc-card .lm-item:hover{color:#211D1D;opacity:1}
+.disc-sq{flex:none;width:9px;height:9px;border-radius:2.5px;background:currentColor}
 .disc-clear:disabled{opacity:.4;cursor:default}
 .sv-title{display:flex;justify-content:space-between;align-items:baseline}
 .r-title{font-weight:400;font-size:clamp(15px,calc(3vw - 6px),19px);letter-spacing:2px;text-transform:uppercase;line-height:1.1;margin-top:20px}
@@ -1575,10 +1582,10 @@ function discHtml(){   /* the symbol beside the result count */
 }
 function discPanel(){
   var n=Object.keys(discSel).length;
-  return '<div class="disc-top"><h2 class="r-title">Advanced Discovery</h2><button type="button" data-disc="close" aria-label="Close">×</button></div>'+
+  return '<div class="disc-top"><h2 class="r-title">Advanced Discovery</h2><button type="button" data-disc="close" aria-label="Close"><svg viewBox="0 0 18 16" width="18" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5 8.5 8 3 13.5M10 2.5 15.5 8 10 13.5"/></svg></button></div>'+
     '<button type="button" class="lib-link disc-clear" data-disc="clear"'+(n?'':' disabled')+'>clear selections</button><div class="disc-grid">'+DISC.map(function(g){
       return '<div class="disc-col" role="group" aria-label="'+g[0]+'"><span class="lm-label">'+g[0]+'</span>'+g[1].map(function(o){ var k=discKey(o), on=!!discSel[k];
-        return '<button type="button" class="lm-item" aria-pressed="'+on+'" data-disc="opt" data-k="'+k+'"><span>'+o+'</span>'+(on?LB_TICK:'')+'</button>' }).join('')+'</div>' }).join('')+'</div>';
+        return '<button type="button" class="lm-item" aria-pressed="'+on+'" data-disc="opt" data-k="'+k+'"><span>'+o+'</span>'+(on?'<i class="disc-sq" aria-hidden="true"></i>':'')+'</button>' }).join('')+'</div>' }).join('')+'</div>';
 }
 function discLb(){
   var o=$('discLb');
