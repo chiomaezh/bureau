@@ -1239,7 +1239,18 @@ function libCap(){ return isMember()?CONFIG.MAX_BOOKMARKS_MEMBER:CONFIG.MAX_BOOK
 
 /* saving: on the device for visitors, on the account for logged-in people */
 var libBusy=false, libAgain=false, libWarned=false;
-function libCommit(){ if(LIBLOADED&&LIBUID) libFlush(); else guestSave(); updateBm() }
+function libCommit(){ if(LIBLOADED&&LIBUID) libFlush(); else guestSave(); updateBm(); libTell() }
+/* open tabs keep each other up to date, so a save from one never writes back an old copy */
+var libChan=null; try{ libChan=new BroadcastChannel('bureau.lib') }catch(e){}
+function libTell(){ if(libChan) libChan.postMessage({uid:LIBLOADED?LIBUID:null,lib:JSON.stringify(LIB)}) }
+if(libChan) libChan.onmessage=function(e){
+  var m=e.data; if(!m||m.uid!==(LIBUID||null)||(LIBUID&&!LIBLOADED)) return;   /* only the same account (or both logged out) */
+  var ta=popEl&&popKind==='note'?popEl.querySelector('textarea'):null, typing=!!ta&&ta.value.trim()!==noteGet(popId);
+  LIB=libParse(m.lib); updateBm();
+  if(typing){ popDirty=true; return }   /* a half-typed note stays open; the list redraws when it closes */
+  if(ta){ popKind=null; closePop(true) }   /* an untouched note closes without writing its old text back */
+  if(/^#\/(library|saved)/.test(location.hash)&&$('savedBox')) renderSaved();
+};
 function libFlush(){
   var svc=window.bureauAuth; if(!svc||!LIBUID) return;
   if(libBusy){ libAgain=true; return }
@@ -1264,7 +1275,7 @@ function libLoadAccount(u){
       acc.leads.push(l); added++;
     });
     guestClear(); LIB=acc; LIBLOADED=true; updateBm();
-    if(added) libFlush();
+    if(added){ libFlush(); libTell() }
     if(dropped) toast('some leads weren’t added — your library is full',null,null,false,6000);
     if(/^#\/(library|saved)/.test(location.hash)&&$('savedBox')) renderSaved();
   },function(e){ console.warn('Library not loaded',e) });
@@ -1281,7 +1292,8 @@ window.addEventListener('bureau:auth',function(e){
 
 /* saved leads */
 function getSaved(){return LIB.leads.map(function(l){return l.id})}
-function updateBm(){var n=$('bmN'),l=$('bmLink'); if(!n||!l)return; var c=LIB.leads.length; n.textContent=c; l.setAttribute('aria-label','Saved companies ('+c+')')}
+function updateBm(){var b=$('pSave'); if(b){var on=isSaved(b.dataset.id); b.setAttribute('aria-pressed',on?'true':'false'); b.setAttribute('aria-label',on?'Remove from saved':'Save this lead')}   /* a lead page can be drawn before the account library arrives (new tab) */
+  var n=$('bmN'),l=$('bmLink'); if(!n||!l)return; var c=LIB.leads.length; n.textContent=c; l.setAttribute('aria-label','Saved companies ('+c+')')}
 function isSaved(id){id=+id; return LIB.leads.some(function(l){return l.id===id})}
 function toggleSaved(id){
   id=+id; guestFresh();
