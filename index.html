@@ -2770,13 +2770,14 @@ function route(){
     if(underHash===null){ renderSearch(); document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')}); document.body.classList.add('is-search'); $('v-search').classList.add('on'); underHash=DIR }
     showAcct(true); return;
   }
-  if($('acct').classList.contains('on')) showAcct(false);
+  var wasAcct=$('acct').classList.contains('on');
+  if(wasAcct) showAcct(false);
   if(isHomeHash(h)){
     var firstOpen=(underHash===null);
     if(firstOpen) homeFromOutside=cameFromOutside();
     if(underHash===null){ renderSearch(); document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')}); document.body.classList.add('is-search'); $('v-search').classList.add('on'); underHash=DIR; }
     homeReturn=underHash;   /* × goes back to the page this was opened from */
-    if(!wasHome&&firstOpen){ var hm=$('home'); hm.classList.add('instant'); showHome(true); requestAnimationFrame(function(){requestAnimationFrame(function(){hm.classList.remove('instant')})}); firstOpen=false; return }
+    if(!wasHome&&(firstOpen||wasAcct)){ var hm   /* no drop-down from the account page either */=$('home'); hm.classList.add('instant'); showHome(true); requestAnimationFrame(function(){requestAnimationFrame(function(){hm.classList.remove('instant')})}); firstOpen=false; return }
     firstOpen=false; showHome(true); return;
   }
   if(wasHome){ showHome(false); if(h===underHash) return; }   /* closing back to the page that is already underneath: leave it (and its scroll position) untouched */
