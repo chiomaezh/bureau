@@ -144,7 +144,7 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .r-line{display:flex;align-items:center;margin-top:20px}.r-line .r-title{margin-top:0}
 .disc{position:absolute;right:0;display:flex;font-size:clamp(15px,calc(3vw - 6px),19px)}   /* far right, level with the result count */
 .disc .sv-ic{transform:none}
-@media(min-width:1001px){.r-line{flex-direction:column;align-items:flex-start}.r-line .disc{position:static;margin-top:14px}.disc .sv-locked .sv-ic{order:-1}}   /* PC: filter icon sits under the result count, padlock to its right */
+@media(min-width:1001px){.r-line{flex-direction:column;align-items:flex-start}.r-line .disc{position:static;margin-top:114px}.disc .sv-locked .sv-ic{order:-1}}   /* PC: filter icon sits under the result count, padlock to its right */
 @media(max-width:1000px){.r-line{margin-top:40px}}
 .disc-lb{position:fixed;left:0;right:0;bottom:0;top:0;z-index:200;overflow:hidden;visibility:hidden;transition:visibility 0s .35s}
 .disc-lb.on{visibility:visible;transition:none}
@@ -184,8 +184,9 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .disc-card .lm-item,.disc-card .lm-item:hover{color:#211D1D;opacity:1}
 .disc-hint{font-family:var(--font-body);font-weight:300;font-style:italic;font-size:15px;line-height:22px;white-space:nowrap}   /* same type as the search-limit message */
 .disc-card .disc-hint{margin:0 0 8px}   /* phone: ownership and credentials move down 30px; maturity and presence stay put */
+@media(max-width:1000px){.disc-card .disc-hint{position:relative;top:-22px}}   /* phone: halves the space above the line; nothing else moves */
 @media(min-width:1001px){
-  .r-line .disc{margin-bottom:52px}   /* PC: 50% more room under the filter icon (about 57px -> 86px) */
+  .r-line .disc{margin-bottom:2px}   /* PC: about 120px above the filter icon, 38px between it and the table line */
   .disc-card .disc-hint{margin:0 0 -22px}   /* PC: under clear selections, level with the top of the stacks */
 }
 .disc-sq{flex:none;width:9px;height:9px;border-radius:2.5px;background:currentColor}
