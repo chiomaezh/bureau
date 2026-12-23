@@ -182,12 +182,12 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .disc-clear:disabled{cursor:default}
 .disc-card .disc-clear,.disc-card .disc-clear:hover,.disc-card .disc-clear:active,.disc-card .disc-clear:disabled{opacity:1;-webkit-tap-highlight-color:transparent}   /* clear selections never fades */
 @media(max-width:1000px){   /* phone: roomier rows. Each column is laid out on its own (top group at the top, bottom group at the bottom) */
-  .disc-card .disc-grid{grid-template-rows:auto;margin-bottom:calc(5px - var(--ip,7.6px));min-height:calc(200px + 20 * var(--ip,7.6px))}
+  .disc-card .disc-grid{grid-template-rows:auto;margin-bottom:calc(5px - var(--ip,10px));min-height:calc(200px + 20 * var(--ip,10px))}
   .disc-grid .disc-col:nth-child(odd){grid-area:1/1}
   .disc-grid .disc-col:nth-child(even){grid-area:1/2}
   .disc-grid .disc-col:nth-child(-n+2){align-self:start}
   .disc-col .lm-label,.disc-col .lm-item{line-height:16px}
-  .disc-col .lm-label{margin-bottom:var(--ip,7.6px)}
+  .disc-col .lm-label{margin-bottom:var(--ip,10px)}
   .disc-card .disc-top,.disc-card.snug .disc-top{margin-bottom:45px}
 }
 .sv-title{display:flex;justify-content:space-between;align-items:baseline}
@@ -1621,7 +1621,7 @@ function discPlace(){   /* starts under the logo bar; the title sits where the r
   discFit();
 }
 function discFit(){   /* tighten the spacing until every option is on screen, so there is nothing to scroll */
-  var o=$('discLb'), c=o.firstChild, pt=parseFloat(o.style.getPropertyValue('--disc-pt'))||0, ip=window.innerWidth<=1000?7.6:7;   /* phone: 31px rows, 1.2x the old 26px */
+  var o=$('discLb'), c=o.firstChild, pt=parseFloat(o.style.getPropertyValue('--disc-pt'))||0, ip=window.innerWidth<=1000?10:7;   /* phone: 36px rows */
   var over=function(){ return c.scrollHeight>c.clientHeight+1 };
   c.classList.remove('tight','snug'); c.style.setProperty('--ip',ip+'px');
   if(over()) c.classList.add('snug');   /* first close the bigger gaps, so the options keep as much room as possible */
