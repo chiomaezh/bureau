@@ -166,7 +166,16 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .disc-card .lm-item,.disc-card .lib-link{color:inherit}
 .disc-col .lm-item{flex-direction:row;text-align:left}
 .disc-col .lm-item span{white-space:normal}
-.disc-col .lm-item:first-of-type{padding-bottom:7px}
+.disc-col .lm-item,.disc-col .lm-item:first-of-type{padding:var(--ip,7px) 0}
+.disc-card.snug .disc-clear{margin:12px 0 18px}.disc-card.snug .disc-grid{row-gap:12px}
+.disc-card.tight .lm-item{font-size:11.5px;line-height:1.15}.disc-card.tight .disc-clear{margin:8px 0 12px}.disc-card.tight .disc-grid{row-gap:10px}
+@media(max-width:1000px){   /* same method as the other lightboxes: run past the bottom of the screen, behind the browser's toolbar */
+  .disc-lb{bottom:auto;height:calc(100vh - var(--disc-top,0px) + 12px);height:calc(100lvh - var(--disc-top,0px) + 12px)}
+  .disc-card{padding-bottom:calc(100lvh - 100svh + 28px);background:#D9DAC6;-webkit-backdrop-filter:none;backdrop-filter:none}   /* #D9DAC6 is the 50% sage over paper */
+  html.disc-open{background:#D9DAC6}html.disc-open body{background:transparent}
+  html.disc-open body>*:not(.strip):not(.head):not(#discLb){visibility:hidden}
+  html.disc-open .head{background:var(--bg)}
+}
 .disc-card .lm-item,.disc-card .lm-item:hover{color:#211D1D;opacity:1}
 .disc-sq{flex:none;width:9px;height:9px;border-radius:2.5px;background:currentColor}
 .disc-clear:disabled{opacity:.4;cursor:default}
@@ -1595,13 +1604,24 @@ function discLb(){
 function discPlace(){   /* starts under the logo bar; the title sits where the result count does */
   var o=$('discLb'), h=document.querySelector('header.head'), t=document.querySelector('#resultsBox .r-title'); if(!o||!h||!t) return;
   var hb=h.getBoundingClientRect(), tb=t.getBoundingClientRect();
-  o.style.top=Math.max(0,hb.bottom)+'px';
+  o.style.top=Math.max(0,hb.bottom)+'px'; o.style.setProperty('--disc-top',Math.max(0,hb.bottom)+'px');
   o.style.setProperty('--disc-pt',Math.max(0,tb.top-hb.bottom)+'px');
+  discFit();
+}
+function discFit(){   /* tighten the spacing until every option is on screen, so there is nothing to scroll */
+  var o=$('discLb'), c=o.firstChild, pt=parseFloat(o.style.getPropertyValue('--disc-pt'))||0, ip=7;
+  var over=function(){ return c.scrollHeight>c.clientHeight+1 };
+  c.classList.remove('tight','snug'); c.style.setProperty('--ip',ip+'px');
+  if(over()) c.classList.add('snug');   /* first close the bigger gaps, so the options keep as much room as possible */
+  while(over()&&ip>1){ ip-=.5; c.style.setProperty('--ip',ip+'px') }
+  while(over()&&pt>44){ pt-=4; o.style.setProperty('--disc-pt',pt+'px') }
+  if(over()) c.classList.add('tight');
 }
 window.addEventListener('resize',function(){ if(discOpen) discPlace() });
 function discSet(on){
   if(on===discOpen&&!on) return;
   discOpen=on; var o=discLb(), b=document.querySelector('#discBox .sv-filter');
+  document.documentElement.classList.toggle('disc-open',on);
   if(on){ window.scrollTo(0,0); o.firstChild.innerHTML=discPanel(); discPlace() }
   document.documentElement.style.overflow=on?'hidden':'';
   o.classList.toggle('on',on); if(b) b.setAttribute('aria-expanded',on);
@@ -1613,7 +1633,7 @@ function discApply(){
   var cats=keys(selCats), tags=keys(selTags), box=$('discBox'), body=$('rowsBody'); if(!box||!body) return;
   lastResults=discSort(rank(run(cats,tags),cats,tags));
   box.innerHTML=discHtml();
-  if(!isMember()) discSet(false); else if(discOpen) discLb().firstChild.innerHTML=discPanel();
+  if(!isMember()) discSet(false); else if(discOpen){ discLb().firstChild.innerHTML=discPanel(); discFit() }
   if(resultsObserver){resultsObserver.disconnect();resultsObserver=null}
   shown=Math.min(shown,Math.max(lastResults.length,CONFIG.PAGE_SIZE));
   body.innerHTML=lastResults.slice(0,shown).map(rowHtml).join('');
