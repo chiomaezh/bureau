@@ -166,7 +166,7 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
   .disc-grid .disc-col:nth-child(even) .lm-item{flex-direction:row-reverse;text-align:right}
 }
 .disc-col{display:flex;flex-direction:column;align-items:flex-start}
-.disc-col .lm-label{margin:0 0 4px}
+.disc-col .lm-label{margin:0 0 calc(6.4px + .6 * var(--ip,7px))}
 .disc-card .lm-item,.disc-card .lib-link{color:inherit}
 .disc-col .lm-item{flex-direction:row;text-align:left}
 .disc-col .lm-item span{white-space:normal}
@@ -186,12 +186,12 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .disc-clear:disabled{cursor:default}
 .disc-card .disc-clear,.disc-card .disc-clear:hover,.disc-card .disc-clear:active,.disc-card .disc-clear:disabled{opacity:1;-webkit-tap-highlight-color:transparent}   /* clear selections never fades */
 @media(max-width:1000px){   /* phone: roomier rows. Each column is laid out on its own (top group at the top, bottom group at the bottom) */
-  .disc-card .disc-grid{grid-template-rows:auto;margin-bottom:calc(5px - var(--ip,10px));min-height:calc(200px + 20 * var(--ip,10px))}
+  .disc-card .disc-grid{grid-template-rows:auto;margin-bottom:calc(5px - var(--ip,10px));min-height:calc(200px + 22.4 * var(--ip,10px))}
   .disc-grid .disc-col:nth-child(odd){grid-area:1/1}
   .disc-grid .disc-col:nth-child(even){grid-area:1/2}
   .disc-grid .disc-col:nth-child(-n+2){align-self:start}
   .disc-col .lm-label,.disc-col .lm-item{line-height:16px}
-  .disc-col .lm-label{margin-bottom:var(--ip,10px)}
+  .disc-col .lm-label{margin-bottom:calc(2.2 * var(--ip,10px))}
   .disc-card .disc-top,.disc-card.snug .disc-top{margin-bottom:45px}
 }
 .sv-title{display:flex;justify-content:space-between;align-items:baseline}
