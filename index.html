@@ -93,12 +93,12 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 
 .fields{padding:32px var(--gutter) 44px;display:flex;flex-direction:column;gap:44px;overflow-y:auto;overflow-x:hidden;overscroll-behavior-x:none;min-height:0}
 .fields .foot{margin:0 calc(var(--gutter) * -1);flex:none}
-/* PC search page: brand scrollbar on the categories/tags pane. Sage grey track at 60%, off-black rounded thumb, no arrows, same 15px width as before */
+/* PC search page: brand scrollbar on the categories/tags pane. Page-colour track, off-black rounded thumb, no arrows, same 15px width as before */
 @media(min-width:1001px){
   body.is-search .fields::-webkit-scrollbar-button{display:none}
-  body.is-search .fields::-webkit-scrollbar{width:15px;background:transparent}
-  body.is-search .fields::-webkit-scrollbar-track{background:rgba(183,184,168,.6)}
-  body.is-search .fields::-webkit-scrollbar-thumb{background:#211D1D;background-clip:padding-box;border:solid transparent;border-width:0 3px 0 2px;border-radius:999px}   /* rounded, solid off-black; 10px wide in the 15px bar (the 2px + 3px clear edges) */
+  body.is-search .fields::-webkit-scrollbar{width:15px;background:var(--bg)}
+  body.is-search .fields::-webkit-scrollbar-track{background:var(--bg)}
+  body.is-search .fields::-webkit-scrollbar-thumb{background:var(--text);background-clip:padding-box;border:solid transparent;border-width:0 3px 0 2px;border-radius:999px}   /* rounded, solid off-black; 10px wide in the 15px bar (the 2px + 3px clear edges) */
 }
 /* Phone/tablet search page: iPhones ignore scrollbar styling, so the native bar is hidden here and a drawn one (see the script at the end of the page) takes its place */
 @media(max-width:1000px){
@@ -106,8 +106,8 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
   body.is-search .fields::-webkit-scrollbar{display:none}
 }
 .pb-track{position:fixed;right:0;width:7px;background:var(--bg);z-index:90;display:none;pointer-events:none}
-.pb-thumb{position:absolute;right:1px;width:5px;border-radius:999px;background:rgba(183,184,168,.8);pointer-events:auto;touch-action:none}
-@supports not selector(::-webkit-scrollbar){@media(min-width:1001px){body.is-search .fields{scrollbar-width:auto;scrollbar-color:#211D1D rgba(183,184,168,.6)}}@media(max-width:1000px){body.is-search .fields{scrollbar-width:none}}}   /* Firefox: it ignores the rules above and has no arrows, so it gets the two colours only. Kept apart because Chrome would otherwise drop the arrow-free styling above whenever these are set */
+.pb-thumb{position:absolute;right:1px;width:5px;border-radius:999px;background:var(--text);pointer-events:auto;touch-action:none}
+@supports not selector(::-webkit-scrollbar){@media(min-width:1001px){body.is-search .fields{scrollbar-width:auto;scrollbar-color:var(--text) var(--bg)}}@media(max-width:1000px){body.is-search .fields{scrollbar-width:none}}}   /* Firefox: it ignores the rules above and has no arrows, so it gets the two colours only. Kept apart because Chrome would otherwise drop the arrow-free styling above whenever these are set */
 
 
 .sec-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.5px solid var(--border);padding-bottom:12px;margin-bottom:6px}
@@ -3190,7 +3190,7 @@ window.bureauAuth = {
 onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.bureauAuthKnown = true; window.dispatchEvent(new CustomEvent("bureau:auth", { detail: { user } })); });
 </script>
 <script>
-/* phone/tablet search page: a drawn scroll bar (page-colour track, sage grey thumb) for the categories/tags pane */
+/* phone/tablet search page: a drawn scroll bar (page-colour track, off-black thumb) for the categories/tags pane */
 (function(){
   var f=document.querySelector('.fields'); if(!f) return;
   var tr=document.createElement('div'); tr.className='pb-track'; tr.setAttribute('aria-hidden','true');
