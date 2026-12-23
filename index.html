@@ -1635,19 +1635,21 @@ function discPlace(){   /* starts under the logo bar; the title sits where the r
   var bk=document.querySelector('#resultsBox .r-top .back'); if(bk) o.style.setProperty('--disc-back',(bk.getBoundingClientRect().bottom-hb.bottom)+'px');
   discFit();
 }
-function discSpace(o,c){   /* phone: three equal gaps: under the hint line, between the stacks, and above the bottom of the visible screen. False if the screen is too short */
-  var g=c.querySelector('.disc-grid'), hint=c.querySelector('.disc-hint');
+function discSpace(o,c){   /* phone: four equal gaps: above and under the hint line, between the stacks, and above the bottom of the visible screen. False if the screen is too short */
+  var g=c.querySelector('.disc-grid'), hint=c.querySelector('.disc-hint'), top=c.querySelector('.disc-top');
+  top.style.marginBottom='0'; hint.style.top='0'; hint.style.margin='0';
   var pt=parseFloat(o.style.getPropertyValue('--disc-pt'))||0, ip=10, gap, rows;
   var measure=function(){
     c.style.setProperty('--ip',ip+'px');
     var h=[].map.call(g.children,function(col){ return col.getBoundingClientRect().height });
     rows=Math.max(h[0]+h[2],h[1]+h[3]);   /* the taller side, in case a long option wraps */
-    gap=(window.innerHeight-hint.getBoundingClientRect().bottom-rows+2*ip)/3;   /* measured text to text, so the last row's own padding counts */
+    gap=(window.innerHeight-top.getBoundingClientRect().bottom-hint.getBoundingClientRect().height-rows+2*ip)/4;   /* measured text to text, so the last row's own padding counts */
   };
   c.scrollTop=0; measure();
   while(gap<28&&ip>3){ ip-=.5; measure() }
   while(gap<28&&pt>56){ pt-=4; o.style.setProperty('--disc-pt',pt+'px'); measure() }
-  if(gap<16) return false;
+  if(gap<16){ top.removeAttribute('style'); hint.removeAttribute('style'); return false }
+  hint.style.marginTop=gap+'px';
   g.style.flex='none'; g.style.marginBottom='0';
   g.style.height=g.style.minHeight=(rows+gap-ip)+'px';
   g.style.marginTop=(gap-(g.getBoundingClientRect().top-hint.getBoundingClientRect().bottom))+'px';
@@ -1658,7 +1660,7 @@ function discFit(){   /* tighten the spacing until every option is on screen, so
   var o=$('discLb'), c=o.firstChild, pt=parseFloat(o.style.getPropertyValue('--disc-pt'))||0, ip=window.innerWidth<=1000?10:7;   /* phone: 36px rows */
   var over=function(){ return c.scrollHeight>c.clientHeight+1 };
   c.classList.remove('tight','snug'); c.style.setProperty('--ip',ip+'px');
-  var g=c.querySelector('.disc-grid'); c.style.paddingBottom=''; if(g) g.removeAttribute('style');
+  var g=c.querySelector('.disc-grid'); c.style.paddingBottom=''; [].forEach.call(c.querySelectorAll('.disc-top,.disc-hint,.disc-grid'),function(e){ e.removeAttribute('style') });
   if(g&&window.innerWidth<=1000){ if(discSpace(o,c)) return; c.style.setProperty('--ip',ip+'px') }
   if(over()) c.classList.add('snug');   /* first close the bigger gaps, so the options keep as much room as possible */
   while(over()&&ip>1){ ip-=.5; c.style.setProperty('--ip',ip+'px') }
