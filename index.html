@@ -150,6 +150,10 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .disc-lb.on{visibility:visible;transition:none}
 .disc-card{position:absolute;display:flex;flex-direction:column;inset:0;overflow:auto;overscroll-behavior:contain;background:rgba(183,184,168,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#211D1D;padding:var(--disc-pt,26px) var(--gutter) 40px;transform:translateX(100%);transition:transform .35s cubic-bezier(.7,0,.2,1)}
 @media(min-width:1001px){.disc-card{background:rgba(183,184,168,.3)}}   /* same sage and strength as the create-a-project box */
+@media(min-width:1001px){   /* PC: options sit to the right of the title; close arrow is as far from the top as from the right */
+  .disc-card .disc-grid{margin-left:max(calc((100% + 24px) / 5),264px)}
+  .disc-card .disc-top button{top:calc(var(--gutter) - 8px)}
+}
 .disc-lb.on .disc-card{transform:none}
 .disc-top{display:flex;justify-content:space-between;align-items:flex-start}
 .disc-top .r-title{margin:0}.disc-top button{position:absolute;top:12px;right:calc(var(--gutter) - 8px);padding:8px;line-height:0;color:inherit;cursor:pointer}
