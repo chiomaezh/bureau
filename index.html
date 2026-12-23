@@ -1427,7 +1427,8 @@ function searchAllowed(){
   return true;
 }
 var wallT=0;
-function wallTick(){ try{ $('wallClock').textContent='London '+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()) }catch(e){} }
+function setClock(id,t){ var e=$(id); if(e.textContent!==t) e.textContent=t }   /* only touch the page when the minute changes */
+function wallTick(){ try{ setClock('wallClock','London '+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())) }catch(e){} }
 function wallLight(light){ document.documentElement.classList.toggle('wall-light',light); $('wall').classList.toggle('lb-light',light); $('wallMode').textContent=light?'Dark mode':'Light mode';
   var m=document.getElementById('themeColor'); if(m&&$('wall').classList.contains('on')) m.setAttribute('content',light?'#FAFBE3':'#170006') }   /* as on the homepage: the strip at the very top follows the mode */
 function showWall(on){
@@ -2119,7 +2120,7 @@ function buildHome(){
   }
 }
 function tickClock(){
-  try{ $('lbClock').textContent='London '+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()) }catch(e){}
+  try{ setClock('lbClock','London '+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())) }catch(e){}
 }
 var starTurn=0;
 function starSnap(){ var s=$('lbStar').firstChild; if(!s)return; starTurn+=30; s.style.transform='rotate('+starTurn+'deg)'; }
@@ -2622,7 +2623,7 @@ function showHome(on){
     cl.addEventListener('pointerdown',function(e){ e.preventDefault(); var li=e.target.closest('li'); if(!li) return; ci.value=window.__ctry.byCode[li.getAttribute('data-c')]; cl.hidden=true; $('acForm').dispatchEvent(new Event('ac:changed')); ci.blur() });
   }
 
-  function clockTick(){ try{ $('acctClock').textContent='London '+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()) }catch(e){} }
+  function clockTick(){ try{ setClock('acctClock','London '+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())) }catch(e){} }
   var clockT=null;
   function panel(id){
     [].forEach.call(ac.querySelectorAll('.ac-panel'),function(p){ p.classList.toggle('on',p.getAttribute('data-panel')===id) });
