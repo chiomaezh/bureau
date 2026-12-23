@@ -183,16 +183,16 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 }
 .disc-card .lm-item,.disc-card .lm-item:hover{color:#211D1D;opacity:1}
 .disc-hint{font-family:var(--font-body);font-weight:300;font-style:italic;font-size:15px;line-height:22px;white-space:nowrap}   /* same type as the search-limit message */
-.disc-card .disc-hint{margin:-25px 0 33px}   /* phone: 55% less space above the line (45px -> 20px); the stacks stay where they are */
+.disc-card .disc-hint{margin:0 0 8px}   /* phone: ownership and credentials move down 30px; maturity and presence stay put */
 @media(min-width:1001px){
-  .r-line .disc{margin-top:44px;margin-bottom:22px}   /* PC: icon 2.5x lower under the count; table stays where it was */
+  .r-line .disc{margin-bottom:52px}   /* PC: 50% more room under the filter icon (about 57px -> 86px) */
   .disc-card .disc-hint{margin:0 0 -22px}   /* PC: under clear selections, level with the top of the stacks */
 }
 .disc-sq{flex:none;width:9px;height:9px;border-radius:2.5px;background:currentColor}
 .disc-clear:disabled{cursor:default}
 .disc-card .disc-clear,.disc-card .disc-clear:hover,.disc-card .disc-clear:active,.disc-card .disc-clear:disabled{opacity:1;-webkit-tap-highlight-color:transparent}   /* clear selections never fades */
 @media(max-width:1000px){   /* phone: roomier rows. Each column is laid out on its own (top group at the top, bottom group at the bottom) */
-  .disc-card .disc-grid{grid-template-rows:auto;margin-bottom:calc(5px - var(--ip,10px));min-height:calc(206px + 20 * var(--ip,10px));flex:none}   /* phone: a fixed gap between the upper and lower stacks, so tall screens (e.g. in-app browsers) look like Safari */
+  .disc-card .disc-grid{grid-template-rows:auto;margin-bottom:calc(5px - var(--ip,10px));min-height:calc(200px + 20 * var(--ip,10px))}
   .disc-grid .disc-col:nth-child(odd){grid-area:1/1}
   .disc-grid .disc-col:nth-child(even){grid-area:1/2}
   .disc-grid .disc-col:nth-child(-n+2){align-self:start}
