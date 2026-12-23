@@ -1366,7 +1366,7 @@ window.addEventListener('bureau:auth',function(e){
 /* saved leads */
 function getSaved(){return LIB.leads.map(function(l){return l.id})}
 function updateBm(){var b=$('pSave'); if(b){var on=isSaved(b.dataset.id); b.setAttribute('aria-pressed',on?'true':'false'); b.setAttribute('aria-label',on?'Remove from saved':'Save this lead')}   /* a lead page can be drawn before the account library arrives (new tab) */
-  if($('discBox')&&discMem!==isMember()) discApply();   /* membership arrived or ended while on the results */
+  if($('discBox')&&discMem!==discCan()) discApply();   /* membership arrived or ended while on the results */
   var n=$('bmN'),l=$('bmLink'); if(!n||!l)return; var c=LIB.leads.length; n.textContent=c; l.setAttribute('aria-label','Saved companies ('+c+')')}
 function isSaved(id){id=+id; return LIB.leads.some(function(l){return l.id===id})}
 function toggleSaved(id){
@@ -1592,16 +1592,18 @@ var DISC=[['Ownership',['Black owned','Asian owned','Arab owned','First Nations'
   ['Presence',['Worldwide','Africa','Middle East','Europe','North America','South America','Asia']]];
 var DISC_ICON='<svg viewBox="0 0 20 20" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 4H7M9 4H19M7 1.5V6.5M1 16H11M13 16H19M13 13.5V18.5"/></svg>';
 var discSel={}, discOpen=false, discMem=false;
+var DISC_FREE=true;   /* Advanced Discovery is open to everyone for now: set to false to make it members-only again */
+function discCan(){ return DISC_FREE||isMember() }
 function discKey(v){ return String(v).toLowerCase().replace(/[^a-z0-9]/g,'') }
 /* most matches first; the sort is stable, so ties keep the default order */
 function discSort(list){
   var want=Object.keys(discSel);
-  if(!isMember()||!want.length) return list;
+  if(!discCan()||!want.length) return list;
   return list.map(function(c,i){ var has=c.ethos.map(discKey); return {c:c,i:i,n:want.filter(function(k){return has.indexOf(k)>-1}).length} })
     .sort(function(a,b){ return b.n-a.n||a.i-b.i }).map(function(x){return x.c});
 }
 function discHtml(){   /* the symbol beside the result count */
-  discMem=isMember();
+  discMem=discCan();
   if(!discMem) return '<button type="button" class="sv-filter sv-locked" data-disc="locked" aria-label="Discovery (member feature)" aria-disabled="true" data-cursor-note="member feature">'+LB_LOCK+'<span class="sv-ic">'+DISC_ICON+'</span></button>';
   return '<button type="button" class="sv-filter" data-disc="toggle" aria-label="Discovery" aria-haspopup="dialog" aria-expanded="'+discOpen+'"><span class="sv-ic">'+DISC_ICON+(Object.keys(discSel).length?'<i class="sv-dot" aria-hidden="true"></i>':'')+'</span></button>';
 }
@@ -1649,7 +1651,7 @@ function discApply(){
   var cats=keys(selCats), tags=keys(selTags), box=$('discBox'), body=$('rowsBody'); if(!box||!body) return;
   lastResults=discSort(rank(run(cats,tags),cats,tags));
   box.innerHTML=discHtml();
-  if(!isMember()) discSet(false); else if(discOpen){ discLb().firstChild.innerHTML=discPanel(); discFit() }
+  if(!discCan()) discSet(false); else if(discOpen){ discLb().firstChild.innerHTML=discPanel(); discFit() }
   if(resultsObserver){resultsObserver.disconnect();resultsObserver=null}
   shown=Math.min(shown,Math.max(lastResults.length,CONFIG.PAGE_SIZE));
   body.innerHTML=lastResults.slice(0,shown).map(rowHtml).join('');
