@@ -174,8 +174,8 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
   .disc-lb.on{height:calc(100vh - var(--disc-top,0px) + 120px);height:calc(100lvh - var(--disc-top,0px) + 120px)}
   .disc-card{padding-bottom:148px;padding-bottom:calc(100lvh - 100svh + 148px);touch-action:none}
   .disc-card.tight{touch-action:pan-y}
-  .disc-card .disc-clear,.disc-card.snug .disc-clear,.disc-card.tight .disc-clear{order:-1;margin:-32px 0 12px}   /* above the title, which stays where it was */
-  .disc-top{margin-bottom:34px}.disc-card.snug .disc-top{margin-bottom:18px}.disc-card.tight .disc-top{margin-bottom:12px}
+  .disc-card .disc-clear,.disc-card.snug .disc-clear,.disc-card.tight .disc-clear{order:-1;margin:-44px 0 24px}   /* above the title, which stays where it was */
+  .disc-top{margin-bottom:85px}.disc-card.snug .disc-top{margin-bottom:45px}.disc-card.tight .disc-top{margin-bottom:30px}
 }
 .disc-card .lm-item,.disc-card .lm-item:hover{color:#211D1D;opacity:1}
 .disc-sq{flex:none;width:9px;height:9px;border-radius:2.5px;background:currentColor}
@@ -1616,7 +1616,7 @@ function discFit(){   /* tighten the spacing until every option is on screen, so
   c.classList.remove('tight','snug'); c.style.setProperty('--ip',ip+'px');
   if(over()) c.classList.add('snug');   /* first close the bigger gaps, so the options keep as much room as possible */
   while(over()&&ip>1){ ip-=.5; c.style.setProperty('--ip',ip+'px') }
-  while(over()&&pt>44){ pt-=4; o.style.setProperty('--disc-pt',pt+'px') }
+  while(over()&&pt>(window.innerWidth<=1000?56:44)){ pt-=4; o.style.setProperty('--disc-pt',pt+'px') }
   if(over()) c.classList.add('tight');
 }
 window.addEventListener('resize',function(){ if(discOpen) discPlace() });
