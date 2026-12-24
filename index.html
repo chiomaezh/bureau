@@ -773,14 +773,14 @@ html.acct-open #home .lb-star{visibility:hidden}
 @media(min-width:1001px){
   #acct .lb-menu{margin-top:32px}   /* PC: the menu sits under the logo, top left, instead of the bottom (gap halved from 64px) */
   #acct .lb-stage{position:static}   /* so the account details centre on the whole page, not just the middle column */
-  #acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sub"],#acct .ac-panel[data-panel="sup"]{position:absolute;left:50%;top:var(--ac-top,160px);transform:translateX(-50%);padding:2px}   /* the account details sit together in the middle of the page */
+  #acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sub"],#acct .ac-panel[data-panel="news"],#acct .ac-panel[data-panel="sup"]{position:absolute;left:50%;top:var(--ac-top,160px);transform:translateX(-50%);padding:2px}   /* the account details sit together in the middle of the page */
   #acct{overflow-y:auto;scrollbar-width:none}   /* PC: the whole page scrolls when the content is taller than the window */
   #acct::-webkit-scrollbar{display:none}
   #acct .lb-body{flex:none;min-height:calc(100% - 37px)}
   #acct .lb-foot{position:absolute;left:0;bottom:12px;bottom:calc(100lvh - 100svh + 12px);border-top:0;padding:0 var(--gutter) 28px;align-items:flex-start}   /* PC: no line, just the footer text bottom left of the window, out of the layout flow so the taller Your details / Support pages cannot push it down (the 12px matches the overlay's own overshoot) */
 }
 @media(max-width:1000px){#acct .ac-panel[data-panel="sub"]{position:relative}}
-@media(max-width:1000px){#acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sub"],#acct .ac-panel[data-panel="sup"]{margin-left:auto;margin-right:auto}}
+@media(max-width:1000px){#acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sub"],#acct .ac-panel[data-panel="news"],#acct .ac-panel[data-panel="sup"]{margin-left:auto;margin-right:auto}}
 #acForm{position:relative}
 #acForm{display:flex;flex-direction:column}
 #acForm .ac-row{order:-1;display:flex;justify-content:flex-end;margin:0 0 23px}   /* details: save at the top right, with the same space under it that used to sit above it */
@@ -839,6 +839,12 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 #acSave.busy:not(.err),#spSend.busy{text-decoration:none}   /* saving… / saved / sending… / sent: never underlined */   /* the save button itself reads saving… then saved, in italics, then goes back to save */
 @media(max-width:1000px){#acSave,#spSend,#wall .wall-form .lb-submit{font-size:13px}}   /* phone: the save button (also reads saving… / saved), the send button (sending… / sent) and the search-limit lightbox's sign up button 13px, was 12px */
 .sub-wrap{position:relative}
+.nl-ad{text-align:center;color:var(--lb-fg)}   /* newsletter advert: sits straight on the page, no box */
+.nl-eye{margin:0 0 22px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;opacity:.62}
+.nl-name{margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(48px,13vw,64px);line-height:1.05}
+.nl-tag{margin:0 0 10px;font-family:var(--font-body);font-style:italic;font-weight:300;font-size:18px;line-height:1.4}
+.nl-by{margin:0 0 34px;font-family:var(--font-body);font-weight:300;font-size:13px;line-height:1.5;opacity:.62}
+.nl-btn{font-family:var(--font-mono);font-size:13px;letter-spacing:1.2px;text-transform:lowercase;color:var(--lb-fg);text-decoration:underline;text-underline-offset:5px}
 .sub-card{position:relative;box-sizing:border-box;margin-top:12px;padding:30px 24px 22px;background:#FAFBE3;border:1px solid rgba(33,29,29,.3);border-radius:18px}   /* plain box: one per subscription option */
 .sub-eye{margin:0 0 6px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(33,29,29,.62)}
 .sub-big{margin:0 0 18px;font-family:var(--font-body);font-size:17px;line-height:1.2;text-transform:uppercase;color:var(--lb-fg)}
@@ -974,6 +980,7 @@ gaView(); window.addEventListener('hashchange',gaView);
       <ul class="lb-menu" id="acctMenu">
         <li><button type="button" class="lb-item sel" data-p="acc"><span class="lb-name">Your Details</span></button></li>
         <li><button type="button" class="lb-item" data-p="lib"><span class="lb-name">Library</span></button></li>
+        <li><button type="button" class="lb-item" data-p="news"><span class="lb-name">Newsletter</span></button></li>
         <li><button type="button" class="lb-item" data-p="sub"><span class="lb-name">Subscription</span></button></li>
         <li><button type="button" class="lb-item" data-p="sup"><span class="lb-name">Support</span></button></li>
         <li><button type="button" class="lb-item" data-p="out"><span class="lb-name">Log out</span></button></li>
@@ -989,6 +996,15 @@ gaView(); window.addEventListener('hashchange',gaView);
           <label class="ac-f"><span class="ac-l">Country</span><input class="ac-sel" id="acCountry" type="text" list="acCountryList" placeholder="select your country" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><datalist id="acCountryList"></datalist></label>
           <div class="ac-row"><button type="submit" class="lb-go lb-submit" id="acSave" style="margin-top:0">save</button><span class="ac-note" id="acNote" role="status"></span></div>
         </form>
+      </section>
+      <section class="ac-panel" data-panel="news" aria-label="Newsletter">
+        <div class="nl-ad">
+          <p class="nl-eye">our newsletter</p>
+          <h2 class="nl-name">Off Paper</h2>
+          <p class="nl-tag">Talk therapy for brand people.</p>
+          <p class="nl-by">The official newsletter of SABI London.</p>
+          <a class="nl-btn" href="https://substack.com/@offpaper" target="_blank" rel="noopener">subscribe on Substack &rarr;</a>
+        </div>
       </section>
       <section class="ac-panel" data-panel="sub" aria-label="Subscription">
         <div class="sub-card">
