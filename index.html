@@ -1115,121 +1115,32 @@ var TAGS = ['Art & Design', 'Fashion', 'Beauty & Cosmetics', 'Health & Wellness'
    (any stray "Category / Company…" header row is skipped)
    In production this is served from a rate-limited server API, never shipped as a client-side file.
    ════════════════════════════════════════════════════════════ */
-var RAW = [
-  ["Finance, Consulting & Mentoring", "Bridge Mentorship by True Beauty Ventures", "A collaboration between Beauty Independent and True Beauty Ventures, is a 6-month accelerator program designed to help emerging beauty and wellness brands in North America become \"funding ready\". It provides structured mentorship, coaching, and access to a network of industry experts, service providers, and investors", "Mentoring, Consulting, Venture Capital, Private Equity, Business accelerator", "Glossier for Good, True Beauty Ventures, Diet Paratha Family Tree Mentoring, Beauty Independent", "", "", "", "","https://www.truebeautyventures.com/mentorship"],
-  ["Public Relations & Communications", "Forster Jones & Associates", "Strategic global communications and policy advice for individuals or companies", "Consulting, Talent management", "Marquis", "Black owned", "", "", "","https://forsterjones.com/"],
-  ["Spaces, Events", "Lighthouse Club", "Private members' club for recovery and wellness targeted to creative professionals.", "Members' club, Hospitality", "Mills Fabrica, Uncommon", "", "", "", "","https://lighthouseclub.co.uk/"],
-  ["Consulting & Mentoring, Human Resources & Education, Networking & Community", "Diet Paratha Family Tree Mentoring", "Diet Paratha’s Family Tree mentoring programme creates impactful opportunities by providing pathways to develop creative careers. Alongside distributing grants to talent, ensuring they have the resources to create art and build sustainable careers.", "Mentoring", "Black Seed VC, Black Ambition, Glossier for Good, Fifteen Percent Pledge", "Asian owned", "", "", "","https://dietparatha.com/mentoring"],
-  ["Consulting & Mentoring, Finance", "Black Ambition", "An organisation working to support entrepreneurs from underrepresented and minority backgrounds to succeed at raising startup capital needed for their businesses. Working to close America’s wealth and opportunity gaps through an annual prize competition and training initiatives for entrepreneurs at historically Black colleges and universities (HBCUs).", "Grants & Awards", "Black Seed VC, Fifteen Percent Pledge, Glossier for Good, Diet Paratha Family Tree Mentoring, Arrive", "Black owned", "", "", "","https://blackambitionprize.com/"],
-  ["Finance, Consulting & Mentoring", "Fifteen Percent Pledge", "A non-profit advocacy organisation aiming to close the racial wealth gap. It calls for retailers to pledge 15% of their purchasing power to Black-owned businesses and has since partnered with several major organisations to increase Black business representation and wealth generation. They offer grants to underrepresented creators and entrepreneurs and provide an expansive database of Black-owned businesses.", "Grants & Awards", "Black Ambition, Black Seed VC, Glossier for Good, Diet Paratha Family Tree Mentoring, The Angel Group", "Black owned", "", "", "","https://15percentpledge.org/"],
-  ["Finance, Consulting & Mentoring", "Glossier for Good", "Glossier for Good invests in entrepreneurs and nonprofits expanding the definition of beauty with their products, programs, and initiatives.", "Investor, Mentoring, Grants & Awards", "Fifteen Percent Pledge, Black Ambition, Black Seed VC, Diet Paratha Family Tree Mentoring, The Angel Group", "", "", "", "","https://uk.glossier.com/pages/glossier-for-good?srsltid=AfmBOorvdhnlYNgJ0Iw7P2uJnHAb4YJE3AIOiRJreyCCFf5CA4s_u9B9"],
-  ["Consumer & Market Insights", "Vogue Business Beauty Index", "An annual report on the world's top 30 beauty brands, published by Vogeu Business. Includes insider interviews, valuable case studies, and actionable insights.", "Beauty & Cosmetics, E-commerce, Research", "", "", "", "", "","https://www.voguebusiness.com/tag/vogue-business-beauty-index"],
-  ["Consumer & Market Insights, Sales & Merchandising", "The Lyst Index", "The Lyst Index is a global fashion intelligence resource and shopping destination providing quarterly insights reports and rankings of the biggest names in fashion, sales, engagement and more.", "Research, Retail, E-commerce, Fashion & Accessories", "", "", "", "", "","https://www.lyst.co.uk/the-lyst-index/the-lyst-index-q1-25/?paid_session_id=af3c0621-ae3e-4119-b41d-dfb1cef8f7a9"],
-  ["Consumer & Market Insights, Sales & Merchandising", "Windowswear", "A database for insights supporting visual designers working on physical retail and e-commerce environments for brands. Content includes visual merchandising, window displays, retail & interior design, product packaging, e-commerce, technology and more from the hottest global brands.", "Research, Fashion & Accessories, Retail, E-commerce, Grants & Awards, Art & Design", "Retail Dive, Similarweb, Deselle Partners, Paragone, Salt", "", "", "", "","https://www.windowswear.com/"],
-  ["Finance", "Stripes", "Global growth investors in consumer products and brands. Past and current portfolio includes Erewhon, A24, Khaite, Pleo, Kosas, Flex, and Remitly", "Investor, Venture Capital, Private Equity, Fashion & Accessories, Technology, Beauty & Cosmetics, Health & Wellness", "Imaginary Ventures, Beach House Group, Iris Ventures", "", "", "", "","https://www.stripes.co/"],
-  ["Sales & Merchandising", "Rainbow Wave", "Independent wholesale agency offering an integrated solution to sales and communications. Supporting clients with tailored strategic advice.", "Consulting, Wholesale", "Arddun Agency, Claret Showroom", "", "", "", "","https://rainbowwave.com/"],
-  ["Sales & Merchandising", "Arddun Agency", "London-based international wholesale and consulting agency, specialising in womenswear and lifestyle brands.", "Wholesale, Retail, Fashion & Accessories, Consulting", "Rainbow Wave, Claret Showroom", "", "", "", "","https://arddunagency.com/"],
-  ["Sales & Merchandising", "The Nold", "An innovative resale and sample sale platform aiming to help brands retake ownership of the lifecycle of their products. It is an online marketplace for authentic samples, archival collections, pre-loved items and overstock items that is brand-led rather than community based; in other words, the items are sourced directly from brands themselves.", "Fashion & Accessories, Sample sales, Retail", "The Music Room, Arlettie", "", "", "", "","https://thenold.com/?srsltid=AfmBOopvOG3ZGNwrQg3ak-gJV2C8XM554zlpxNqcysavaeKyx4-XEaiB"],
-  ["Sales & Merchandising", "Arlettie", "Exclusive luxury sample sales for luxury and fashion brands in Paris, London and Milan.", "Fashion & Accessories, Sample sales, Retail", "The Music Room, The Nold", "", "", "", "","https://www.arlettie.com/en/"],
-  ["Sales & Merchandising, Spaces", "The Music Room", "Sample sale space for the latest designer brands, sample sales, fashion shows, press days, art & culture events.", "Fashion & Accessories, Sample sales, Retail", "Arlettie, The Nold, Showcase", "", "", "", "","https://www.themusicroom.co.uk/work-with-us"],
-  ["Sales & Merchandising", "Showcase", "Host and organizer of luxury sample sales in London, New York, Sydney, and other locations. Partnering with global fashion houses, brands, and designers to offer exclusive discounts on items like clothing, skincare, and homeware. These sales are members-only and operate on a timed-slot basis to manage the shopping experience", "Showroom, Fashion & Accessories, Sample sales", "Arlettie, The Music Room, The Nold", "", "", "", "","https://www.showcase.co/"],
-  ["Sales & Merchandising", "Claret Showroom", "Wholesale agency covering Europe, The Middle East & The USA.", "Showroom, Fashion & Accessories, Wholesale", "Arddun Agency, Rainbow Wave, Showcase", "", "", "", "","https://www.claretshowroom.com/"],
-  ["Consumer & Market Insights, Curation & Sourcing", "Maddox Art Investment Guide", "Maddox Galleries art investment advisory segment.", "Hospitality, Investor, Consulting, Art & Design", "Malata, Dreweatts 1759, 1st Dibs, Rajan Bijlani, Artnet, Artsy", "", "", "", "","https://maddoxgallery.com/art-investment-advisory/"],
-  ["Consumer & Market Insights, Media", "TechCrunch", "Tech news and analysis with a focus on founders and startup teams", "Technology, Research, Press & News", "Wellfound:Weekly, Afro Tech, Wired, Morning Brew", "", "", "", "","https://techcrunch.com/"],
-  ["Consumer & Market Insights, Media", "Digiday", "A news platform for the media, marketing, and technology industry.", "Technology, Advertising, Press & News", "Morning Brew, TechCrunch, Wellfound:Weekly, Afro Tech, Wired", "", "", "", "","https://digiday.com/"],
-  ["Consumer & Market Insights, Media", "Wired", "A digital and monthly print magazine that focuses on how emerging technologies affect culture, the economy, and politics. It's known for its in-depth coverage of science, technology, culture, and business, and its striking photography and design. Published by Condé Nast.", "Technology, Research, Health & Wellness, Press & News", "TechCrunch, Wellfound:Weekly, Morning Brew, Afro Tech, Puck News", "", "", "", "","https://www.wired.com/"],
-  ["Creative Content & Production", "VMV studio", "Colourama + lifestyle photography/videography space availabe for hire in West London", "Content production, Studio space, Photography & Videography", "", "", "", "", "","https://www.vmv.studio/"],
-  ["Creative Content & Production", "Studio/Space by VMV", "Colourama + lifestyle photography/videography space availabe for hire in West London", "Content production, Photography & Videography", "Makerversity, Bloqs", "", "", "London", "United Kingdom","https://www.vmv.studio/space"],
-  ["Finance", "Slow Ventures", "A generalist early stage venture capital firm based in San Francisco, Boston, and New York,", "Private Equity, Venture Capital, Investor", "Iris Ventures", "", "", "San Francisco", "United States","https://slow.co/"],
-  ["Public Relations & Communications", "RKM", "PR and Communications agency for the Beauty, Aesthetics and Wellness sectors.", "Consulting, Beauty & Cosmetics, Health & Wellness, Influencer marketing, Social Media", "1996 PR, Shamoon Marketing Communications, Monty, SEEN Group, Brandstand Communications", "", "", "London", "United Kingdom","https://rkmcom.com/pr-and-communications-agency/"],
-  ["Public Relations & Communications", "Shamoon Marketing Communications", "A full-service communications agency specializing in beauty, health, medical aesthetics and lifestyle.", "Health & Wellness, Beauty & Cosmetics, Editorial, Consulting, Press & News", "1996 PR, RKM, SEEN Group, The Editor's List, Black Skin Directory", "", "", "New York", "United States","https://www.shamoonmc.com/"],
-  ["Media", "Tilted Axis Press", "An independent publisher of contemporary literature by the Global Majority, translated into or written in a variety of Englishes.", "Translation, Books & Publishing", "Diet Paratha, Weglot Translate", "", "", "", "","https://www.tiltedaxispress.com/"],
-  ["Curation & Sourcing", "Beowulf Capital", "A private investment firm that uses its own balance sheet and partner capital to invest in a concentrated portfolio of private companies, with a special interest in systems and information management", "Technology, Research, E-commerce", "", "", "", "", "","https://beowulfcap.com/"],
-  ["Curation & Sourcing", "Artnet", "An online platform for the international art market, offering services like art market analysis, auction results, and online art sales", "Hospitality, Art & Design", "Beowulf Capital, Artsy, Maddox Art Investment Guide", "", "", "", "","https://www.artnet.com/"],
-  ["Curation & Sourcing", "Artsy", "Artsy is the world's largest online art marketplace.", "Hospitality, Art & Design, Investor", "Dreweatts 1759, Beowulf Capital", "", "", "", "","https://www.artsy.net/"],
-  ["Media", "Allure", "A leading women's fashion magazine focused on beauty, published monthly by Condé Nast", "Fashion & Accessories, Beauty & Cosmetics, Affiliate marketing, Press & News", "Cosmetics Business, Beauty Independent, Goop, Violet Grey", "", "", "", "","https://www.allure.com/"],
-  ["Human Resources & Education", "Wellfound Jobs", "Job board", "Technology, Health & Wellness, Job board, Research", "Welcome To The Jungle", "", "", "", "","https://wellfound.com/jobs"],
-  ["Consumer & Market Insights, Human Resources & Education, Media", "Wellfound:Weekly", "News", "Technology, Health & Wellness, News, Research", "TechCrunch, Wired, Afro Tech, Morning Brew, Retail Dive, Little Black Book", "", "", "", "","https://wellfound.com/discover/blog/newsletters"],
-  ["Media, Consumer & Market Insights", "Puck News", "An American digital media company founded in 2021. Puck's coverage aims to cover the 'four centers of power' in the United States: Silicon Valley, Hollywood, Washington, D.C. and Wall Street", "Research, Newsletter, Fashion & Accessories, Press & News", "The Stanza, Business of Fashion, Dogma, Morning Brew, Wired, Feed Me", "", "", "", "","https://puck.news/?_gl=1%2A1fls2aw%2A_up%2AMQ..%2A_ga%2AMTYyNDM1MjkxNi4xNzQzMTY5MjMy%2A_ga_SEFD191RFM%2AMTc0MzE2OTIzMS4xLjAuMTc0MzE2OTIzMS4wLjAuMTU2NTUxMzIzNQ.."],
-  ["Media, Consumer & Market Insights", "The Stanza", "A newsletter about the business of hospitality, style, fashion, and the consumer experience from an investor's perspective. By Nadine Cho.", "Health & Wellness, Hospitality, Travel, Food & Beverage, Newsletter, Press & News", "Puck News, The Sybarite, Family Style, Eaten Magazine, Grub Street (New York Magazine)", "", "", "", "","https://www.thestanzamedia.com/"]
-];
-
-/* The sample uses a few labels that differ from the taxonomy in the brief.
-   They are mapped here so those companies stay reachable; edit or empty this to see the raw behaviour. */
-var ALIAS_CAT = {'Spaces':'Space'};
-var ALIAS_TAG = {'News':'Press & News','Fashion & Accessories':'Fashion'};   /* old spellings still in the sheet or sample data map to the current tag name */
-
-function list(s,alias){
-  var out=[], keep=CATS.concat(TAGS).filter(function(l){return l.indexOf(',')>-1});   /* labels that contain a comma, e.g. "Quality, Safety & Compliance" */
-  s=(s||'');
-  keep.forEach(function(l,i){ s=s.split(l).join('\u0001'+i+'\u0001'); });
-  s.split(',').forEach(function(x){
-    x=x.replace(/\u0001(\d+)\u0001/g,function(m,i){return keep[+i]});
-    x=x.trim(); if(!x)return;
-    x=(alias&&alias[x])||x;
-    if(out.indexOf(x)<0)out.push(x);
-  });
-  return out;
+/* ═══ Lead data ═══
+   No company data lives in this file. The sheet is private; the script (secure/Code.gs) sends only what is on screen. */
+var API_URL='https://script.google.com/macros/s/AKfycbwadkzJ8yvIb3HOddlNbP1ly2XqGAWbd_V2mJEAxW_jn93plDOqhTMHwGElehvCSnBclg/exec';   /* ← paste the web-app address of the NEW script here (not the support one) */
+var DB={};        /* only the leads seen during this visit, by id */
+var FACETS=[];    /* categories + tags per lead, with no names: for the live result count and the greyed-out tags */
+function api(action,data){
+  if(!API_URL) return Promise.reject(new Error('API_URL is not set'));
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:action},data||{}))})
+    .then(function(r){ return r.json() }).then(function(j){ if(!j.ok) throw new Error(j.error||'error'); return j });
 }
-function buildDB(raw){
-  return raw.map(function(r,i){
-    var f=r[10]||r[2]||'';   /* "Details formatted" column (with *italics*) if present, else plain Details */
-    return {id:i,name:r[1],cats:list(r[0],ALIAS_CAT),desc:f.replace(/\*([^*\n]+?)\*/g,'$1'),dh:esc(f).replace(/\*([^*\n]+?)\*/g,'<em>$1</em>'),tags:list(r[3],ALIAS_TAG),similar:list(r[4]),ethos:list(r[5]),model:r[6],city:r[7],country:r[8],site:r[9]||''};
-  });
+function put(r){
+  var f=r.f||'', c=DB[r.id]||{id:r.id,site:'',full:false,sim:[]};
+  c.name=r.name; c.cats=r.cats; c.tags=r.tags; c.ethos=r.ethos; c.model=r.model; c.city=r.city; c.country=r.country;
+  c.desc=f.replace(/\*([^*\n]+?)\*/g,'$1'); c.dh=esc(f).replace(/\*([^*\n]+?)\*/g,'<em>$1</em>');
+  return DB[r.id]=c;
 }
-var DB = buildDB(RAW);   /* built-in sample data; replaced by the live sheet below when it loads */
-
-/* ═══ Live data: published Google Sheet (CSV) ═══
-   Edit the sheet and the site follows within a few minutes. Columns are matched by HEADING, so their order doesn't matter.
-   If the sheet can't be reached, the built-in data above is used instead. */
-var SHEET_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vQG4r_MCwDPlvqoweYlKuewQ4O4tO9q7_hfoN6I0J9H8WWpRMs0wXNcgsmwxNwBFoFb4i2_UUowVg-Z/pub?gid=0&single=true&output=csv';
-var SHEET_COLS={   /* our field -> accepted headings (case / spacing / punctuation ignored) */
-  cat:['category','categories'], name:['company','companyname','name','lead'], desc:['details','detail','description'], descf:['detailsformatted','detailsitalics','detailsformatting'],
-  tags:['tags','tag'], similar:['similar','similarleads','similarcompanies'], ethos:['ofnote','ethos','distinctions'],
-  model:['model','businessmodel'], city:['city','hqcity','location'], country:['country','hqcountry'],
-  site:['website','url','link','site'], live:['live','published','publish','show']
-};
-function parseCSV(t){
-  var rows=[],row=[],f='',q=false,i=0,ch;
-  t=t.replace(/^\uFEFF/,'');
-  for(;i<t.length;i++){
-    ch=t[i];
-    if(q){ if(ch==='"'){ if(t[i+1]==='"'){f+='"';i++} else q=false } else f+=ch }
-    else if(ch==='"') q=true;
-    else if(ch===','){ row.push(f); f='' }
-    else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&t[i+1]==='\n')i++; row.push(f); f=''; rows.push(row); row=[] }
-    else f+=ch;
-  }
-  if(f!==''||row.length){ row.push(f); rows.push(row) }
-  return rows;
-}
-function sheetToRaw(rows){
-  if(rows.length<2) return null;
-  var norm=function(h){return String(h).toLowerCase().replace(/[^a-z0-9]/g,'')}, hd=rows[0].map(norm), ix={};
-  Object.keys(SHEET_COLS).forEach(function(k){ ix[k]=-1; SHEET_COLS[k].some(function(a){var j=hd.indexOf(a); if(j>-1){ix[k]=j;return true}}) });
-  if(ix.name<0||ix.cat<0) return null;   /* not the directory tab: keep built-in data */
-  var get=function(r,k){return ix[k]<0?'':String(r[ix[k]]==null?'':r[ix[k]]).trim()};
-  var out=[];
-  rows.slice(1).forEach(function(r){
-    if(!get(r,'name')) return;
-    if(ix.live>-1 && !/^(true|yes|y|1|x|✓|✔)$/i.test(get(r,'live'))) return;   /* only ticked rows go on the site */
-    out.push([get(r,'cat'),get(r,'name'),get(r,'desc'),get(r,'tags'),get(r,'similar'),get(r,'ethos'),get(r,'model'),get(r,'city'),get(r,'country'),get(r,'site'),get(r,'descf')]);
-  });
-  return out;
-}
-function loadSheet(done){
-  var finished=false, end=function(){ if(!finished){finished=true;done()} }, cached=null;
-  try{ cached=localStorage.getItem('bureau.sheet') }catch(e){}
-  if(cached){   /* we have seen the sheet before: show the page straight away from the saved copy, then refresh it quietly for next time */
-    try{ var raw0=sheetToRaw(parseCSV(cached)); if(raw0&&raw0.length){ RAW=raw0; DB=buildDB(raw0); end() } }catch(e){}
-  }
-  setTimeout(end,5000);   /* never keep the visitor waiting more than 5s */
-  try{
-    fetch(SHEET_URL,{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.text() })
-    .then(function(t){ var raw=sheetToRaw(parseCSV(t)); if(raw&&raw.length){ RAW=raw; DB=buildDB(raw); try{ localStorage.setItem('bureau.sheet',t) }catch(e){} } })
-    .catch(function(e){ console.warn('Sheet not loaded, using built-in data',e) })
-    .then(end);
-  }catch(e){ end() }
+function loadFail(e){ console.warn(e); toast('couldn’t load — please try again',null,null,false,5000) }
+function loadData(done){
+  var finished=false, end=function(){ if(!finished){finished=true;done()} };
+  try{ localStorage.removeItem('bureau.sheet') }catch(e){}   /* wipes the old full copy of the sheet from returning visitors' browsers */
+  try{ var f=JSON.parse(localStorage.getItem('bureau.facets')||'null'); if(f){ FACETS=f; end() } }catch(e){}
+  setTimeout(end,5000);
+  api('facets').then(function(j){
+    FACETS=j.facets; try{ localStorage.setItem('bureau.facets',JSON.stringify(FACETS)) }catch(e){}
+    if(finished&&$('v-search').classList.contains('on')) renderSearch();
+  }).catch(function(e){ console.warn('Directory not loaded',e) }).then(end);
 }
 
 /* ═══ State ═══ */
@@ -1251,8 +1162,7 @@ function matches(c,cats,tags){
     ? tags.some(function(x){return c.tags.indexOf(x)>-1})
     : tags.every(function(x){return c.tags.indexOf(x)>-1});
 }
-function run(cats,tags){return DB.filter(function(c){return matches(c,cats,tags)})}
-function count(cats,tags){return run(cats,tags).length}
+function count(cats,tags){return FACETS.filter(function(f){return matches({cats:f[0],tags:f[1]},cats,tags)}).length}
 
 /* ═══ Result ordering ═══
    1) most selected categories + tags matched first
@@ -1261,17 +1171,19 @@ function count(cats,tags){return run(cats,tags).length}
    (Future: focus / rarity tie-breakers, paid priority — add them between 1 and 2.) */
 var seed=Math.floor(Math.random()*4294967296);
 function newSeed(){seed=Math.floor(Math.random()*4294967296)}
-function shuffleKey(id){
-  var x=Math.imul(id+1,374761393)^Math.imul(seed|0,668265263);
-  x=Math.imul(x^(x>>>13),1274126177);
-  return (x^(x>>>16))>>>0;
-}
-function rank(list,cats,tags){
-  var sc={};
-  list.forEach(function(c){
-    sc[c.id]=cats.filter(function(x){return c.cats.indexOf(x)>-1}).length+tags.filter(function(x){return c.tags.indexOf(x)>-1}).length;
-  });
-  return list.slice().sort(function(a,b){return (sc[b.id]-sc[a.id])||(shuffleKey(a.id)-shuffleKey(b.id))});
+/* results arrive from the script a batch at a time, already in order */
+var RES={key:null,list:[],total:null};
+function resKey(){ return JSON.stringify([keys(selCats),keys(selTags),seed,discCan()?keys(discSel):[]]) }
+function resReady(n){ return RES.key===resKey()&&RES.total!==null&&RES.list.length>=Math.min(n,RES.total) }
+function resLoad(n){
+  if(RES.key!==resKey()) RES={key:resKey(),list:[],total:null};
+  var R=RES;
+  if(R.total!==null&&R.list.length>=Math.min(n,R.total)) return Promise.resolve(R);
+  if(R.wait) return R.wait.then(function(){ return resLoad(n) });
+  R.wait=api('search',{cats:keys(selCats),tags:keys(selTags),seed:seed,disc:discCan()?keys(discSel):[],offset:R.list.length})
+    .then(function(j){ R.wait=null; R.total=j.total; j.rows.forEach(function(r){ R.list.push(put(r)) }); if(!j.rows.length) R.total=R.list.length; },
+          function(e){ R.wait=null; throw e });
+  return R.wait.then(function(){ return resLoad(n) });
 }
 
 /* ═══ Library ═══
@@ -1559,7 +1471,8 @@ var loading=false;
   ov.innerHTML='<svg viewBox="-330 -330 660 660" xmlns="http://www.w3.org/2000/svg">'+petals+'<polygon points="0,-62 54,-31 54,31 0,62 -54,31 -54,-31"/></svg>';
   document.body.appendChild(ov);
 })();
-function showLoader(done){
+function showLoader(done,wait){
+  var ready=!wait; if(wait) wait.then(function(){ready=true},function(e){ready=true; loadFail(e)});
   var ov=$('loader'), svg=ov.querySelector('svg'), hd=document.querySelector('.head').getBoundingClientRect();
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, DUR=reduce?400:1300, TURN=540, t0=performance.now();
   var top=Math.round(hd.bottom), h=innerHeight-top, w=document.documentElement.clientWidth;
@@ -1573,14 +1486,16 @@ function showLoader(done){
   (function frame(now){
     var t=Math.min(1,((now||performance.now())-t0)/DUR);
     if(!reduce) svg.style.transform='rotate('+(TURN*(1-(1-t)*(1-t)))+'deg)';   /* starts fast, slows smoothly to a complete stop at the end, then the overlay fades out */
-    if(t<1) requestAnimationFrame(frame); else finish();
+    if(t<1) requestAnimationFrame(frame); else if(ready) finish(); else { t0=performance.now(); requestAnimationFrame(frame) }   /* keeps spinning until the data is in */
   })(t0);
 }
 $('goBtn').addEventListener('click',function(){
   if($('goBtn').disabled||loading) return;
   if(!searchAllowed()){ showWall(true); return }
   loading=true;
-  showLoader(function(){ newSeed(); discSel={}; discOpen=false; shown=CONFIG.PAGE_SIZE; location.hash='#/results'; loading=false });
+  newSeed(); discSel={}; discOpen=false; shown=CONFIG.PAGE_SIZE;
+  var w=resLoad(shown);
+  showLoader(function(){ loading=false; if(resReady(shown)) location.hash='#/results' },w);
 });
 
 /* ═══ Results view ═══ */
@@ -1600,13 +1515,19 @@ function rowHtml(c,saved){
 function renderResults(){
   if(resultsObserver){resultsObserver.disconnect();resultsObserver=null}
   var cats=keys(selCats), tags=keys(selTags);
-  lastResults=discSort(rank(run(cats,tags),cats,tags));
+  if(!resReady(shown)){
+    var key=resKey(); $('resultsBox').innerHTML='';
+    var w=resLoad(shown);
+    showLoader(function(){ if(location.hash==='#/results'&&resKey()===key&&resReady(shown)) renderResults() },w);
+    return;
+  }
+  var total=RES.total; lastResults=RES.list;
   var chips=cats.map(function(c){return chip(c,'cat')}).concat(tags.map(function(t){return chip(t,'tag')})).join('');
-  shown=Math.min(Math.max(shown,CONFIG.PAGE_SIZE),Math.max(lastResults.length,CONFIG.PAGE_SIZE));
+  shown=Math.min(Math.max(shown,CONFIG.PAGE_SIZE),Math.max(total,CONFIG.PAGE_SIZE));
   var rows=lastResults.slice(0,shown).map(rowHtml).join('');
   $('resultsBox').innerHTML=
-    '<div class="r-top"><div><a class="back" href="'+DIR+'">← Refine search</a><div class="r-line"><h1 class="r-title">'+lastResults.length+' '+(lastResults.length===1?'result':'results')+'</h1>'+(lastResults.length?'<div class="disc" id="discBox">'+discHtml()+'</div>':'')+'</div></div><div class="chosen">'+chips+'</div></div>'+
-    (lastResults.length?'<div class="rows"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div><div id="rowsBody">'+rows+'</div></div><div id="sentinel"></div>':'<p class="empty">No matches</p>');
+    '<div class="r-top"><div><a class="back" href="'+DIR+'">← Refine search</a><div class="r-line"><h1 class="r-title">'+total+' '+(total===1?'result':'results')+'</h1>'+(total?'<div class="disc" id="discBox">'+discHtml()+'</div>':'')+'</div></div><div class="chosen">'+chips+'</div></div>'+
+    (total?'<div class="rows"><div class="row hd"><span>Company</span><span>Details</span><span>Categories &amp; tags</span><span>HQ</span><span></span></div><div id="rowsBody">'+rows+'</div></div><div id="sentinel"></div>':'<p class="empty">No matches</p>');
   watchSentinel();
 }
 /* ═══ Advanced Discovery (members): re-orders the results, never removes any ═══
@@ -1620,7 +1541,6 @@ var discSel={}, discOpen=false, discMem=false;
 var DISC_FREE=true;   /* Advanced Discovery is open to everyone for now: set to false to make it members-only again */
 function discCan(){ return DISC_FREE||isMember() }
 function discKey(v){ return String(v).toLowerCase().replace(/[^a-z0-9]/g,'') }
-/* most matches first; the sort is stable, so ties keep the default order */
 function discSort(list){
   var want=Object.keys(discSel);
   if(!discCan()||!want.length) return list;
@@ -1698,13 +1618,15 @@ window.addEventListener('hashchange',function(){ discSet(false) });
 /* re-order the list in place, leaving the panel open */
 function discApply(){
   var cats=keys(selCats), tags=keys(selTags), box=$('discBox'), body=$('rowsBody'); if(!box||!body) return;
-  lastResults=discSort(rank(run(cats,tags),cats,tags));
   box.innerHTML=discHtml();
   if(!discCan()) discSet(false); else if(discOpen){ discLb().firstChild.innerHTML=discPanel(); discFit() }
   if(resultsObserver){resultsObserver.disconnect();resultsObserver=null}
-  shown=Math.min(shown,Math.max(lastResults.length,CONFIG.PAGE_SIZE));
-  body.innerHTML=lastResults.slice(0,shown).map(rowHtml).join('');
-  watchSentinel();
+  shown=CONFIG.PAGE_SIZE;
+  var key=resKey();
+  resLoad(shown).then(function(R){
+    if(R.key!==key||resKey()!==key||!$('rowsBody')) return;
+    lastResults=R.list; $('rowsBody').innerHTML=R.list.slice(0,shown).map(rowHtml).join(''); watchSentinel();
+  }).catch(loadFail);
 }
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('#discBox [data-disc],#discLb [data-disc]'); if(!b) return;
@@ -1720,17 +1642,20 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&discOpen) 
 
 /* Continuous scroll: when the end of the list nears the screen, the next batch is added */
 function watchSentinel(){
-  var sen=$('sentinel'); if(!sen) return;
-  if(!('IntersectionObserver' in window)){ $('rowsBody').insertAdjacentHTML('beforeend',lastResults.slice(shown).map(rowHtml).join('')); shown=lastResults.length; return; }
-  resultsObserver=new IntersectionObserver(function(es){
-    if(!es[0].isIntersecting) return;
-    if(shown>=lastResults.length){resultsObserver.disconnect();return}
-    var from=shown; shown=Math.min(shown+CONFIG.PAGE_SIZE,lastResults.length);
-    $('rowsBody').insertAdjacentHTML('beforeend',lastResults.slice(from,shown).map(rowHtml).join(''));
-    if(shown>=lastResults.length){resultsObserver.disconnect();return}
-    resultsObserver.unobserve(sen); resultsObserver.observe(sen);   /* re-check straight away in case it is still in view */
+  var sen=$('sentinel'); if(!sen||!('IntersectionObserver' in window)) return;
+  if(resultsObserver) resultsObserver.disconnect();
+  var busy=false, key=RES.key, ob=resultsObserver=new IntersectionObserver(function(es){
+    if(!es[0].isIntersecting||busy) return;
+    if(shown>=RES.total){ob.disconnect();return}
+    busy=true;
+    var from=shown, to=Math.min(shown+CONFIG.PAGE_SIZE,RES.total);
+    resLoad(to).then(function(R){
+      busy=false; if(ob!==resultsObserver||R.key!==key||!$('rowsBody')) return;
+      shown=to; $('rowsBody').insertAdjacentHTML('beforeend',R.list.slice(from,to).map(rowHtml).join(''));
+      ob.unobserve(sen); ob.observe(sen);
+    }).catch(function(e){ busy=false; ob.disconnect(); loadFail(e) });
   },{rootMargin:'600px 0px'});
-  resultsObserver.observe(sen);
+  ob.observe(sen);
 }
 function pad(n){return (n<10?'0':'')+n}
 function hqRaw(c){return [c.city,c.country].filter(Boolean).join(', ')}
@@ -1739,24 +1664,6 @@ function hq(c){return hqRaw(c)||'—'}          /* profile page keeps the dash *
 function ethosTxt(c){return ethosRaw(c)||'—'}
 
 /* ═══ Profile view ═══ */
-function similar(c){
-  /* Order: 1) the curated "Similar" column, 2) companies that list this one as similar,
-     3) automatic fallback (shared categories weigh most, then shared tags, then description words).
-     The brief leaves the final mechanism open (curated / automated / hybrid). */
-  var out=[], seen={}; seen[c.id]=1;
-  var low=function(x){return x.toLowerCase()};
-  var byName={}; DB.forEach(function(o){byName[low(o.name)]=o});
-  c.similar.forEach(function(n){var o=byName[low(n)]; if(o&&!seen[o.id]){seen[o.id]=1;out.push({o:o,why:'Curated lead'})}});
-  DB.forEach(function(o){ if(!seen[o.id]&&o.similar.some(function(n){return low(n)===low(c.name)})){seen[o.id]=1;out.push({o:o,why:'Curated lead'})} });
-  var tokens=c.desc.toLowerCase().split(/\W+/).filter(function(w){return w.length>5});
-  DB.filter(function(o){return !seen[o.id]}).map(function(o){
-    var sc=o.cats.filter(function(x){return c.cats.indexOf(x)>-1}), st=o.tags.filter(function(x){return c.tags.indexOf(x)>-1});
-    var dw=tokens.filter(function(w){return o.desc.toLowerCase().indexOf(w)>-1}).length;
-    var why='Shares: '+sc.concat(st).join(', ');
-    return {o:o,why:why,score:sc.length*3+st.length*2+dw*.5};
-  }).filter(function(x){return x.score>=3}).sort(function(a,b){return b.score-a.score}).forEach(function(x){out.push(x)});
-  return out.slice(0,5);
-}
 function urlBreaks(t){ return t.replace(/\//g,'/<wbr>') }   /* lets a long address wrap neatly after a slash */
 function niceUrl(u){
   /* display form: www.domain.com/path (link target is untouched). www. is only added to bare domains, never to subdomains like blog.x.com */
@@ -1765,11 +1672,17 @@ function niceUrl(u){
   return (parts[0].toLowerCase()!=='www'&&parts.length<=n-0&&parts.length===n)?'www.'+t:t;
 }
 function renderProfile(id){
-  var c=DB[id]; if(!c){location.hash=DIR;return}
-  var sim=similar(c);
+  var c=DB[id];
+  if(!c||!c.full){
+    $('profBox').innerHTML='';
+    var w=api('lead',{id:id}).then(function(j){ var l=put(j.lead); l.site=j.lead.site||''; l.sim=j.similar; l.full=true });
+    showLoader(function(){ if(location.hash!=='#/c/'+id) return; if(DB[id]&&DB[id].full) renderProfile(id); else location.hash=DIR },w);
+    return;
+  }
+  var sim=c.sim;
   var hasSearch=keys(selCats).length>=CONFIG.MIN_CATEGORIES;   /* no saved search (e.g. lead opened in a new tab) -> plain "Back to search" */
   var simHtml=sim.map(function(x,i){
-    return '<a class="sim-i" href="#/c/'+x.o.id+'"'+(hasSearch?' target="_blank" rel="noopener"':'')+'><span><b>'+esc(x.o.name)+'</b><p>'+esc(x.why)+'</p></span></a>';
+    return '<a class="sim-i" href="#/c/'+x.id+'"'+(hasSearch?' target="_blank" rel="noopener"':'')+'><span><b>'+esc(x.name)+'</b><p>'+esc(x.why)+'</p></span></a>';
   }).join('');
   var back='<a class="back" href="'+(hasSearch?'#/results':DIR)+'">← Back to search'+(hasSearch?' results':'')+'</a>';
   var pick=function(all,sel){return all.filter(function(x){return sel[x]})};
@@ -1800,9 +1713,9 @@ function printSheetHtml(c){
   var site=c.site?'<a class="ps-site" href="'+attr(c.site)+'">'+urlBreaks(esc(niceUrl(c.site)))+'</a>':'';
   var rows=[['Website',site,true],['HQ',esc(hqRaw(c))],['Categories',esc(c.cats.join(', '))],['Tags',esc(c.tags.join(', '))],['Of note',esc(c.ethos.join(', '))],['Model',esc(c.model||'')]]
     .filter(function(x){return String(x[1]).trim()}).map(function(x){return '<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>'}).join('');
-  var sim=similar(c).map(function(x){
-    var inner='<b>'+esc(x.o.name)+'</b><p>'+esc(x.why)+'</p>';
-    return x.o.site?'<a class="ps-sim-i" href="'+attr(x.o.site)+'">'+inner+'</a>':'<div class="ps-sim-i">'+inner+'</div>';
+  var sim=c.sim.map(function(x){
+    var inner='<b>'+esc(x.name)+'</b><p>'+esc(x.why)+'</p>';
+    return x.site?'<a class="ps-sim-i" href="'+attr(x.site)+'">'+inner+'</a>':'<div class="ps-sim-i">'+inner+'</div>';
   }).join('');
   return '<div class="ps-main"><h1 class="ps-name">'+esc(c.name)+'</h1><p class="ps-desc">'+esc(c.desc)+'</p>'+(rows?'<dl class="ps-dl">'+rows+'</dl>':'')+'</div>'+
     (sim?'<div class="ps-similar"><span class="ps-title">Similar leads</span><div class="ps-sim">'+sim+'</div></div>':'')+
@@ -1983,8 +1896,15 @@ function lblPos(){
 window.addEventListener('resize',lblPos);
 function refreshBar(){var b=$('libBar'); if(b){ b.innerHTML=barInner(); lblPos() }}
 function focusLibIn(){var i=document.querySelector('#libBar .lib-in'); if(i){ i.focus(); if(i.select) i.select() }}
+var libGone={};   /* saved ids that are no longer in the sheet */
 function renderSaved(){
   guestFresh(); closePop(true);
+  var need=LIB.leads.map(function(l){return l.id}).filter(function(i){return !DB[i]&&!libGone[i]});
+  if(need.length&&/^#\/(library|saved)/.test(location.hash)){
+    var ok=false, w=api('lookup',{ids:need.slice(0,50)}).then(function(j){ j.rows.forEach(put); need.slice(0,50).forEach(function(i){ if(!DB[i]) libGone[i]=1 }); ok=true });
+    showLoader(function(){ if(ok&&/^#\/(library|saved)/.test(location.hash)) renderSaved() },w);
+    return;
+  }
   var mem=isMember(); if(!mem){ libProj=null; libEdit=null }
   if(libProj&&!projById(libProj)) libProj=null;
   var n=LIB.leads.length, cap=libCap(), a=libView().map(function(l){return DB[l.id]}).filter(Boolean), body;
@@ -2257,9 +2177,14 @@ document.addEventListener('keydown',function(e){
 function csvCell(v){ v=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"' }   /* a leading ' stops a spreadsheet reading text as a formula */
 function libExport(pid){
   var p=projById(pid); if(!p) return;
-  var rows=[['Lead name','Description','HQ city','HQ country','Of Note','Model','My notes']];
-  libView().forEach(function(l){ var c=DB[l.id]; if(!c) return; rows.push([c.name,c.desc,c.city||'',c.country||'',(c.ethos||[]).join(', '),c.model||'',noteGet(l.id)]) });
-  if(rows.length<2){ toast('this project has no leads yet',null,null,false,4000); return }
+  var ids=libView().map(function(l){return l.id});
+  if(!ids.length){ toast('this project has no leads yet',null,null,false,4000); return }
+  window.bureauAuth.token().then(function(t){ return api('export',{token:t,ids:ids}) }).then(function(j){ libSave(p,j.rows) })
+    .catch(function(e){ console.warn(e); toast('couldn’t export — please try again',null,null,false,5000) });
+}
+function libSave(p,leads){
+  var rows=[['Lead name','Description','Website','HQ city','HQ country','Of Note','Model','My notes']];
+  leads.forEach(function(c){ rows.push([c.name,String(c.f||'').replace(/\*([^*\n]+?)\*/g,'$1'),c.site||'',c.city||'',c.country||'',(c.ethos||[]).join(', '),c.model||'',noteGet(c.id)]) });
   var csv='\uFEFF'+rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n')+'\r\n';
   var d=new Date(), ds=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
   var slug=p.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'project';
@@ -2998,7 +2923,7 @@ $('resetBtn').addEventListener('click',function(){selCats={};selTags={};saveSel(
 /* browser top bar: dark while the strip is in view, paper once it has scrolled away */
 (function(){var st=document.querySelector('.strip');function h(){document.documentElement.style.setProperty('--stripH',st.offsetHeight+'px')}h();addEventListener('resize',h);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(h)})();
 (function(){var m=document.getElementById('themeColor');function u(){m.setAttribute('content',(window.scrollY<36)?'#170006':'#FAFBE3')}addEventListener('scroll',u,{passive:true});addEventListener('hashchange',u);u()})();
-loadSheet(route);
+loadData(route);
 </script>
   <!-- ═══════════ Custom cursor: asterisk (experimental) ═══════════
        Mouse / trackpad only (phones and tablets are untouched).
@@ -3202,6 +3127,7 @@ window.bureauAuth = {
   signUp: async (email, password, name, kind) => { const c = await createUserWithEmailAndPassword(auth, email, password); if (name) { try { await updateProfile(c.user, { displayName: name }); } catch (e) {} } try { await setDoc(doc(db, "users", c.user.uid), { kind: kind || "", name: name || "", email, privacyAccepted: true, privacyAcceptedAt: serverTimestamp(), createdAt: serverTimestamp() }); } catch (e) {} return c.user; },
   logIn: async (email, password) => (await signInWithEmailAndPassword(auth, email, password)).user,
   logOut: () => signOut(auth),
+  token: () => auth.currentUser ? auth.currentUser.getIdToken() : Promise.reject(new Error("not logged in")),
   reset: (email) => sendPasswordResetEmail(auth, email),
   profile: { get: async (uid) => { const s = await getDoc(doc(db, "users", uid)); return s.exists() ? s.data() : null; }, set: (uid, data) => setDoc(doc(db, "users", uid), data, { merge: true }),
     watch: (uid, cb, fail) => onSnapshot(doc(db, "users", uid), (s) => { if (s.exists() && !s.metadata.hasPendingWrites) cb(s.data()); }, fail) },
