@@ -358,6 +358,7 @@ body:has(#loader.on) .pb-track{visibility:hidden}   /* no scroll thumb while the
 .pj-empty{font-weight:300;font-size:14px;opacity:.6;text-align:center;margin:0 0 20px}
 
 @media(min-width:1001px){
+  .rows.saved .row:not(.hd) .nm{padding-bottom:37px}   /* always leaves room for the icons under a long, two-line name */
   .rows.saved .row .nm{grid-column:1;grid-row:1}   /* pinned, so the icons sitting in column 1 can't push the name into column 2 */
   .rows.saved .row .ds{grid-column:2;grid-row:1}
   .rows.saved .row .m:nth-child(4){grid-column:3;grid-row:1}
