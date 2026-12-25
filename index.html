@@ -254,7 +254,7 @@ body:has(#loader.on) .pb-track{visibility:hidden}   /* no scroll thumb while the
 .sv-filter{display:inline-flex;align-items:center;gap:10px;font:inherit;letter-spacing:inherit;text-transform:uppercase;color:inherit;cursor:pointer;line-height:inherit}
 .sv-ic{position:relative;display:inline-flex;transform:translateY(-.12em)}
 .sv-filter svg{flex:none;transition:opacity .15s}
-.sv-dot{position:absolute;top:-.12em;right:-.2em;width:.34em;height:.34em;border-radius:50%;background:currentColor}   /* a filter is on */   /* the capitals sit above the middle of the text line, so the icon is lifted to share their centre */
+.sv-dot{position:absolute;top:-.12em;right:-.2em;width:.374em;height:.374em;border-radius:.1em;background:currentColor}   /* a filter is on */   /* the capitals sit above the middle of the text line, so the icon is lifted to share their centre */
 @supports (text-box:trim-both cap alphabetic){.sv-ft{text-box:trim-both cap alphabetic}.sv-ic{transform:none}}   /* where supported, the text box is trimmed to the capitals instead, so plain centring does it */
 .sv-filter:hover svg{opacity:.7}
 /* the filter list: an inline panel that pushes the page down when open and folds away when closed */
@@ -1000,7 +1000,7 @@ gaView(); window.addEventListener('hashchange',gaView);
         <div class="nl-ad">
           <h2 class="nl-name">Off Paper</h2>
           <p class="nl-tag">Talk therapy for brand people</p>
-          <p class="nl-by">All about signatures. The stuff we see and love on paper. But also, the often intangible, always perceptible quotient of great branding: The Off Paper.</p>
+          <p class="nl-by">All about signatures. The stuff we see and love on paper. But also, the often intangible, always perceptible quotient of great branding:<br>The Off Paper.</p>
           <a class="nl-btn" href="https://offpaper.substack.com/" target="_blank" rel="noopener">read on Substack &rarr;</a>
         </div>
       </section>
