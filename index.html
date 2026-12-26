@@ -109,18 +109,6 @@ body.is-saved .bm-link,body.is-saved .bm-link:hover,body.is-saved .bm-link:activ
 .pb-thumb{position:absolute;right:1px;width:5px;border-radius:999px;background:var(--text);pointer-events:auto;touch-action:none}
 body:has(#loader.on) .pb-track{visibility:hidden}   /* no scroll thumb while the "see results" asterisk is on screen */
 @supports not selector(::-webkit-scrollbar){@media(min-width:1001px){body.is-search .fields{scrollbar-width:auto;scrollbar-color:var(--text) var(--bg)}}@media(max-width:1000px){body.is-search .fields{scrollbar-width:none}}}   /* Firefox: it ignores the rules above and has no arrows, so it gets the two colours only. Kept apart because Chrome would otherwise drop the arrow-free styling above whenever these are set */
-/* the same scrollbar on every other page (the whole window, and the account page) */
-@media(min-width:1001px){
-  html::-webkit-scrollbar-button,html #acct::-webkit-scrollbar-button{display:none}
-  html::-webkit-scrollbar,html #acct::-webkit-scrollbar{display:block;width:15px;background:var(--bg)}
-  html::-webkit-scrollbar-track,html #acct::-webkit-scrollbar-track{background:var(--bg);margin:4px 0}
-  html::-webkit-scrollbar-thumb,html #acct::-webkit-scrollbar-thumb{background:var(--text);background-clip:padding-box;border:solid transparent;border-width:0 3px 0 2px;border-radius:999px}
-  html #acct{scrollbar-width:auto}
-}
-@media(max-width:1000px){html,html #acct{scrollbar-width:none}html::-webkit-scrollbar,html #acct::-webkit-scrollbar{display:none}}
-@supports not selector(::-webkit-scrollbar){@media(min-width:1001px){html,html #acct{scrollbar-width:auto;scrollbar-color:var(--text) var(--bg)}}}
-html.acct-open body>.pb-track:not(#acct){visibility:visible}
-@media print{.pb-track{display:none!important}}
 
 
 .sec-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.5px solid var(--border);padding-bottom:12px;margin-bottom:6px}
@@ -564,12 +552,12 @@ html.acct-open body>.pb-track:not(#acct){visibility:visible}
 #loader.dots svg{display:none}
 #loader.dots .dots3{display:flex}
 #loader .dots3 i{width:9px;height:9px;border-radius:50%;background:var(--text);opacity:0}
-#loader.dots .dots3 i{animation:dot1 2.75s ease-in-out infinite}
+#loader.dots .dots3 i{animation:dot1 2.5s ease-in-out infinite}
 #loader.dots .dots3 i:nth-child(2){animation-name:dot2}
 #loader.dots .dots3 i:nth-child(3){animation-name:dot3}
-@keyframes dot1{0%{opacity:0}10%,75%{opacity:1}90%,100%{opacity:0}}
-@keyframes dot2{0%,10%{opacity:0}20%,75%{opacity:1}90%,100%{opacity:0}}
-@keyframes dot3{0%,20%{opacity:0}30%,75%{opacity:1}90%,100%{opacity:0}}
+@keyframes dot1{0%{opacity:0}11%,72.5%{opacity:1}89%,100%{opacity:0}}
+@keyframes dot2{0%,11%{opacity:0}22%,72.5%{opacity:1}89%,100%{opacity:0}}
+@keyframes dot3{0%,22%{opacity:0}33%,72.5%{opacity:1}89%,100%{opacity:0}}
 .row .ct{display:inline-block;max-width:100%}
 
 /* ═══ Strip menu button + homepage lightbox ═══ */
@@ -3159,56 +3147,38 @@ window.bureauAuth = {
 onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.bureauAuthKnown = true; window.dispatchEvent(new CustomEvent("bureau:auth", { detail: { user } })); });
 </script>
 <script>
-/* phone/tablet: a drawn scroll bar (page-colour track, off-black thumb) on every page. iPhones ignore scrollbar styling. */
+/* phone/tablet search page: a drawn scroll bar (page-colour track, off-black thumb) for the categories/tags pane */
 (function(){
+  var f=document.querySelector('.fields'); if(!f) return;
   var tr=document.createElement('div'); tr.className='pb-track'; tr.setAttribute('aria-hidden','true');
   var th=document.createElement('div'); th.className='pb-thumb'; tr.appendChild(th); document.body.appendChild(tr);
-  var drag=null, raf=0, f=null;
-  /* what is scrolling right now: the account page, the search page's pane, or the whole window */
-  function scroller(){
-    var ac=document.getElementById('acct');
-    if(ac&&ac.classList.contains('on')) return ac;
-    if(document.body.classList.contains('is-search')) return document.querySelector('.fields');
-    return document.scrollingElement||document.documentElement;
-  }
-  /* true when a lightbox or menu is lying over the page, so the thumb must not draw on top of it */
-  function covered(){
-    var els=document.elementsFromPoint(window.innerWidth-12,Math.round(window.innerHeight*.6));
-    var el=els.filter(function(e){ return e!==tr&&e!==th })[0];
-    for(;el&&el!==document.body&&el!==f;el=el.parentElement){ if(getComputedStyle(el).position==='fixed') return true }
-    return false;
-  }
+  var drag=null, raf=0;
+  function on(){ return document.body.classList.contains('is-search')&&window.innerWidth<=1000&&f.clientHeight>0&&f.scrollHeight>f.clientHeight+1 }
   function upd(){
-    raf=0; f=scroller();
-    var page=f===(document.scrollingElement||document.documentElement);
-    var ch=f?(page?window.innerHeight:f.clientHeight):0, sh=f?f.scrollHeight:0, max=sh-ch;
-    if(window.innerWidth>1000||ch<=0||max<=1||(page&&getComputedStyle(document.body).overflowY==='hidden')||covered()){ tr.style.display='none'; return }
-    var top, bottom;
-    if(page){ var hd=document.querySelector('.head'); top=Math.max(0,hd?hd.getBoundingClientRect().bottom:0); bottom=window.innerHeight }
-    else { var r=f.getBoundingClientRect(); top=Math.max(0,r.top); bottom=Math.min(window.innerHeight,r.bottom) }
-    var H=bottom-top; if(H<=0){ tr.style.display='none'; return }
-    var B=4, h=Math.max(44,Math.round((H-2*B)*ch/sh)), t=B+Math.round(Math.min(1,Math.max(0,f.scrollTop/max))*(H-2*B-h));   /* 4px kept clear at the top and bottom of the track */
-    tr.style.zIndex=f.id==='acct'?String((+getComputedStyle(f).zIndex||0)+1):''; tr.style.display='block'; tr.style.top=top+'px'; tr.style.height=H+'px'; th.style.height=h+'px'; th.style.top=t+'px';
+    raf=0;
+    if(!on()){ tr.style.display='none'; return }
+    var r=f.getBoundingClientRect(), ch=f.clientHeight, sh=f.scrollHeight, max=sh-ch;
+    var top=Math.max(0,r.top), H=Math.min(window.innerHeight,r.bottom)-top;
+    if(H<=0){ tr.style.display='none'; return }
+    var B=4, h=Math.max(44,Math.round((H-2*B)*ch/sh)), t=B+(max?Math.round(f.scrollTop/max*(H-2*B-h)):0);   /* 4px kept clear at the top and bottom of the track */
+    tr.style.display='block'; tr.style.top=top+'px'; tr.style.height=H+'px'; th.style.height=h+'px'; th.style.top=t+'px';
   }
   function q(){ if(!raf) raf=requestAnimationFrame(upd) }
-  function later(){ q(); setTimeout(q,60); setTimeout(q,400) }
-  document.addEventListener('scroll',q,{passive:true,capture:true});
-  ['resize','orientationchange'].forEach(function(n){ window.addEventListener(n,q) });
-  window.addEventListener('hashchange',later); document.addEventListener('click',later,true); document.addEventListener('transitionend',q,true);
+  f.addEventListener('scroll',q,{passive:true});
+  window.addEventListener('resize',q); window.addEventListener('orientationchange',q); window.addEventListener('hashchange',function(){ setTimeout(q,50) });
   if(window.visualViewport) window.visualViewport.addEventListener('resize',q);
-  if(window.ResizeObserver) new ResizeObserver(q).observe(document.body);
-  new MutationObserver(function(ms){
-    if(ms.some(function(m){ return m.target!==tr&&m.target!==th&&!(m.target.id!=='loader'&&m.target.closest&&m.target.closest('#loader')) })) q();
-  }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']});
-  th.addEventListener('pointerdown',function(e){ if(!f) return; drag={y:e.clientY,s:f.scrollTop}; try{ th.setPointerCapture(e.pointerId) }catch(x){} e.preventDefault() });
+  var sr=document.querySelector('.search')||f;
+  if(window.ResizeObserver){ var ro=new ResizeObserver(q); ro.observe(f); ro.observe(sr); var rl=document.querySelector('.rail'); if(rl) ro.observe(rl); [].forEach.call(f.children,function(c){ ro.observe(c) }) }
+  new MutationObserver(q).observe(sr,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']});
+  new MutationObserver(q).observe(document.body,{attributes:true,attributeFilter:['class']});
+  th.addEventListener('pointerdown',function(e){ drag={y:e.clientY,s:f.scrollTop}; try{ th.setPointerCapture(e.pointerId) }catch(x){} e.preventDefault() });
   th.addEventListener('pointermove',function(e){
-    if(!drag) return; var page=f===(document.scrollingElement||document.documentElement);
-    var max=f.scrollHeight-(page?window.innerHeight:f.clientHeight);
-    f.scrollTop=drag.s+(e.clientY-drag.y)*max/Math.max(1,tr.offsetHeight-8-th.offsetHeight);
+    if(!drag) return; var H=tr.offsetHeight, h=th.offsetHeight, max=f.scrollHeight-f.clientHeight;
+    f.scrollTop=drag.s+(e.clientY-drag.y)*max/Math.max(1,H-8-h);
   });
   function end(){ drag=null }
   th.addEventListener('pointerup',end); th.addEventListener('pointercancel',end);
-  later();
+  q();
 })();
 </script>
 </body>
