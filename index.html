@@ -2271,7 +2271,7 @@ function textRect(c){   /* where the words inside a text field actually are (wha
   }catch(e){ return null }
 }
 function floatStep(t){
-  var el=$('lbStar'), st=document.querySelector('.lb-stage'), sr=st.getBoundingClientRect(), sz=el.offsetWidth, rad=sz/2;
+  var el=$('lbStar'), st=document.querySelector('.lb-stage'), sr=st.getBoundingClientRect(), sz=el.offsetWidth, rad=sz/2, hr=rad*.93;   /* hr: the circle that rebounds off things, pulled in to just about the arm tips */
   var wide=innerWidth>1000, area=document.querySelector('.lb-body').getBoundingClientRect();   /* PC and phone: the whole space between the top and footer lines, edge to edge */
   var sx=sr.left+sr.width/2, sy=sr.top+sr.height/2;
   var rb=rad*.94;   /* the arm tips are a little inside the box, so the star can touch the lines at the edges of the space */
@@ -2303,7 +2303,7 @@ function floatStep(t){
       });
       /* stacked fields behave as one object where the star could not fit between them anyway: any gap between two of the form's boxes that is
          narrower than the star (plus a little margin) is filled in, so it can never get wedged in a slot between two fields */
-      var fb=obs.slice(fi), lim=2*(rad+o[1]*.06125)+14, br=[];
+      var fb=obs.slice(fi), lim=2*(hr+o[1]*.030625)+14, br=[];
       for(var ia=0;ia<fb.length;ia++) for(var ib=ia+1;ib<fb.length;ib++){
         var A=fb[ia], B=fb[ib], ox0=Math.max(A.l,B.l), ox1=Math.min(A.r,B.r), oy0=Math.max(A.t,B.t), oy1=Math.min(A.b,B.b);
         if(ox1>ox0){ var gv=Math.max(A.t,B.t)-Math.min(A.b,B.b); if(gv>0&&gv<lim) br.push({l:ox0,r:ox1,t:Math.min(A.b,B.b),b:Math.max(A.t,B.t),p:o[1]}) }
@@ -2319,7 +2319,7 @@ function floatStep(t){
     [].forEach.call(document.querySelectorAll('#home .lb-menu .lb-name'),function(n){ var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:wide?22:16}) });
     [].forEach.call(document.querySelectorAll('#home .lb-menu .lb-meta'),function(n){ if(parseFloat(getComputedStyle(n).opacity)<.05) return; var q=n.getBoundingClientRect(); if(q.width>0) obs.push({l:q.left,r:q.right,t:q.top,b:q.bottom,p:wide?22:16}) });
   }
-  obs.forEach(function(o){ o.p*=.06125 });   /* the gap it keeps from things it rebounds off: half of what it was */
+  obs.forEach(function(o){ o.p*=.030625 });   /* the extra gap it keeps from things it rebounds off */
   /* if words appear over the star, which side to leave by: the nearest side that is still inside the space (so it can never be pinned against an edge behind the words) */
   function exitSide(o,ax,ay,need){
     var c=[[-1,0,ax-(o.l-need),o.l-need>=sx+x0],[1,0,(o.r+need)-ax,o.r+need<=sx+x1],[0,-1,ay-(o.t-need),o.t-need>=sy+y0],[0,1,(o.b+need)-ay,o.b+need<=sy+y1]], best=null;
@@ -2328,7 +2328,7 @@ function floatStep(t){
     return best;
   }
   var dt=Math.min((t-(fp.last||t))/1000,.05); fp.last=t;
-  function clearOf(px,py){ var X=sx+px, Y=sy+py; for(var i=0;i<obs.length;i++){ var o=obs[i]; if(X>o.l-rad-o.p&&X<o.r+rad+o.p&&Y>o.t-rad-o.p&&Y<o.b+rad+o.p) return false } return true }
+  function clearOf(px,py){ var X=sx+px, Y=sy+py; for(var i=0;i<obs.length;i++){ var o=obs[i]; if(X>o.l-hr-o.p&&X<o.r+hr+o.p&&Y>o.t-hr-o.p&&Y<o.b+hr+o.p) return false } return true }
   /* resting drift: it floats at a steady, slow pace along a gently wandering heading (no fixed direction), covers the whole empty space,
      and when it touches an edge of the space or one of the things on the page it rebounds and carries on until it meets the next one */
   if(!fp.init){ fp.init=true; fp.h=Math.random()*6.2832; fp.hv=0 }
@@ -2363,7 +2363,7 @@ function floatStep(t){
   }
   /* words or a form appearing over the star: it is carried, steadily and slowly, to the nearest empty space and only then drifts on again */
   var EVAC=45, evacuating=false, ax0=sx+fp.x, ay0=sy+fp.y;
-  function gapOf(o,x,y){ var qx=Math.max(o.l,Math.min(o.r,x)), qy=Math.max(o.t,Math.min(o.b,y)); return Math.hypot(x-qx,y-qy)-(rad+o.p) }
+  function gapOf(o,x,y){ var qx=Math.max(o.l,Math.min(o.r,x)), qy=Math.max(o.t,Math.min(o.b,y)); return Math.hypot(x-qx,y-qy)-(hr+o.p) }
   var worst=obs.reduce(function(m,o){ return Math.min(m,gapOf(o,ax0,ay0)) },1e9);
   var wedged=false, wn=[];   /* touching two things on opposite sides at once (a slot just too narrow for it): treat it as trapped and carry it out */
   obs.forEach(function(o){ if(gapOf(o,ax0,ay0)<0){ var qx=Math.max(o.l,Math.min(o.r,ax0)), qy=Math.max(o.t,Math.min(o.b,ay0)), wd=Math.hypot(ax0-qx,ay0-qy); if(wd>0) wn.push([(ax0-qx)/wd,(ay0-qy)/wd]) } });
@@ -2373,7 +2373,7 @@ function floatStep(t){
     var isFree=function(x,y){ return x>=X0-.5&&x<=X1+.5&&y>=Y0-.5&&y<=Y1+.5&&obs.every(function(o){ return gapOf(o,x,y)>=1 }) };
     if(!fp.evac||!isFree(fp.evac.x,fp.evac.y)){
       var best=null, bd=1e9, tryPt=function(x,y){ x=Math.max(X0,Math.min(X1,x)); y=Math.max(Y0,Math.min(Y1,y)); var d=Math.hypot(x-ax0,y-ay0); if(d<bd&&isFree(x,y)){ bd=d; best={x:x,y:y} } };
-      obs.forEach(function(o){ var nd=rad+o.p+2; tryPt(o.l-nd,ay0); tryPt(o.r+nd,ay0); tryPt(ax0,o.t-nd); tryPt(ax0,o.b+nd) });
+      obs.forEach(function(o){ var nd=hr+o.p+2; tryPt(o.l-nd,ay0); tryPt(o.r+nd,ay0); tryPt(ax0,o.t-nd); tryPt(ax0,o.b+nd) });
       if(!best) for(var gx=X0;gx<=X1;gx+=16) for(var gy=Y0;gy<=Y1;gy+=16) tryPt(gx,gy);
       fp.evac=best;
     }
@@ -2393,7 +2393,7 @@ function floatStep(t){
   /* things on the page: it never goes over them, it rebounds off them */
   if(!evacuating) obs.forEach(function(o){
     var ax=sx+fp.x, ay=sy+fp.y, qx=Math.max(o.l,Math.min(o.r,ax)), qy=Math.max(o.t,Math.min(o.b,ay));
-    var gx=ax-qx, gy=ay-qy, gd=Math.sqrt(gx*gx+gy*gy), need=rad+o.p;
+    var gx=ax-qx, gy=ay-qy, gd=Math.sqrt(gx*gx+gy*gy), need=hr+o.p;
     if(gd===0){   /* centre is inside the box: slide out through the nearest side */
       var nr=exitSide(o,ax,ay,need), stp=Math.min(nr[2],Math.max(1,45*dt)); fp.x+=nr[0]*stp; fp.y+=nr[1]*stp; fp.vx=nr[0]*REST; fp.vy=nr[1]*REST; fp.h=Math.atan2(nr[1],nr[0]);   /* water carries it clear of words that appear over it, gently */
     } else if(gd<need){
