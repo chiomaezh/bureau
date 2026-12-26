@@ -343,6 +343,7 @@ body:has(#loader.on) .pb-track{visibility:hidden}   /* no scroll thumb while the
 .pj-in::placeholder{color:#211D1D;opacity:.4}
 .pj-go,.pj-done{background:#211D1D;color:#FAFBE3;font-weight:400;font-size:13px;line-height:1.2;text-transform:lowercase;border-radius:8px;padding:8px 14px}   /* snug round-cornered pill, like the see results button */
 .pj-done{display:block;margin:0 auto}
+.pj-confirm{display:flex;justify-content:center;gap:14px}.pj-confirm .pj-done{margin:0;min-width:92px}.pj-done.pj-del{background:#CB9593;color:#211D1D}
 .drag-pill{position:fixed;top:-300px;left:-300px;z-index:-1;font-family:var(--font-body);font-weight:500;font-size:13px;letter-spacing:.2px;color:#211D1D;background:#B7B8A8;border-radius:5px;padding:5px 10px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}   /* the pill that follows the cursor while a lead is dragged */
 .pj-list{display:flex;flex-direction:column;margin:0 -8px 14px;max-height:46vh;overflow:auto}
 .pj-row{display:flex;align-items:center;gap:14px;width:calc(100% - 0px);text-align:left;padding:10px 8px;border-radius:10px;color:#211D1D}
@@ -1947,11 +1948,7 @@ document.addEventListener('click',function(e){
   else if(a==='rename'){ openProjLb(null,libProj) }
   else if(a==='cancel'){ libEdit=null; refreshBar() }
   else if(a==='export'){ libExport(libProj) }
-  else if(a==='delproj'){ libOpts=false;
-    var snap=projRemove(libProj); if(!snap) return;
-    undoStack.push({undo:function(){projRestore(snap)},redo:function(){projRemove(snap.proj.id)},msg:'project restored',gone:'project deleted'});redoStack=[];
-    renderSaved();toast('project deleted — tap to ','undo',doUndo,true);
-  }
+  else if(a==='delproj'){ libOpts=false; refreshBar(); openProjDel(libProj) }
 });
 var lockT=null, lockTip_el=null;
 function lockTip(b){   /* non-members: tapping the locked row dims it and shows a 'member feature' pill (the mouse cursor shows its own on hover) */
@@ -2051,6 +2048,19 @@ function openProjLb(id,ren){   /* id: a lead (add it to projects), or null (just
   pjEl.innerHTML='<div class="pj-card" role="dialog" aria-modal="true" aria-label="'+(ren?'Rename project':id==null?'Create a project':'Add to project')+'"></div>';
   document.body.appendChild(pjEl); pjDraw();
 }
+/* "confirm delete" box, in the same style as the create-a-project one */
+function openProjDel(pid){
+  if(!projById(pid)) return; closePop(); pjClose(true);
+  pjSt={del:pid,view:'del'}; pjDirty=false;
+  pjEl=document.createElement('div'); pjEl.className='pj-lb';
+  pjEl.innerHTML='<div class="pj-card" role="dialog" aria-modal="true" aria-label="Confirm delete"><h2 class="pj-t">confirm delete</h2><div class="pj-confirm"><button type="button" class="pj-done" data-pj-close>cancel</button><button type="button" class="pj-done pj-del" data-pj-del>delete</button></div></div>';
+  document.body.appendChild(pjEl);
+}
+function projDelete(pid){
+  var snap=projRemove(pid); if(!snap) return;
+  undoStack.push({undo:function(){projRestore(snap)},redo:function(){projRemove(snap.proj.id)},msg:'project restored',gone:'project deleted'});redoStack=[];
+  renderSaved();toast('project deleted — tap to ','undo',doUndo,true);
+}
 function pjClose(silent){
   if(!pjEl) return; pjEl.remove(); pjEl=null; pjSt=null;
   var d=pjDirty; pjDirty=false; if(d&&!silent) renderSaved();
@@ -2060,6 +2070,7 @@ document.addEventListener('mousedown',function(e){ if(pjEl&&e.target===pjEl) pjC
 document.addEventListener('click',function(e){
   if(!pjEl||!e.target.closest) return;
   if(e.target.closest('[data-pj-close]')){ pjClose(); return }
+  if(e.target.closest('[data-pj-del]')){ var dp=pjSt.del; pjClose(true); projDelete(dp); return }
   var pk=e.target.closest('[data-pj-pick]');
   if(pk){ projToggle(pk.getAttribute('data-pj-pick'),pjSt.id); pjDirty=true; refreshBar(); pjDraw(); return }
   if(e.target.closest('[data-pj-new]')){ if(LIB.projects.length>=CONFIG.MAX_PROJECTS){ toast('you can have up to '+CONFIG.MAX_PROJECTS+' projects',null,null,false,4000); return } pjSt.view='name'; pjDraw() }
