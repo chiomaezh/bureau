@@ -866,7 +866,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 #matBox{max-width:440px;--lb-fg:var(--text);--lb-line:rgba(33,29,29,.35);--err:#2E000D}
 #matBox{color:var(--lb-fg)}
 #matBox [hidden]{display:none}
-#matBox .mat-go{background:#211D1D;color:#FAFBE3!important;-webkit-text-fill-color:#FAFBE3;font-family:var(--font-body);font-weight:400;font-size:13px;line-height:1.2;text-transform:lowercase;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+#matBox .mat-go{background:#2E000D;color:#FAFBE3!important;-webkit-text-fill-color:#FAFBE3;font-family:var(--font-body);font-weight:400;font-size:13px;line-height:1.2;text-transform:lowercase;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
 #matBox .ac-ta{min-height:92px}
 #matBox .ac-row{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline}
 #matBox .ac-note{margin:0 14px 0 0}
@@ -2845,7 +2845,8 @@ function showHome(on){
   var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
   function monthName(m){ return MONTHS[+String(m).slice(5,7)-1]||'' }
   var matBox=$('matBox'), matRun=0;
-  var MAT_ABOUT='<p class="ac-h">Brief is our monthly advisory service for members. Tell us your goals, your stage and what\u2019s coming up, and we\u2019ll pick five leads for you by hand, each with a note on why. You\u2019ll have them within 14 days.</p>';
+  var MAT_ABOUT='<p class="ac-h">Brief is a monthly members-only advisory service. You tell us a bit about your objectives and we pick five leads for you by hand from the directory, each with notes on why they\u2019re the best connections for you.</p>';
+  var MAT_WAIT=MAT_ABOUT+'<button type="button" class="mat-go" style="visibility:hidden" aria-hidden="true" tabindex="-1">submit your brief</button>';
   function matPaint(html){ matBox.innerHTML=html }
   function matToken(){ var s=window.bureauAuth; return s&&s.token?s.token():Promise.reject(new Error('please log in')) }
   function matFail(e){
@@ -2853,7 +2854,7 @@ function showHome(on){
     else matPaint('<p class="ac-h">We couldn\u2019t load your brief.</p><p class="mat-small">Please try again in a moment.</p>');
   }
   function matLoad(){
-    var run=++matRun; matPaint('<p class="mat-small">loading\u2026</p>');
+    var run=++matRun; matPaint(MAT_WAIT);
     matToken().then(function(t){ return api('matches',{token:t}) }).then(function(j){ if(run===matRun) matShow(j) },function(e){ if(run===matRun) matFail(e) });
   }
   function matField(id,label,max,ph){ return '<label class="ac-f"><span class="ac-l">'+label+'</span><textarea class="ac-ta" id="'+id+'" maxlength="'+max+'" placeholder="'+ph+'"></textarea></label>' }
@@ -2898,7 +2899,7 @@ function showHome(on){
   /* the Matches page (route #/matches) */
   function matOpen(){
     if(window.bureauUser){ try{ sessionStorage.removeItem('bureau.toMatches') }catch(e){} matLoad(); return }
-    if(!window.bureauAuthKnown){ matPaint('<p class="mat-small">loading\u2026</p>'); return }
+    if(!window.bureauAuthKnown){ matPaint(MAT_WAIT); return }
     try{ sessionStorage.setItem('bureau.toMatches','1') }catch(e){}
     matRun++; matPaint(MAT_ABOUT+'<p class="mat-small"><a href="#/" style="color:inherit">Log in</a> to see your brief.</p>');
   }
