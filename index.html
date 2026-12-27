@@ -506,7 +506,7 @@ body:has(#loader.on) .pb-track{visibility:hidden}   /* no scroll thumb while the
   #chosen{margin-top:-7px}   /* chips sit at exactly the same height as on the results page */
   #chosen,.r-top .chosen{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:8px;max-width:none}
   .r-top{flex-direction:column;flex-wrap:nowrap;gap:30px}   /* space under 'XX results': 40px -> 30px (25% less) */
-  #resultsBox,#savedBox{padding-top:16.8px}   /* 30% less again above 'refine search'; saved page matches */
+  #resultsBox,#savedBox,#matPage{padding-top:16.8px}   /* 30% less again above 'refine search'; saved page matches */
   .r-title{margin-top:40px}   /* phone: selected filters sit side by side to save height */
   .counter-n{font-size:77px}
   .prof{grid-template-columns:minmax(0,1fr)}
@@ -796,14 +796,14 @@ html.acct-open #home .lb-star{visibility:hidden}
 @media(min-width:1001px){
   #acct .lb-menu{margin-top:32px}   /* PC: the menu sits under the logo, top left, instead of the bottom (gap halved from 64px) */
   #acct .lb-stage{position:static}   /* so the account details centre on the whole page, not just the middle column */
-  #acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sub"],#acct .ac-panel[data-panel="news"],#acct .ac-panel[data-panel="mat"],#acct .ac-panel[data-panel="sup"]{position:absolute;left:50%;top:var(--ac-top,160px);transform:translateX(-50%);padding:2px}   /* the account details sit together in the middle of the page */
+  #acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sub"],#acct .ac-panel[data-panel="news"],#acct .ac-panel[data-panel="sup"]{position:absolute;left:50%;top:var(--ac-top,160px);transform:translateX(-50%);padding:2px}   /* the account details sit together in the middle of the page */
   #acct{overflow-y:auto;scrollbar-width:none}   /* PC: the whole page scrolls when the content is taller than the window */
   #acct::-webkit-scrollbar{display:none}
   #acct .lb-body{flex:none;min-height:calc(100% - 37px)}
   #acct .lb-foot{position:absolute;left:0;bottom:12px;bottom:calc(100lvh - 100svh + 12px);border-top:0;padding:0 var(--gutter) 28px;align-items:flex-start}   /* PC: no line, just the footer text bottom left of the window, out of the layout flow so the taller Your details / Support pages cannot push it down (the 12px matches the overlay's own overshoot) */
 }
 @media(max-width:1000px){#acct .ac-panel[data-panel="sub"]{position:relative}}
-@media(max-width:1000px){#acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sub"],#acct .ac-panel[data-panel="news"],#acct .ac-panel[data-panel="mat"],#acct .ac-panel[data-panel="sup"]{margin-left:auto;margin-right:auto}}
+@media(max-width:1000px){#acct .ac-panel[data-panel="acc"],#acct .ac-panel[data-panel="sub"],#acct .ac-panel[data-panel="news"],#acct .ac-panel[data-panel="sup"]{margin-left:auto;margin-right:auto}}
 #acForm{position:relative}
 #acForm{display:flex;flex-direction:column}
 #acForm .ac-row{order:-1;display:flex;justify-content:flex-end;margin:0 0 23px}   /* details: save at the top right, with the same space under it that used to sit above it */
@@ -863,8 +863,10 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 @media(max-width:1000px){#acSave,#spSend,#wall .wall-form .lb-submit{font-size:13px}}   /* phone: the save button (also reads saving… / saved), the send button (sending… / sent) and the search-limit lightbox's sign up button 13px, was 12px */
 .sub-wrap{position:relative}
 /* matches: the monthly brief and the five picks */
-#acct .ac-panel[data-panel="mat"]{max-width:440px}
+#matBox{max-width:440px;--lb-fg:var(--text);--lb-line:rgba(33,29,29,.35);--err:#2E000D}
 #matBox{color:var(--lb-fg)}
+#matBox [hidden]{display:none}
+#matBox .mat-go{background:#211D1D;color:#FAFBE3!important;-webkit-text-fill-color:#FAFBE3;font-family:var(--font-body);font-weight:400;font-size:13px;line-height:1.2;text-transform:lowercase;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
 #matBox .ac-ta{min-height:92px}
 #matBox .ac-row{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline}
 #matBox .ac-note{margin:0 14px 0 0}
@@ -969,6 +971,9 @@ gaView(); window.addEventListener('hashchange',gaView);
 
   <!-- SAVED -->
   <section class="view" id="v-saved" aria-label="Library"><div class="wide" id="savedBox"></div></section>
+
+  <!-- MATCHES -->
+  <section class="view" id="v-matches" aria-label="Matches"><div class="wide" id="matPage"><div><a class="back" href="#/directory">← Back</a><h1 class="r-title sv-title"><span>Matches</span></h1></div><div id="matBox"></div></div></section>
 </main>
 
 <!-- ═══ Homepage lightbox (route #/): the +bureau front door. Opens over whichever page the visitor was on; × returns there ═══ -->
@@ -1034,7 +1039,6 @@ gaView(); window.addEventListener('hashchange',gaView);
           <div class="ac-row"><button type="submit" class="lb-go lb-submit" id="acSave" style="margin-top:0">save</button><span class="ac-note" id="acNote" role="status"></span></div>
         </form>
       </section>
-      <section class="ac-panel" data-panel="mat" aria-label="Matches"><div id="matBox"></div></section>
       <section class="ac-panel" data-panel="news" aria-label="Newsletter">
         <div class="nl-ad">
           <h2 class="nl-name">Off Paper<sup class="nl-tm">™</sup></h2>
@@ -1877,7 +1881,7 @@ document.addEventListener('keydown',function(e){
 })();
 var navCount=0;
 window.addEventListener('hashchange',function(){navCount++;hideUndo();undoStack=[];redoStack=[]});
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#savedBox .back');if(!b)return;if(navCount>0){e.preventDefault();history.back()}});   /* library back button returns to wherever the user was; falls back to the search page if the library was opened directly */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#savedBox .back, #matPage .back');if(!b)return;if(navCount>0){e.preventDefault();history.back()}});   /* library back button returns to wherever the user was; falls back to the search page if the library was opened directly */
 /* ── Library page: projects, notes, sorting, export ── */
 var popEl=null,popKind=null,popId=null,popDirty=false,popEdit=false;
 function canNote(){ return isMember()||!!(LIBUID&&LIBLOADED) }   /* private notes: any logged-in account */
@@ -2820,30 +2824,32 @@ function showHome(on){
     if(!on){ clearTimeout(waiting); return }
     clockTick(); clockT=setInterval(clockTick,1000); panel('acc'); [0,100,400,1000,2500].forEach(function(t){ setTimeout(alignTop,t) });
     $('acNote').textContent=''; $('spNote').textContent='';
-    if(window.bureauUser){ load(); if(toMatches()){ panel('mat'); matLoad() } return }
+    if(window.bureauUser){ load(); if(toMatches()) location.hash='#/matches'; return }
     /* not known yet (page just loaded, or the sign-in is finishing): wait briefly, otherwise back to the homepage */
     clearTimeout(waiting); waiting=setTimeout(function(){ if(!window.bureauUser&&ac.classList.contains('on')) location.hash='#/' },3500);
   };
   window.addEventListener('bureau:auth',function(e){
     if(!ac.classList.contains('on')) return;
-    if(window.bureauUser){ clearTimeout(waiting); load(); if(toMatches()){ panel('mat'); matLoad() } } else if(window.bureauAuthKnown) location.hash='#/';
+    if(window.bureauUser){ clearTimeout(waiting); load(); if(toMatches()) location.hash='#/matches'; } else if(window.bureauAuthKnown) location.hash='#/';
   });
   function alignTop(){ var m=$('acctMenu'); if(!m||!ac.classList.contains('on')) return; var r=m.getBoundingClientRect(), pn=ac.querySelector('.ac-panel.on'), op=pn&&pn.offsetParent, ot=op?op.getBoundingClientRect().top:0; if(r.height) ac.style.setProperty('--ac-top',Math.round(r.top-ot)+'px'); var bd=ac.querySelector('.lb-body'); if(bd&&pn&&window.innerWidth>1000){ bd.style.minHeight=''; var need=Math.round(r.top-ot)+pn.offsetHeight+40; if(need>bd.offsetHeight) bd.style.minHeight=need+'px' } else if(bd) bd.style.minHeight='' }
   window.addEventListener('resize',alignTop); window.addEventListener('hashchange',function(){ setTimeout(alignTop,0) }); setTimeout(alignTop,50); setTimeout(alignTop,600); window.addEventListener('load',alignTop); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(alignTop); if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',alignTop); if(window.ResizeObserver){ var ro2=new ResizeObserver(function(){ alignTop() }); ro2.observe($('acctMenu')); var lg=ac.querySelector('.lb-logo'); if(lg) ro2.observe(lg) } if(window.ResizeObserver){ var ro=new ResizeObserver(function(){ alignTop() }); [].forEach.call(ac.querySelectorAll('.ac-panel'),function(x){ ro.observe(x) }) }
   $('acctMenu').addEventListener('click',function(e){
     var b=e.target.closest('.lb-item'); if(!b) return; var p=b.getAttribute('data-p');
     if(p==='lib'){ location.hash='#/library'; return }
+    if(p==='mat'){ location.hash='#/matches'; return }
     if(p==='out'){ var s=window.bureauAuth; if(s) s.logOut().then(function(){ location.hash='#/' },function(){}); else location.hash='#/'; return }
-    panel(p); if(p==='mat') matLoad();
+    panel(p);
   });
   /* matches tab: the server decides who is a member, whether this month's form is open, and which picks to show */
   var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
   function monthName(m){ return MONTHS[+String(m).slice(5,7)-1]||'' }
   var matBox=$('matBox'), matRun=0;
-  function matPaint(html){ matBox.innerHTML=html; alignTop() }
+  var MAT_ABOUT='<p class="ac-h">Matches is our monthly advisory service for members. Tell us your goals, your stage and what\u2019s coming up, and we\u2019ll pick five leads for you by hand, each with a note on why. You\u2019ll have them within 14 days.</p>';
+  function matPaint(html){ matBox.innerHTML=html }
   function matToken(){ var s=window.bureauAuth; return s&&s.token?s.token():Promise.reject(new Error('please log in')) }
   function matFail(e){
-    if(e&&e.message==='members only') matPaint('<p class="ac-h">Personalised monthly recommendations, picked by hand for where you are now.</p><p class="mat-small">Matches is part of membership.</p>');
+    if(e&&e.message==='members only') matPaint(MAT_ABOUT+'<p class="mat-small">Matches is part of membership.</p>');
     else matPaint('<p class="ac-h">We couldn\u2019t load your matches.</p><p class="mat-small">Please try again in a moment.</p>');
   }
   function matLoad(){
@@ -2854,7 +2860,8 @@ function showHome(on){
   function matShow(j){
     var next=MONTHS[+j.month.slice(5,7)%12], h='';
     if(!j.request){
-      h+='<form id="matForm" autocomplete="off" novalidate><p class="ac-h">Tell us where you are and what\u2019s coming up. We\u2019ll pick five matches for you by hand, within 14 days.</p>'
+      h+='<div id="matIntro">'+MAT_ABOUT+'<button type="button" class="mat-go" id="matStart">submit a request</button></div>'
+        +'<form id="matForm" autocomplete="off" novalidate hidden>'
         +'<label class="ac-f"><span class="ac-l">Business stage</span><select class="ac-sel" id="matStage"><option value="">select a stage</option><option>Idea or pre-launch</option><option>Launched in the last year</option><option>Growing</option><option>Established</option></select></label>'
         +matField('matGoals','Your goals',1500,'what are you working towards?')
         +matField('matProjects','Upcoming projects',1500,'launches, campaigns, events')
@@ -2874,16 +2881,29 @@ function showHome(on){
     }).join('')+'</div>';
     matPaint(h);
   }
+  matBox.addEventListener('click',function(e){
+    if(!e.target.closest('#matStart')) return;
+    $('matIntro').hidden=true; $('matForm').hidden=false;
+  });
   matBox.addEventListener('submit',function(e){
     e.preventDefault(); var b=$('matSend'), n=$('matNote'); if(b.classList.contains('busy')) return;
     var data={stage:$('matStage').value,goals:$('matGoals').value.trim(),projects:$('matProjects').value.trim(),deadlines:$('matDeadlines').value.trim(),notes:$('matNotes').value.trim()};
     n.classList.add('err');
     if(!data.goals){ n.textContent='Tell us your goals first.'; return }
     n.textContent=''; b.classList.add('busy'); b.textContent='sending\u2026';
-    matToken().then(function(t){ data.token=t; return api('brief',data) }).then(function(j){ matShow(j); stage.scrollTop=0; ac.scrollTop=0 },function(){
+    matToken().then(function(t){ data.token=t; return api('brief',data) }).then(function(j){ matShow(j); window.scrollTo(0,0) },function(){
       b.classList.remove('busy'); b.textContent='send \u2192'; n.textContent='Could not send. Please try again.';
     });
   });
+  /* the Matches page (route #/matches) */
+  function matOpen(){
+    if(window.bureauUser){ try{ sessionStorage.removeItem('bureau.toMatches') }catch(e){} matLoad(); return }
+    if(!window.bureauAuthKnown){ matPaint('<p class="mat-small">loading\u2026</p>'); return }
+    try{ sessionStorage.setItem('bureau.toMatches','1') }catch(e){}
+    matRun++; matPaint(MAT_ABOUT+'<p class="mat-small"><a href="#/" style="color:inherit">Log in</a> to see your matches.</p>');
+  }
+  window.showMatches=matOpen;
+  window.addEventListener('bureau:auth',function(){ if(location.hash==='#/matches') matOpen() });
   function toMatches(){ var w=false; try{ w=sessionStorage.getItem('bureau.toMatches')==='1'; if(w&&window.bureauUser) sessionStorage.removeItem('bureau.toMatches') }catch(e){} return w }
   function acDirty(){ var L=loaded||{}, kindNew=(!$('acKindSel').hidden&&$('acKindSel').value)||''; return ($('acLast').value.trim()!==(L.lastName||''))||(ctryCode()!==(L.country||''))||!!(kindNew&&kindNew!==(L.kind||'')) }
   function updateSave(){ var b=$('acSave'); if(b) b.classList.toggle('show',acDirty()) }   /* the save button only appears once something has been changed */
@@ -2976,7 +2996,6 @@ function route(){
     showWall(true); return;
   }
   if($('wall').classList.contains('on')) showWall(false);
-  if(h==='#/matches'){ try{ sessionStorage.setItem('bureau.toMatches','1') }catch(e){} location.replace('#/account'); return }   /* the link in the matches email */
   if(h==='#/account'){   /* signed-in account page: a lightbox like the homepage */
     if(wasHome) showHome(false);
     if(underHash===null){ renderSearch(); document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')}); document.body.classList.add('is-search'); $('v-search').classList.add('on'); underHash=DIR }
@@ -3000,11 +3019,12 @@ function route(){
   else if(m=h.match(/^#\/c\/(\d+)$/)){ view='profile'; renderProfile(+m[1]); }
   else if(h==='#/saved'){ location.replace('#/library'); return }
   else if(h==='#/library'){ view='saved'; renderSaved(); }
+  else if(h==='#/matches'){ view='matches'; if(window.showMatches) window.showMatches() }
   else renderSearch();
   if(view!=='search') $('goBtn').hidden=true;
-  $('bmLink').hidden=!(view==='results'||view==='profile'||view==='saved'); updateBm();
+  $('bmLink').hidden=!(view==='results'||view==='profile'||view==='saved'||view==='matches'); updateBm();
   document.body.classList.toggle('is-search',view==='search');
-  document.body.classList.toggle('is-saved',view==='saved');
+  document.body.classList.toggle('is-saved',view==='saved'||view==='matches');
   $('v-'+view).classList.add('on');
   if(view==='search'){ var fl=document.querySelector('.fields'); if(fl) fl.scrollTop=0 }   /* the search page always opens with the categories in view */
   window.scrollTo(0,0);
