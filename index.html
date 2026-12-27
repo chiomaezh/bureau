@@ -973,7 +973,7 @@ gaView(); window.addEventListener('hashchange',gaView);
   <section class="view" id="v-saved" aria-label="Library"><div class="wide" id="savedBox"></div></section>
 
   <!-- MATCHES -->
-  <section class="view" id="v-matches" aria-label="Matches"><div class="wide" id="matPage"><div><a class="back" href="#/directory">← Back</a><h1 class="r-title sv-title"><span>Matches</span></h1></div><div id="matBox"></div></div></section>
+  <section class="view" id="v-matches" aria-label="Brief"><div class="wide" id="matPage"><div><a class="back" href="#/directory">← Back</a><h1 class="r-title sv-title"><span>Brief</span></h1></div><div id="matBox"></div></div></section>
 </main>
 
 <!-- ═══ Homepage lightbox (route #/): the +bureau front door. Opens over whichever page the visitor was on; × returns there ═══ -->
@@ -1021,7 +1021,7 @@ gaView(); window.addEventListener('hashchange',gaView);
       <ul class="lb-menu" id="acctMenu">
         <li><button type="button" class="lb-item sel" data-p="acc"><span class="lb-name">Your Details</span></button></li>
         <li><button type="button" class="lb-item" data-p="lib"><span class="lb-name">Library</span></button></li>
-        <li><button type="button" class="lb-item" data-p="mat"><span class="lb-name">Matches</span></button></li>
+        <li><button type="button" class="lb-item" data-p="mat"><span class="lb-name">Brief</span></button></li>
         <li><button type="button" class="lb-item" data-p="news"><span class="lb-name">Newsletter</span></button></li>
         <li><button type="button" class="lb-item" data-p="sub"><span class="lb-name">Subscription</span></button></li>
         <li><button type="button" class="lb-item" data-p="sup"><span class="lb-name">Support</span></button></li>
@@ -2824,20 +2824,20 @@ function showHome(on){
     if(!on){ clearTimeout(waiting); return }
     clockTick(); clockT=setInterval(clockTick,1000); panel('acc'); [0,100,400,1000,2500].forEach(function(t){ setTimeout(alignTop,t) });
     $('acNote').textContent=''; $('spNote').textContent='';
-    if(window.bureauUser){ load(); if(toMatches()) location.hash='#/matches'; return }
+    if(window.bureauUser){ load(); if(toMatches()) location.hash='#/brief'; return }
     /* not known yet (page just loaded, or the sign-in is finishing): wait briefly, otherwise back to the homepage */
     clearTimeout(waiting); waiting=setTimeout(function(){ if(!window.bureauUser&&ac.classList.contains('on')) location.hash='#/' },3500);
   };
   window.addEventListener('bureau:auth',function(e){
     if(!ac.classList.contains('on')) return;
-    if(window.bureauUser){ clearTimeout(waiting); load(); if(toMatches()) location.hash='#/matches'; } else if(window.bureauAuthKnown) location.hash='#/';
+    if(window.bureauUser){ clearTimeout(waiting); load(); if(toMatches()) location.hash='#/brief'; } else if(window.bureauAuthKnown) location.hash='#/';
   });
   function alignTop(){ var m=$('acctMenu'); if(!m||!ac.classList.contains('on')) return; var r=m.getBoundingClientRect(), pn=ac.querySelector('.ac-panel.on'), op=pn&&pn.offsetParent, ot=op?op.getBoundingClientRect().top:0; if(r.height) ac.style.setProperty('--ac-top',Math.round(r.top-ot)+'px'); var bd=ac.querySelector('.lb-body'); if(bd&&pn&&window.innerWidth>1000){ bd.style.minHeight=''; var need=Math.round(r.top-ot)+pn.offsetHeight+40; if(need>bd.offsetHeight) bd.style.minHeight=need+'px' } else if(bd) bd.style.minHeight='' }
   window.addEventListener('resize',alignTop); window.addEventListener('hashchange',function(){ setTimeout(alignTop,0) }); setTimeout(alignTop,50); setTimeout(alignTop,600); window.addEventListener('load',alignTop); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(alignTop); if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',alignTop); if(window.ResizeObserver){ var ro2=new ResizeObserver(function(){ alignTop() }); ro2.observe($('acctMenu')); var lg=ac.querySelector('.lb-logo'); if(lg) ro2.observe(lg) } if(window.ResizeObserver){ var ro=new ResizeObserver(function(){ alignTop() }); [].forEach.call(ac.querySelectorAll('.ac-panel'),function(x){ ro.observe(x) }) }
   $('acctMenu').addEventListener('click',function(e){
     var b=e.target.closest('.lb-item'); if(!b) return; var p=b.getAttribute('data-p');
     if(p==='lib'){ location.hash='#/library'; return }
-    if(p==='mat'){ location.hash='#/matches'; return }
+    if(p==='mat'){ location.hash='#/brief'; return }
     if(p==='out'){ var s=window.bureauAuth; if(s) s.logOut().then(function(){ location.hash='#/' },function(){}); else location.hash='#/'; return }
     panel(p);
   });
@@ -2845,12 +2845,12 @@ function showHome(on){
   var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
   function monthName(m){ return MONTHS[+String(m).slice(5,7)-1]||'' }
   var matBox=$('matBox'), matRun=0;
-  var MAT_ABOUT='<p class="ac-h">Matches is our monthly advisory service for members. Tell us your goals, your stage and what\u2019s coming up, and we\u2019ll pick five leads for you by hand, each with a note on why. You\u2019ll have them within 14 days.</p>';
+  var MAT_ABOUT='<p class="ac-h">Brief is our monthly advisory service for members. Tell us your goals, your stage and what\u2019s coming up, and we\u2019ll pick five leads for you by hand, each with a note on why. You\u2019ll have them within 14 days.</p>';
   function matPaint(html){ matBox.innerHTML=html }
   function matToken(){ var s=window.bureauAuth; return s&&s.token?s.token():Promise.reject(new Error('please log in')) }
   function matFail(e){
-    if(e&&e.message==='members only') matPaint(MAT_ABOUT+'<p class="mat-small">Matches is part of membership.</p>');
-    else matPaint('<p class="ac-h">We couldn\u2019t load your matches.</p><p class="mat-small">Please try again in a moment.</p>');
+    if(e&&e.message==='members only') matPaint(MAT_ABOUT+'<p class="mat-small">Brief is part of membership.</p>');
+    else matPaint('<p class="ac-h">We couldn\u2019t load your brief.</p><p class="mat-small">Please try again in a moment.</p>');
   }
   function matLoad(){
     var run=++matRun; matPaint('<p class="mat-small">loading\u2026</p>');
@@ -2860,17 +2860,17 @@ function showHome(on){
   function matShow(j){
     var next=MONTHS[+j.month.slice(5,7)%12], h='';
     if(!j.request){
-      h+='<div id="matIntro">'+MAT_ABOUT+'<button type="button" class="mat-go" id="matStart">submit a request</button></div>'
+      h+='<div id="matIntro">'+MAT_ABOUT+'<button type="button" class="mat-go" id="matStart">submit your brief</button></div>'
         +'<form id="matForm" autocomplete="off" novalidate hidden>'
         +'<label class="ac-f"><span class="ac-l">Business stage</span><select class="ac-sel" id="matStage"><option value="">select a stage</option><option>Idea or pre-launch</option><option>Launched in the last year</option><option>Growing</option><option>Established</option></select></label>'
         +matField('matGoals','Your goals',1500,'what are you working towards?')
         +matField('matProjects','Upcoming projects',1500,'launches, campaigns, events')
         +matField('matDeadlines','Deadlines',500,'any dates we should know')
         +matField('matNotes','Anything else',1500,'budget, location, what you\u2019ve tried')
-        +'<p class="mat-small">One request a month. Only the +bureau team sees your answers.</p>'
+        +'<p class="mat-small">One brief a month. Only the +bureau team sees your answers.</p>'
         +'<div class="ac-row"><button type="submit" class="lb-go lb-submit" id="matSend" style="margin-top:0">send \u2192</button><span class="ac-note" id="matNote" role="status"></span></div></form>';
     } else if(!j.request.sent){
-      h+='<p class="ac-h">Your '+monthName(j.month)+' request is in. Your matches will be here by '+esc(j.request.due)+'.</p><p class="mat-small">We\u2019ll email you when they land. The form opens again on 1 '+next+'.</p>';
+      h+='<p class="ac-h">Your '+monthName(j.month)+' brief is in. Your five picks will be here by '+esc(j.request.due)+'.</p><p class="mat-small">We\u2019ll email you when they land. The form opens again on 1 '+next+'.</p>';
     } else h+='<p class="mat-small">The form opens again on 1 '+next+'.</p>';
     if(j.sets.length) h+='<div style="margin-top:'+(j.request&&j.request.sent?0:40)+'px">'+j.sets.map(function(set){
       return '<p class="mat-month">'+monthName(set.month)+' '+esc(set.month.slice(0,4))+'</p>'+set.picks.map(function(p){
@@ -2900,10 +2900,10 @@ function showHome(on){
     if(window.bureauUser){ try{ sessionStorage.removeItem('bureau.toMatches') }catch(e){} matLoad(); return }
     if(!window.bureauAuthKnown){ matPaint('<p class="mat-small">loading\u2026</p>'); return }
     try{ sessionStorage.setItem('bureau.toMatches','1') }catch(e){}
-    matRun++; matPaint(MAT_ABOUT+'<p class="mat-small"><a href="#/" style="color:inherit">Log in</a> to see your matches.</p>');
+    matRun++; matPaint(MAT_ABOUT+'<p class="mat-small"><a href="#/" style="color:inherit">Log in</a> to see your brief.</p>');
   }
   window.showMatches=matOpen;
-  window.addEventListener('bureau:auth',function(){ if(location.hash==='#/matches') matOpen() });
+  window.addEventListener('bureau:auth',function(){ if(location.hash==='#/brief') matOpen() });
   function toMatches(){ var w=false; try{ w=sessionStorage.getItem('bureau.toMatches')==='1'; if(w&&window.bureauUser) sessionStorage.removeItem('bureau.toMatches') }catch(e){} return w }
   function acDirty(){ var L=loaded||{}, kindNew=(!$('acKindSel').hidden&&$('acKindSel').value)||''; return ($('acLast').value.trim()!==(L.lastName||''))||(ctryCode()!==(L.country||''))||!!(kindNew&&kindNew!==(L.kind||'')) }
   function updateSave(){ var b=$('acSave'); if(b) b.classList.toggle('show',acDirty()) }   /* the save button only appears once something has been changed */
@@ -3019,7 +3019,7 @@ function route(){
   else if(m=h.match(/^#\/c\/(\d+)$/)){ view='profile'; renderProfile(+m[1]); }
   else if(h==='#/saved'){ location.replace('#/library'); return }
   else if(h==='#/library'){ view='saved'; renderSaved(); }
-  else if(h==='#/matches'){ view='matches'; if(window.showMatches) window.showMatches() }
+  else if(h==='#/brief'||h==='#/matches'){ view='matches'; if(window.showMatches) window.showMatches() }
   else renderSearch();
   if(view!=='search') $('goBtn').hidden=true;
   $('bmLink').hidden=!(view==='results'||view==='profile'||view==='saved'||view==='matches'); updateBm();
