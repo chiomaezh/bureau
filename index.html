@@ -866,6 +866,8 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 #matBox{max-width:440px;--lb-fg:var(--text);--lb-line:rgba(33,29,29,.35);--err:#2E000D}
 #matBox{color:var(--lb-fg)}
 #matBox [hidden]{display:none}
+#matBox .ac-h:has(+.mat-go){margin-bottom:40px}   /* space above 'submit your brief' */
+#matBox .ac-f{margin-bottom:32px}   /* space under each field of the brief form */
 #matBox .mat-go{background:#2E000D;color:#FAFBE3!important;-webkit-text-fill-color:#FAFBE3;font-family:var(--font-body);font-weight:400;font-size:13px;line-height:1.2;text-transform:lowercase;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
 #matBox .ac-ta{min-height:92px}
 #matBox .ac-row{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline}
@@ -2859,6 +2861,7 @@ function showHome(on){
   }
   function matField(id,label,max,ph){ return '<label class="ac-f"><span class="ac-l">'+label+'</span><textarea class="ac-ta" id="'+id+'" maxlength="'+max+'" placeholder="'+ph+'"></textarea></label>' }
   function matShow(j){
+    if(!j.request&&formStep()) history.replaceState(null,'',location.href);
     var next=MONTHS[+j.month.slice(5,7)%12], h='';
     if(!j.request){
       h+='<div id="matIntro">'+MAT_ABOUT+'<button type="button" class="mat-go" id="matStart">submit your brief</button></div>'
@@ -2882,9 +2885,19 @@ function showHome(on){
     }).join('')+'</div>';
     matPaint(h);
   }
+  /* intro <-> form, so that "back" (the link, or the phone's own) returns from the form to the intro */
+  function matView(form){ if(!$('matForm')) return false; $('matIntro').hidden=form; $('matForm').hidden=!form; window.scrollTo(0,0); return true }
+  function onForm(){ var f=$('matForm'); return !!f&&!f.hidden&&location.hash==='#/brief' }
+  function formStep(){ return !!(history.state&&history.state.matForm) }
+  window.addEventListener('popstate',function(){ if(location.hash==='#/brief') matView(formStep()) });
+  document.addEventListener('click',function(e){
+    if(!(e.target.closest&&e.target.closest('#matPage .back'))||!onForm()) return;
+    e.preventDefault(); e.stopPropagation();
+    if(formStep()) history.back(); else matView(false);
+  },true);
   matBox.addEventListener('click',function(e){
     if(!e.target.closest('#matStart')) return;
-    $('matIntro').hidden=true; $('matForm').hidden=false;
+    matView(true); history.pushState({matForm:1},'',location.href);
   });
   matBox.addEventListener('submit',function(e){
     e.preventDefault(); var b=$('matSend'), n=$('matNote'); if(b.classList.contains('busy')) return;
@@ -2892,7 +2905,7 @@ function showHome(on){
     n.classList.add('err');
     if(!data.goals){ n.textContent='Tell us your goals first.'; return }
     n.textContent=''; b.classList.add('busy'); b.textContent='sending\u2026';
-    matToken().then(function(t){ data.token=t; return api('brief',data) }).then(function(j){ matShow(j); window.scrollTo(0,0) },function(){
+    matToken().then(function(t){ data.token=t; return api('brief',data) }).then(function(j){ matShow(j); window.scrollTo(0,0); if(formStep()) history.back() },function(){
       b.classList.remove('busy'); b.textContent='send \u2192'; n.textContent='Could not send. Please try again.';
     });
   });
@@ -3023,7 +3036,7 @@ function route(){
   else if(h==='#/brief'||h==='#/matches'){ view='matches'; if(window.showMatches) window.showMatches() }
   else renderSearch();
   if(view!=='search') $('goBtn').hidden=true;
-  $('bmLink').hidden=!(view==='results'||view==='profile'||view==='saved'||view==='matches'); updateBm();
+  $('bmLink').hidden=!(view==='results'||view==='profile'||view==='saved'); updateBm();
   document.body.classList.toggle('is-search',view==='search');
   document.body.classList.toggle('is-saved',view==='saved'||view==='matches');
   $('v-'+view).classList.add('on');
