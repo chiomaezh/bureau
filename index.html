@@ -835,16 +835,16 @@ html.acct-open #home .lb-star{visibility:hidden}
 .ac-ro{background:rgba(33,29,29,.07);border-color:transparent;color:rgba(33,29,29,.62);cursor:default;user-select:none}   /* greyed out: cannot be edited */
 .ac-sel:has(option[value=""]:checked){color:rgba(33,29,29,.85)}   /* prompts such as "select your country" at 85%; real choices stay full strength */
 .ac-sel::placeholder{color:rgba(33,29,29,.85);opacity:1}
-#acCtryDrop,#spDrop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;margin:0;padding:4px 0;list-style:none;max-height:176px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#FAFBE3;border:1px solid rgba(33,29,29,.4);border-radius:14px}   /* plain paper panel, ink border at 40% */
+#acCtryDrop,#spDrop,#matDrop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;margin:0;padding:4px 0;list-style:none;max-height:176px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#FAFBE3;border:1px solid rgba(33,29,29,.4);border-radius:14px}   /* plain paper panel, ink border at 40% */
 @media(pointer:coarse){#acCtryDrop{top:auto;bottom:calc(100% + 4px)}}   /* touch: above the box, clear of the keyboard */
-#acCtryDrop[hidden],#spDrop[hidden]{display:none}
-#spDrop{max-height:none;overflow:visible}   /* four options: always shown in full */
+#acCtryDrop[hidden],#spDrop[hidden],#matDrop[hidden]{display:none}
+#spDrop,#matDrop{max-height:none;overflow:visible}   /* four options: always shown in full */
 #acCtryDrop{scrollbar-width:none;-ms-overflow-style:none}   /* the long country list scrolls by touch, wheel or arrow keys, with no visible scrollbar */
 #acCtryDrop::-webkit-scrollbar{display:none}
-#acCtryDrop li,#spDrop li{padding:11px 14px;font-family:var(--font-body);font-size:16px;color:#211D1D;cursor:pointer}
-#acCtryDrop li+li,#spDrop li+li{border-top:1px solid rgba(33,29,29,.08)}
+#acCtryDrop li,#spDrop li,#matDrop li{padding:11px 14px;font-family:var(--font-body);font-size:16px;color:#211D1D;cursor:pointer}
+#acCtryDrop li+li,#spDrop li+li,#matDrop li+li{border-top:1px solid rgba(33,29,29,.08)}
 input.ac-sel{position:relative}
-#spTopic{display:none}   /* the real select keeps the value; the button below is what people see */
+#spTopic,#matStage{display:none}   /* the real select keeps the value; the button below is what people see */
 .ac-pick{text-align:left;cursor:pointer;color:var(--lb-fg)}
 .ac-pick.ph{color:rgba(33,29,29,.85)}
 input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:0;top:0;width:40px;height:100%;cursor:pointer}   /* keep the site's own chevron; the browser's arrow stays clickable but invisible */
@@ -867,11 +867,13 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 #matBox{color:var(--lb-fg)}
 #matBox [hidden]{display:none}
 #matBox .ac-h:has(+.mat-go){margin-bottom:40px}   /* space above 'submit your brief' */
+#matBox .mat-q{display:block;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.4;color:var(--text);margin:0 0 10px}
 #matBox .ac-f{margin-bottom:32px}   /* space under each field of the brief form */
 #matBox .mat-go{background:#2E000D;color:#FAFBE3!important;-webkit-text-fill-color:#FAFBE3;font-family:var(--font-body);font-weight:400;font-size:13px;line-height:1.2;text-transform:lowercase;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
 #matBox .ac-ta{min-height:92px}
 #matBox .ac-row{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline}
 #matBox .ac-note{margin:0 14px 0 0}
+#matBox .mat-go.busy{font-style:italic;cursor:default;pointer-events:none}
 .mat-small{font-family:var(--font-body);font-weight:300;font-size:14px;line-height:1.5;opacity:.62;margin:0 0 20px}
 .mat-month{font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;margin:34px 0 0;opacity:.7}
 .mat-month:first-child{margin-top:0}
@@ -2848,7 +2850,7 @@ function showHome(on){
   function monthName(m){ return MONTHS[+String(m).slice(5,7)-1]||'' }
   var matBox=$('matBox'), matRun=0;
   var MAT_ABOUT='<p class="ac-h">Brief is a monthly members-only advisory service. You tell us a bit about your objectives and we pick five leads for you by hand from the directory, each with notes on why they\u2019re the best connections for you.</p>';
-  var MAT_WAIT=MAT_ABOUT+'<button type="button" class="mat-go" style="visibility:hidden" aria-hidden="true" tabindex="-1">submit your brief</button>';
+  var MAT_WAIT=MAT_ABOUT+'<button type="button" class="mat-go" style="visibility:hidden" aria-hidden="true" tabindex="-1">request a brief</button>';
   function matPaint(html){ matBox.innerHTML=html }
   function matToken(){ var s=window.bureauAuth; return s&&s.token?s.token():Promise.reject(new Error('please log in')) }
   function matFail(e){
@@ -2859,20 +2861,41 @@ function showHome(on){
     var run=++matRun; matPaint(MAT_WAIT);
     matToken().then(function(t){ return api('matches',{token:t}) }).then(function(j){ if(run===matRun) matShow(j) },function(e){ if(run===matRun) matFail(e) });
   }
-  function matField(id,label,max,ph){ return '<label class="ac-f"><span class="ac-l">'+label+'</span><textarea class="ac-ta" id="'+id+'" maxlength="'+max+'" placeholder="'+ph+'"></textarea></label>' }
+  function matField(id,label,max,ph){ return '<label class="ac-f"><span class="mat-q">'+label+'</span><textarea class="ac-ta" id="'+id+'" maxlength="'+max+'" placeholder="'+ph+'"></textarea></label>' }
+  /* business stage: the same list as the support topic */
+  function matPicker(){
+    var sel=$('matStage'); if(!sel) return;
+    var box=sel.parentNode, btn=document.createElement('button'), ul=document.createElement('ul'), hi=-1;
+    var opts=[].filter.call(sel.options,function(o){ return o.value||o.textContent!=='select a stage' });
+    btn.type='button'; btn.className='ac-sel ac-pick ph'; btn.id='matPick'; btn.textContent='select a stage'; btn.setAttribute('aria-haspopup','listbox'); btn.setAttribute('aria-labelledby','matStageQ matPick');
+    ul.id='matDrop'; ul.hidden=true; ul.setAttribute('role','listbox'); box.style.position='relative'; box.appendChild(btn); box.appendChild(ul);
+    ul.innerHTML=opts.map(function(o){ return '<li role="option">'+esc(o.textContent)+'</li>' }).join('');
+    function mark(n){ var li=ul.children; hi=n<0?-1:(n+li.length)%li.length; [].forEach.call(li,function(x,k){ x.classList.toggle('on',k===hi) }) }
+    function open(on){ ul.hidden=!on; btn.classList.toggle('open',on); if(!on) mark(-1) }
+    function pick(k){ sel.value=opts[k].value; btn.textContent=opts[k].textContent; btn.classList.remove('ph'); open(false) }
+    btn.addEventListener('click',function(){ open(ul.hidden) });
+    btn.addEventListener('blur',function(){ open(false) });
+    btn.addEventListener('keydown',function(e){
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); if(ul.hidden) open(true); mark(hi+(e.key==='ArrowDown'?1:-1)) }
+      else if((e.key==='Enter'||e.key===' ')&&!ul.hidden&&hi>=0){ e.preventDefault(); pick(hi) }
+      else if(e.key==='Escape'&&!ul.hidden){ e.preventDefault(); e.stopPropagation(); open(false) }
+    });
+    ul.addEventListener('pointerdown',function(e){ e.preventDefault(); var li=e.target.closest('li'); if(li) pick([].indexOf.call(ul.children,li)) });
+    ul.addEventListener('mousemove',function(e){ var li=e.target.closest('li'); if(li) mark([].indexOf.call(ul.children,li)) });
+  }
   function matShow(j){
     if(!j.request&&formStep()) history.replaceState(null,'',location.href);
     var next=MONTHS[+j.month.slice(5,7)%12], h='';
     if(!j.request){
-      h+='<div id="matIntro">'+MAT_ABOUT+'<button type="button" class="mat-go" id="matStart">submit your brief</button></div>'
+      h+='<div id="matIntro">'+MAT_ABOUT+'<button type="button" class="mat-go" id="matStart">request a brief</button></div>'
         +'<form id="matForm" autocomplete="off" novalidate hidden>'
-        +'<label class="ac-f"><span class="ac-l">Business stage</span><select class="ac-sel" id="matStage"><option value="">select a stage</option><option>Idea or pre-launch</option><option>Launched in the last year</option><option>Growing</option><option>Established</option></select></label>'
-        +matField('matGoals','Your goals',1500,'what are you working towards?')
-        +matField('matProjects','Upcoming projects',1500,'launches, campaigns, events')
-        +matField('matDeadlines','Deadlines',500,'any dates we should know')
-        +matField('matNotes','Anything else',1500,'budget, location, what you\u2019ve tried')
-        +'<p class="mat-small">One brief a month. Only the +bureau team sees your answers.</p>'
-        +'<div class="ac-row"><button type="submit" class="lb-go lb-submit" id="matSend" style="margin-top:0">send \u2192</button><span class="ac-note" id="matNote" role="status"></span></div></form>';
+        +'<div class="ac-f"><span class="mat-q" id="matStageQ">What stage is your business at?</span><select class="ac-sel" id="matStage"><option value="">select a stage</option><option>Idea or pre-launch</option><option>Launched in the last year</option><option>Growing</option><option>Established</option></select></div>'
+        +matField('matGoals','What are your goals?',1500,'growth, stockists, funding')
+        +matField('matProjects','What projects are coming up?',1500,'launches, campaigns, events')
+        +matField('matDeadlines','Any deadlines we should know about?',500,'any dates we should know')
+        +matField('matNotes','Anything else we should know?',1500,'budget, location, what you\u2019ve tried')
+        +'<p class="mat-small">Only the +bureau team sees your answers.</p>'
+        +'<div class="ac-row"><button type="submit" class="mat-go" id="matSend">send \u2192</button><span class="ac-note" id="matNote" role="status"></span></div></form>';
     } else if(!j.request.sent){
       h+='<p class="ac-h">Your '+monthName(j.month)+' brief is in. Your five picks will be here by '+esc(j.request.due)+'.</p><p class="mat-small">We\u2019ll email you when they land. The form opens again on 1 '+next+'.</p>';
     } else h+='<p class="mat-small">The form opens again on 1 '+next+'.</p>';
@@ -2883,7 +2906,7 @@ function showHome(on){
           +(p.city?'<p class="mat-city">'+esc(p.city)+'</p>':'')+'<p class="mat-why">'+esc(p.why)+'</p></div>';
       }).join('');
     }).join('')+'</div>';
-    matPaint(h);
+    matPaint(h); matPicker();
   }
   /* intro <-> form, so that "back" (the link, or the phone's own) returns from the form to the intro */
   function matView(form){ if(!$('matForm')) return false; $('matIntro').hidden=form; $('matForm').hidden=!form; window.scrollTo(0,0); return true }
