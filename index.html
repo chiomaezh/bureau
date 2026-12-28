@@ -892,15 +892,17 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   .sh-tab:hover{opacity:1}
   .sh-n{flex:none;width:18px;font-family:var(--font-mono);font-weight:300;font-size:12px}
   .sh-q{flex:1;font-family:var(--font-body);font-weight:500;font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
-  .sh-body{box-sizing:border-box;height:calc(100% - (6 - var(--i)) * var(--rh));overflow:hidden;padding:2px 32px 18px 70px;visibility:hidden;transition:visibility 0s .55s}   /* a closed row shows its question only */
+  .sh:not(:first-child) .sh-q{font-family:var(--font-mono);font-weight:300;font-size:12px}
+  .sh-body{box-sizing:border-box;height:calc(100% - (6 - var(--i)) * var(--rh));overflow:hidden;padding:2px 32px 18px;visibility:hidden;transition:visibility 0s .55s}   /* a closed row shows its question only */
   .sh.open .sh-body{visibility:visible;transition:none}
   .sh-body .mat-q,.sh-body #matPick,.sh-body #matDrop{display:none!important}
   #matBox .sh-body .ac-f{display:block;height:100%;margin:0}
   #matBox .sh-body .ac-ta{display:block;width:100%;height:100%;min-height:0;box-sizing:border-box;padding:0;margin:0;border:0;border-radius:0;outline:0;resize:none;overflow:hidden;background:transparent;font-family:var(--font-body);font-weight:300;font-style:normal;font-size:15px;line-height:1.5;color:#211D1D;opacity:1}
   #matBox .sh-body .ac-ta::placeholder{color:#211D1D;opacity:1;font-style:italic}
   .sh-words{display:flex;flex-direction:column;align-items:flex-start}
-  .sh-words button{padding:5px 0;font-family:var(--font-body);font-style:italic;font-weight:300;font-size:15px;color:#211D1D;cursor:pointer}
-  .sh-words button[aria-pressed=true]{font-style:normal;text-decoration:underline;text-underline-offset:4px}
+  #matBox .sh-body .ac-f:has(>#matStage){display:none}
+  .sh-words button{padding:8px 0;font-family:var(--font-body);font-weight:500;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--text);cursor:pointer}
+  .sh-words button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
   .sh-intro{display:flex;align-items:flex-end;justify-content:flex-end;height:100%}
   .sh-intro p{max-width:420px;margin:0;text-align:right;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5}
   .mat-foot{position:absolute;left:0;right:0;bottom:0;height:var(--foot);box-sizing:border-box;border-top:1px solid rgba(33,29,29,.35);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 32px}
@@ -914,7 +916,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 #matBox .mat-about{font-family:var(--font-body);font-style:italic;font-weight:300;font-size:15px;line-height:1.5;width:36ch;max-width:100%;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
 @media(max-width:1000px){#matBox .mat-about{width:66.7vw;line-height:1.55}}
 #matBox .ac-h:has(+.mat-go){margin-bottom:40px}   /* space above 'submit your brief' */
-#matBox .mat-q{display:block;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.4;color:var(--text);margin:0 0 10px}
+#matBox .mat-q{display:block;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:1.4px;font-weight:300;font-size:12px;line-height:1.4;color:var(--text);margin:0 0 10px}
 #matBox .ac-f{margin-bottom:32px}   /* space under each field of the brief form */
 #matBox .mat-go{background:#2E000D;color:#FAFBE3!important;-webkit-text-fill-color:#FAFBE3;font-family:var(--font-body);font-weight:400;font-size:13px;line-height:1.2;text-transform:lowercase;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
 #matBox .ac-ta{min-height:92px}
@@ -2967,7 +2969,7 @@ function showHome(on){
   }
   function matWide(){ return window.matchMedia('(min-width:1001px)').matches }
   function matSheetHtml(i,title,body){
-    return '<div class="sh" style="--i:'+i+'"><button type="button" class="sh-tab" aria-expanded="false">'+(i?'<span class="sh-n">0'+i+'</span>':'')+'<span class="sh-q">'+title+'</span></button><div class="sh-body">'+body+'</div></div>';
+    return '<div class="sh" style="--i:'+i+'"><button type="button" class="sh-tab" aria-expanded="false">'+'<span class="sh-q">'+title+'</span></button><div class="sh-body">'+body+'</div></div>';
   }
   function matStar(){
     var P='M-19 0C-19-100-43-150-43-225C-43-285-28-309 0-309C28-309 43-285 43-225C43-150 19-100 19 0Z', p='';
@@ -3028,7 +3030,20 @@ function showHome(on){
     var here=$('matPage').getBoundingClientRect().height>0;   /* false when arriving from another page */
     matView(formStep()); if(here) matSave(formStep());
   });
-  matBox.addEventListener('input',function(){ matSave(); matGrow() });
+  /* 80 words per answer: typing stops at the limit, a long paste is cut after the 80th word */
+  var MAT_WORDS=80;
+  function matLimit(e){
+    var t=e.target; if(t.tagName!=='TEXTAREA') return;
+    if((t.value.match(/\S+/g)||[]).length>MAT_WORDS){
+      var ok=t.dataset.ok;
+      if(ok!==undefined&&!/^insertFrom/.test(e.inputType||'')){
+        var at=Math.max(0,t.selectionStart-(t.value.length-ok.length)); t.value=ok; t.setSelectionRange(at,at);
+      } else t.value=t.value.match(new RegExp('^\\s*(?:\\S+\\s+){'+(MAT_WORDS-1)+'}\\S+'))[0];
+    }
+    t.dataset.ok=t.value;
+  }
+  matBox.addEventListener('beforeinput',function(e){ if(e.target.tagName==='TEXTAREA') e.target.dataset.ok=e.target.value });
+  matBox.addEventListener('input',function(e){ matLimit(e); matSave(); matGrow() });
   matBox.addEventListener('click',function(e){
     var tab=e.target.closest('.sh-tab'), word=e.target.closest('.sh-words button');
     if(word){ $('matStage').value=word.textContent; var p=$('matPick'); if(p){ p.textContent=word.textContent; p.classList.remove('ph') } matSave(); matSheet(2); tab=$('matForm').querySelectorAll('.sh-tab')[2] }
