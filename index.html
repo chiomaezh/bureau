@@ -904,9 +904,10 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   .sh-words button{padding:8px 0;font-family:var(--font-body);font-weight:500;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--text);cursor:pointer}
   .sh-words button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
   .sh-intro{display:flex;align-items:flex-end;justify-content:flex-end;height:100%}
-  .sh-intro p{max-width:420px;margin:0;text-align:right;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5}
-  .mat-foot{position:absolute;left:0;right:0;bottom:0;height:var(--foot);box-sizing:border-box;border-top:1px solid rgba(33,29,29,.35);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 32px}
-  #matBox .mat-foot .mat-small{margin:0;font-size:13px}
+  .sh-intro p{width:36ch;max-width:100%;margin:0;text-align:justify;-webkit-hyphens:auto;hyphens:auto;font-family:var(--font-body);font-style:italic;font-weight:300;font-size:15px;line-height:1.5}
+  .mat-foot{position:absolute;left:0;right:0;bottom:0;height:var(--foot);box-sizing:border-box;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:20px 32px 0}
+  #matBox .mat-foot .mat-small{margin:0;font-size:13px;opacity:.82}
+  #matBox .mat-foot .ac-row{margin:4px 0 0}
   .brief-star{display:block;position:fixed;left:var(--gutter);bottom:28px;width:10.83vh;aspect-ratio:1;fill:var(--text);animation:brief-turn 10s linear infinite}
 }
 #matBox .mat-err{display:block;font-family:var(--font-body);font-style:italic;font-weight:300;font-size:14px;line-height:1.45;color:var(--err)}
@@ -3026,7 +3027,7 @@ function showHome(on){
     if(!j.request){
       h+='<div id="matIntro">'+MAT_ABOUT+'<button type="button" class="mat-go" id="matStart">request a brief</button></div>'
         +'<form id="matForm" autocomplete="off" novalidate hidden><div class="mat-stack">'
-        +matSheetHtml(0,'Build your brief','<div class="sh-intro"><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do. Eiusmod tempor incididunt ut labore et dolore magna aliqua enim.</p></div>')
+        +matSheetHtml(0,'Build your brief','<div class="sh-intro"><p lang="en">Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do. Eiusmod tempor incididunt ut labore et dolore magna aliqua enim.</p></div>')
         +matSheetHtml(1,'What stage is your business at?','<div class="ac-f"><span class="mat-q" id="matStageQ">What stage is your business at?</span><select class="ac-sel" id="matStage"><option value="">select a stage</option>'+STAGES.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></div><div class="sh-words">'+STAGES.map(function(x){return '<button type="button" aria-pressed="false">'+x+'</button>'}).join('')+'</div>')
         +matSheetHtml(2,'What are your goals?',matField('matGoals','What are your goals?',1500,'growth, stockists, funding'))
         +matSheetHtml(3,'What projects are coming up?',matField('matProjects','What projects are coming up?',1500,'launches, campaigns, events'))
@@ -3053,7 +3054,11 @@ function showHome(on){
   matBox.addEventListener('click',function(e){
     var tab=e.target.closest('.sh-tab'), word=e.target.closest('.sh-words button');
     if(word){ $('matStage').value=word.textContent; var p=$('matPick'); if(p){ p.textContent=word.textContent; p.classList.remove('ph') } matSave(); matSheet(2); tab=$('matForm').querySelectorAll('.sh-tab')[2] }
-    else if(tab) matSheet([].indexOf.call($('matForm').querySelectorAll('.sh-tab'),tab));
+    else if(tab){
+      var n=[].indexOf.call($('matForm').querySelectorAll('.sh-tab'),tab);
+      if(matWide()&&n&&n===matAt){ matSheet(0); return }
+      matSheet(n);
+    }
     else return;
     var ta=tab.parentNode.querySelector('textarea'); if(ta) ta.focus({preventScroll:true});
     if(!matWide()) tab.scrollIntoView({block:'nearest'});
