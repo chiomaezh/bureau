@@ -1443,7 +1443,7 @@ function renderSearch(){
   $('chosen').innerHTML=chips;
 
   var n=cats.length+tags.length;
-  $('goBtn').hidden = false;                      /* always visible in the header on the search page; enabled once a category is chosen */
+  if(!/^#\/(results|c\/|library|saved|brief|matches)/.test(location.hash)) $('goBtn').hidden = false;   /* search page only: removing a filter on the results page must not bring it back. Enabled once a category is chosen */
   $('goBtn').disabled = cats.length<CONFIG.MIN_CATEGORIES || total===0;
   $('intro').hidden = n>0;                         /* instruction text goes away once the user starts selecting */
   $('hint').classList.toggle('dim',n===0);   /* "no selections made" is the faded grey it was before */
