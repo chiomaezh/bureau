@@ -815,6 +815,13 @@ html.acct-open #home .lb-star{visibility:hidden}
 @media(min-width:1001px){#acct .ac-pw{display:none}}   /* phone only: PC keeps the tagline on the left */
 #acct .ac-pw{white-space:nowrap}
 #acct .lb-hello{margin-left:auto;text-transform:uppercase}
+/* Brief page: the account page's top strip in place of the dark one, and no line under the logo */
+.brief-top{display:none;position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 .5px 0 rgba(33,29,29,.35)}
+body.is-brief .brief-top{display:flex}
+body.is-brief>.strip,body.is-brief .strip{display:none}
+body.is-brief .head{border-bottom:0}
+.brief-top .ac-pw{white-space:nowrap}.brief-top .lb-hello{margin-left:auto;text-transform:uppercase}
+@media(min-width:1001px){.brief-top .ac-pw{display:none}}
 #acct .lb-clockbox{display:none}   /* no London time on the account pages */
 #acct .lb-body{opacity:1}
 #acct .lb-stage{display:block;place-items:unset;overflow-y:auto;padding:26px 0 28px;scrollbar-width:none}
@@ -932,6 +939,7 @@ gaView(); window.addEventListener('hashchange',gaView);
 
 <div class="strip"><span class="s1">A curated directory<span class="ph-x"> for consumer enterprise and luxury</span></span><span class="s2"><span class="pw-ph">The Directory, </span><span class="pw-pc">Powered </span>by <a href="https://www.sabi.london" target="_blank" rel="noopener">sabi.london</a></span><button type="button" class="menu-btn" id="menuBtn" aria-haspopup="dialog" aria-controls="home"><span>Menu</span><i aria-hidden="true">+</i></button></div>
 
+<div class="lb-top brief-top"><span class="lb-tag">A resource for consumer enterprise and luxury</span><span class="ac-pw">Powered by <a href="https://www.sabi.london" target="_blank" rel="noopener">sabi.london</a></span><span class="lb-hello" id="briefHello"></span></div>
 <header class="head">
   <a class="logo" href="#/" aria-label="+bureau">+bureau</a>
   <div class="head-r">
@@ -2849,7 +2857,7 @@ function showHome(on){
   var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
   function monthName(m){ return MONTHS[+String(m).slice(5,7)-1]||'' }
   var matBox=$('matBox'), matRun=0;
-  var MAT_ABOUT='<p class="ac-h">Brief is a monthly members-only advisory service. You tell us a bit about your objectives and we pick five leads for you by hand from the directory, each with notes on why they\u2019re the best connections for you.</p>';
+  var MAT_ABOUT='<p class="ac-h">Brief is a monthly members-only advisory service. You tell us a bit about your objectives and we pick five leads for you by hand from the directory, each with notes on why they\u2019re the best connections to support your brand or project.</p>';
   var MAT_WAIT=MAT_ABOUT+'<button type="button" class="mat-go" style="visibility:hidden" aria-hidden="true" tabindex="-1">request a brief</button>';
   function matPaint(html){ matBox.innerHTML=html }
   function matToken(){ var s=window.bureauAuth; return s&&s.token?s.token():Promise.reject(new Error('please log in')) }
@@ -2857,9 +2865,25 @@ function showHome(on){
     if(e&&e.message==='members only') matPaint(MAT_ABOUT+'<p class="mat-small">Brief is part of membership.</p>');
     else matPaint('<p class="ac-h">We couldn\u2019t load your brief.</p><p class="mat-small">Please try again in a moment.</p>');
   }
+  /* The intro and its button show at once. The server's answer (a few seconds) only changes the page if there is
+     something to change: already sent this month, picks to show, or not a member. The last answer is remembered. */
+  function matKey(){ return 'bureau.brief.'+((window.bureauUser||{}).uid||'') }
+  function matMonth(){ return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7) }
+  function matKeep(j){ try{ localStorage.setItem(matKey(),JSON.stringify(j)) }catch(e){} }
+  function matLast(){
+    var j=null; try{ j=JSON.parse(localStorage.getItem(matKey())) }catch(e){}
+    if(!j||!j.sets) j={month:matMonth(),request:null,sets:[]};
+    if(j.month!==matMonth()){ j.month=matMonth(); j.request=null }
+    return j;
+  }
+  function matGreet(){ var h=$('briefHello'), u=window.bureauUser; h.textContent=u?($('acctHello').textContent||'Hello, '+(u.displayName||'there')):'' }
   function matLoad(){
-    var run=++matRun; matPaint(MAT_WAIT);
-    matToken().then(function(t){ return api('matches',{token:t}) }).then(function(j){ if(run===matRun) matShow(j) },function(e){ if(run===matRun) matFail(e) });
+    var run=++matRun, last=matLast(), shown=JSON.stringify(last), open=$('matForm'); if(!open||open.hidden||last.request) matShow(last);
+    matToken().then(function(t){ return api('matches',{token:t}) }).then(function(j){
+      if(run!==matRun) return; matKeep(j);
+      var f=$('matForm'); if(f&&!f.hidden&&!j.request) return;   /* never wipe a form someone is filling in */
+      if(JSON.stringify(j)!==shown) matShow(j);
+    },function(e){ if(run!==matRun) return; if((e&&e.message==='members only')||!$('matStart')) matFail(e) });
   }
   function matField(id,label,max,ph){ return '<label class="ac-f"><span class="mat-q">'+label+'</span><textarea class="ac-ta" id="'+id+'" maxlength="'+max+'" placeholder="'+ph+'"></textarea></label>' }
   /* business stage: the same list as the support topic */
@@ -2894,7 +2918,7 @@ function showHome(on){
         +matField('matProjects','What projects are coming up?',1500,'launches, campaigns, events')
         +matField('matDeadlines','Any deadlines we should know about?',500,'any dates we should know')
         +matField('matNotes','Anything else we should know?',1500,'budget, location, what you\u2019ve tried')
-        +'<p class="mat-small">Only the +bureau team sees your answers.</p>'
+        +'<p class="mat-small">Only the +bureau team can see your responses. Read more in our <a href="https://www.sabi.london/legal" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">privacy policy</a>.</p>'
         +'<div class="ac-row"><button type="submit" class="mat-go" id="matSend">send \u2192</button><span class="ac-note" id="matNote" role="status"></span></div></form>';
     } else if(!j.request.sent){
       h+='<p class="ac-h">Your '+monthName(j.month)+' brief is in. Your five picks will be here by '+esc(j.request.due)+'.</p><p class="mat-small">We\u2019ll email you when they land. The form opens again on 1 '+next+'.</p>';
@@ -2928,12 +2952,13 @@ function showHome(on){
     n.classList.add('err');
     if(!data.goals){ n.textContent='Tell us your goals first.'; return }
     n.textContent=''; b.classList.add('busy'); b.textContent='sending\u2026';
-    matToken().then(function(t){ data.token=t; return api('brief',data) }).then(function(j){ matShow(j); window.scrollTo(0,0); if(formStep()) history.back() },function(){
+    matToken().then(function(t){ data.token=t; return api('brief',data) }).then(function(j){ matRun++; matKeep(j); matShow(j); window.scrollTo(0,0); if(formStep()) history.back() },function(){
       b.classList.remove('busy'); b.textContent='send \u2192'; n.textContent='Could not send. Please try again.';
     });
   });
   /* the Matches page (route #/matches) */
   function matOpen(){
+    matGreet();
     if(window.bureauUser){ try{ sessionStorage.removeItem('bureau.toMatches') }catch(e){} matLoad(); return }
     if(!window.bureauAuthKnown){ matPaint(MAT_WAIT); return }
     try{ sessionStorage.setItem('bureau.toMatches','1') }catch(e){}
@@ -3061,7 +3086,7 @@ function route(){
   if(view!=='search') $('goBtn').hidden=true;
   $('bmLink').hidden=!(view==='results'||view==='profile'||view==='saved'); updateBm();
   document.body.classList.toggle('is-search',view==='search');
-  document.body.classList.toggle('is-saved',view==='saved'||view==='matches');
+  document.body.classList.toggle('is-saved',view==='saved'||view==='matches'); document.body.classList.toggle('is-brief',view==='matches');
   $('v-'+view).classList.add('on');
   if(view==='search'){ var fl=document.querySelector('.fields'); if(fl) fl.scrollTop=0 }   /* the search page always opens with the categories in view */
   window.scrollTo(0,0);
