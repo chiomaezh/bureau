@@ -909,6 +909,32 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   #matBox .mat-foot .mat-small{margin:0;font-size:13px}
   .brief-star{display:block;position:fixed;left:var(--gutter);bottom:28px;width:10.83vh;aspect-ratio:1;fill:var(--text);animation:brief-turn 10s linear infinite}
 }
+#matBox .mat-err{display:block;font-family:var(--font-body);font-style:italic;font-weight:300;font-size:14px;line-height:1.45;color:var(--err)}
+#matBox .mat-err:empty{display:none}
+@media(min-width:1001px){#matBox .sh-body .ac-f{position:relative}#matBox .sh-body .mat-err{position:absolute;left:0;bottom:0;right:0;background:var(--bg)}}
+/* phone: the PC's right half sits under the intro, as rows that open in place */
+@media(max-width:1000px){
+  #matBox{max-width:none}
+  #matBox #matStart{display:none}
+  #matBox>#matForm,#matBox>#matForm[hidden]{display:flex;flex-direction:column;width:auto;max-width:none;margin:32px calc(-1 * var(--gutter)) 0;padding:0}
+  .brief-star{display:block;order:-1;width:56px;height:56px;margin:0 var(--gutter) 28px;fill:var(--text);animation:brief-turn 10s linear infinite}
+  .sh{border-top:1px solid rgba(33,29,29,.35)}
+  .sh-tab{display:block;width:100%;padding:18px var(--gutter);text-align:left;color:var(--text);cursor:pointer}
+  .sh-q{font-family:var(--font-body);font-weight:500;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;line-height:1.5}
+  .sh:not(:first-child) .sh-q{font-family:var(--font-mono);font-weight:300;font-size:12px}
+  .sh-body{display:none;padding:2px var(--gutter) 20px}
+  .sh:first-child .sh-body,.sh.open .sh-body{display:block}
+  .sh-body .mat-q,.sh-body #matPick,.sh-body #matDrop,#matBox .sh-body .ac-f:has(>#matStage){display:none!important}
+  #matBox .sh-body .ac-f{display:block;margin:0}
+  #matBox .sh-body .ac-ta{display:block;width:100%;min-height:90px;box-sizing:border-box;padding:0;border:0;border-radius:0;outline:0;background:transparent;font-family:var(--font-body);font-weight:300;font-size:16px;line-height:1.5;color:var(--text)}
+  .sh-words{display:flex;flex-direction:column;align-items:flex-start}
+  .sh-words button{padding:9px 0;font-family:var(--font-body);font-weight:500;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--text);cursor:pointer}
+  .sh-words button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+  .sh-intro{display:flex;justify-content:flex-end}
+  .sh-intro p{margin:0;text-align:right;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5}
+  .mat-foot{border-top:1px solid rgba(33,29,29,.35);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px var(--gutter)}
+  #matBox .mat-foot .mat-small{margin:0;font-size:13px}
+}
 @keyframes brief-turn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.sh{transition:none!important}.brief-star{animation:none!important}}
 @media(max-width:1000px){#matBox #matForm{padding-top:20px}}   /* phone: 60px between the intro and the form (was 40px) */
@@ -2924,14 +2950,14 @@ function showHome(on){
   }
   function matGreet(){ var h=$('briefHello'), u=window.bureauUser; h.textContent=u?($('acctHello').textContent||'Hello, '+(u.displayName||'there')):'' }
   function matLoad(){
-    var run=++matRun, last=matLast(), shown=JSON.stringify(last), open=$('matForm'); if(!open||(open.hidden&&!matWide())||last.request) matShow(last);
+    var run=++matRun, last=matLast(), shown=JSON.stringify(last), open=$('matForm'); if(!open||last.request) matShow(last);
     matToken().then(function(t){ return api('matches',{token:t}) }).then(function(j){
       if(run!==matRun) return; matKeep(j);
-      var f=$('matForm'); if(f&&(!f.hidden||matWide())&&!j.request) return;   /* never wipe a form someone is filling in */
+      var f=$('matForm'); if(f&&!j.request) return;   /* never wipe a form someone is filling in */
       if(JSON.stringify(j)!==shown) matShow(j);
     },function(e){ if(run!==matRun) return; if((e&&e.message==='members only')||!$('matStart')) matFail(e) });
   }
-  function matField(id,label,max,ph){ return '<label class="ac-f"><span class="mat-q">'+label+'</span><textarea class="ac-ta" id="'+id+'" aria-label="'+label+'" maxlength="'+max+'" placeholder="'+ph+'"></textarea></label>' }
+  function matField(id,label,max,ph){ return '<label class="ac-f"><span class="mat-q">'+label+'</span><textarea class="ac-ta" id="'+id+'" aria-label="'+label+'" maxlength="'+max+'" placeholder="'+ph+'"></textarea><span class="mat-err" role="status"></span></label>' }
   /* business stage: the same list as the support topic */
   function matPicker(){
     var sel=$('matStage'); if(!sel) return;
@@ -2963,9 +2989,8 @@ function showHome(on){
   }
   function matRestore(){
     var d=matDraft(); if(!d||!$('matForm')) return;
-    MAT_IDS.forEach(function(id){ $(id).value=d.v[id]||'' });
+    MAT_IDS.forEach(function(id){ $(id).value=d.v[id]||''; if($(id).tagName==='TEXTAREA') matWarn($(id)) });
     var b=$('matPick'); if(b&&$('matStage').value){ b.textContent=$('matStage').value; b.classList.remove('ph') }
-    if(d.open) matView(true);
   }
   function matWide(){ return window.matchMedia('(min-width:1001px)').matches }
   function matSheetHtml(i,title,body){
@@ -2991,6 +3016,7 @@ function showHome(on){
       sh.querySelector('.sh-tab').setAttribute('aria-expanded',i===n?'true':'false');
       sh.querySelector('.sh-body').inert=matWide()&&i!==n;
     });
+    matGrow();
     var st=$('matStage'); [].forEach.call(f.querySelectorAll('.sh-words button'),function(b){ b.setAttribute('aria-pressed',b.textContent===st.value?'true':'false') });
   }
   var STAGES=['Idea or pre-launch','Launched in the last year','Growing','Established'];
@@ -3021,27 +3047,7 @@ function showHome(on){
     }).join('')+'</div>';
     matPaint(h); matPicker(); matRestore(); matSheet(0); matGrow();
   }
-  /* intro <-> form, so that "back" (the link, or the phone's own) returns from the form to the intro */
-  function matView(form){ if(!$('matForm')) return false; $('matStart').hidden=form; $('matForm').hidden=!form; matGrow(); if(!form) window.scrollTo(0,0); return true }
-  function onForm(){ var f=$('matForm'); return !matWide()&&!!f&&!f.hidden&&location.hash==='#/brief' }
   function formStep(){ return !!(history.state&&history.state.matForm) }
-  window.addEventListener('popstate',function(){
-    if(location.hash!=='#/brief') return;
-    var here=$('matPage').getBoundingClientRect().height>0;   /* false when arriving from another page */
-    matView(formStep()); if(here) matSave(formStep());
-  });
-  /* 80 words per answer: typing stops at the limit, a long paste is cut after the 80th word */
-  var MAT_WORDS=80;
-  function matLimit(e){
-    var t=e.target; if(t.tagName!=='TEXTAREA') return;
-    if((t.value.match(/\S+/g)||[]).length>MAT_WORDS){
-      var ok=t.dataset.ok;
-      if(ok!==undefined&&!/^insertFrom/.test(e.inputType||'')){
-        var at=Math.max(0,t.selectionStart-(t.value.length-ok.length)); t.value=ok; t.setSelectionRange(at,at);
-      } else t.value=t.value.match(new RegExp('^\\s*(?:\\S+\\s+){'+(MAT_WORDS-1)+'}\\S+'))[0];
-    }
-    t.dataset.ok=t.value;
-  }
   matBox.addEventListener('beforeinput',function(e){ if(e.target.tagName==='TEXTAREA') e.target.dataset.ok=e.target.value });
   matBox.addEventListener('input',function(e){ matLimit(e); matSave(); matGrow() });
   matBox.addEventListener('click',function(e){
@@ -3050,15 +3056,7 @@ function showHome(on){
     else if(tab) matSheet([].indexOf.call($('matForm').querySelectorAll('.sh-tab'),tab));
     else return;
     var ta=tab.parentNode.querySelector('textarea'); if(ta) ta.focus({preventScroll:true});
-  });
-  document.addEventListener('click',function(e){
-    if(!(e.target.closest&&e.target.closest('#matPage .back'))||!onForm()) return;
-    e.preventDefault(); e.stopPropagation();
-    if(formStep()) history.back(); else { matView(false); matSave(false) }
-  },true);
-  matBox.addEventListener('click',function(e){
-    if(!e.target.closest('#matStart')) return;
-    matView(true); matSave(true); history.pushState({matForm:1},'',location.href);
+    if(!matWide()) tab.scrollIntoView({block:'nearest'});
   });
   matBox.addEventListener('submit',function(e){
     e.preventDefault(); var b=$('matSend'), n=$('matNote'); if(b.classList.contains('busy')) return;
