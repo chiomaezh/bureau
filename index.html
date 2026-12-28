@@ -527,7 +527,6 @@ body:has(#loader.on) .pb-track{visibility:hidden}   /* no scroll thumb while the
   .row .ds{margin-bottom:18px}   /* details -> metadata gap: 24px */
   .row .nm{margin-bottom:3.5px}   /* space under the company name: 7px -> 10.5px (+50%) */
   .row .nm{order:-3}.row .ds{order:-2}.row .m:nth-child(4){order:-1}   /* phone: name, details, HQ, then categories & tags */
-  .row .m:nth-child(3){opacity:1}
   .row .m:nth-child(4){margin-bottom:12.6px;opacity:1}   /* HQ line: location in full black; 24px above it and 12.6px below it (30% less) */
   .row .hql{display:inline;margin-right:24px;opacity:.8}   /* "HQ" label in the same muted mono style as the categories & tags line */   /* 12px between HQ and categories & tags */
   .row:not(.hd){padding-bottom:54px}                 /* space under the last piece of metadata: 54px */
@@ -825,7 +824,7 @@ body.is-brief .head{border-bottom:0}
 .brief-top .ac-pw{white-space:nowrap}.brief-top .lb-hello{margin-left:auto;text-transform:uppercase}
 @media(min-width:1001px){.brief-top .ac-pw{display:none}}
 #acct .lb-hello,.brief-top .lb-hello{text-decoration:none}
-#acct .lb-hello:hover,.brief-top .lb-hello:hover{text-decoration:underline}
+#acct .lb-hello:hover,.brief-top .lb-hello:hover{text-decoration:none}
 #acct .lb-clockbox{display:none}   /* no London time on the account pages */
 #acct .lb-body{opacity:1}
 #acct .lb-stage{display:block;place-items:unset;overflow-y:auto;padding:26px 0 28px;scrollbar-width:none}
@@ -892,6 +891,10 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 #matBox .ac-f{margin-bottom:32px}   /* space under each field of the brief form */
 #matBox .mat-go{background:#2E000D;color:#FAFBE3!important;-webkit-text-fill-color:#FAFBE3;font-family:var(--font-body);font-weight:400;font-size:13px;line-height:1.2;text-transform:lowercase;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
 #matBox .ac-ta{min-height:92px}
+/* the form is as narrow as the login form, so the text boxes are taller: same area as when it was wider */
+@media(min-width:1001px){#matBox .ac-ta{min-height:140px}}
+@media(max-width:1000px){#matBox #matForm{width:67.32vw;max-width:100%}}
+@media(max-width:500px){#matBox .ac-ta{min-height:123px}}
 #matBox .ac-row{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline}
 #matBox .ac-note{margin:0 14px 0 0}
 #matBox .mat-go.busy{font-style:italic;cursor:default;pointer-events:none}
