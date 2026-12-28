@@ -876,23 +876,48 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 #matBox{max-width:440px;--lb-fg:var(--text);--lb-line:rgba(33,29,29,.35);--err:#2E000D}
 #matBox{color:var(--lb-fg)}
 #matBox [hidden]{display:none}
+/* ═══ Brief on PC: the form is the right half of the screen, as rows that slide like sheets of paper ═══ */
+.sh-tab,.sh-intro,.sh-words,.brief-star{display:none}
+@media(min-width:1001px){
+  #matBox #matStart{display:none}
+  body.is-brief:has(#matForm) footer.foot{display:none}
+  #matBox>#matForm,#matBox>#matForm[hidden]{display:block;position:fixed;left:50%;right:0;top:36px;bottom:0;z-index:30;padding:0;background:var(--bg);border-left:1px solid var(--text);border-top:1px solid rgba(33,29,29,.35);--rh:clamp(40px,7.8vh,52px);--foot:80px}
+  .mat-stack{position:absolute;left:0;right:0;top:0;bottom:var(--foot);overflow:hidden}
+  /* each row is a sheet lying on the one before it: same see-through blur as the note box in the library */
+  .sh{position:absolute;left:0;right:0;bottom:0;top:calc(var(--i) * var(--rh));z-index:calc(var(--i) + 1);border-top:.5px solid var(--text);background:color-mix(in srgb,var(--bg) 45%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -5px 15px rgba(33,29,29,.09);transition:top .55s cubic-bezier(.3,.8,.2,1)}
+  .sh:first-child{border-top:0}
+  .sh.after{top:calc(100% - (6 - var(--i)) * var(--rh))}
+  .sh-tab{display:flex;align-items:center;gap:20px;width:100%;height:var(--rh);padding:0 32px;text-align:left;color:var(--text);cursor:pointer}
+  .sh-tab:hover{opacity:1}
+  .sh-n{flex:none;width:18px;font-family:var(--font-mono);font-weight:300;font-size:12px}
+  .sh-q{flex:1;font-family:var(--font-body);font-weight:500;font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
+  .sh-sum{max-width:40%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:var(--font-body);font-style:italic;font-weight:300;font-size:15px}
+  .sh-body{box-sizing:border-box;height:calc(100% - (6 - var(--i)) * var(--rh));overflow:auto;padding:2px 32px 18px 70px}
+  .sh-body .mat-q,.sh-body #matPick,.sh-body #matDrop{display:none!important}
+  #matBox .sh-body .ac-f{display:block;height:100%;margin:0}
+  #matBox .sh-body .ac-ta{display:block;width:100%;height:100%;min-height:0;box-sizing:border-box;padding:0;margin:0;border:0;border-radius:0;outline:0;resize:none;background:transparent;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5;color:#211D1D;opacity:1}
+  #matBox .sh-body .ac-ta::placeholder{color:#211D1D;opacity:1;font-style:italic}
+  .sh-words{display:flex;flex-direction:column;align-items:flex-start}
+  .sh-words button{padding:5px 0;font-family:var(--font-body);font-style:italic;font-weight:300;font-size:15px;color:#211D1D;cursor:pointer}
+  .sh-words button[aria-pressed=true]{font-style:normal;text-decoration:underline;text-underline-offset:4px}
+  .sh-intro{display:flex;align-items:flex-end;justify-content:flex-end;height:100%}
+  .sh-intro p{max-width:420px;margin:0;text-align:right;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5}
+  .mat-foot{position:absolute;left:0;right:0;bottom:0;height:var(--foot);box-sizing:border-box;border-top:.5px solid var(--text);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 32px}
+  #matBox .mat-foot .mat-small{margin:0;font-size:13px}
+  .brief-star{display:block;position:fixed;left:var(--gutter);bottom:28px;width:10.83vh;aspect-ratio:1;fill:var(--text);animation:brief-turn 10s linear infinite}
+}
+@keyframes brief-turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sh{transition:none!important}.brief-star{animation:none!important}}
 @media(max-width:1000px){#matBox #matForm{padding-top:20px}}   /* phone: 60px between the intro and the form (was 40px) */
 /* the intro is set like the homepage About paragraph: italic, justified, same measure; size unchanged */
 #matBox .mat-about{font-family:var(--font-body);font-style:italic;font-weight:300;font-size:15px;line-height:1.5;width:36ch;max-width:100%;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
 @media(max-width:1000px){#matBox .mat-about{width:66.7vw;line-height:1.55}}
-/* PC: with the form open, the intro stays on the left and the form sits on the right, their tops level */
-@media(min-width:1001px){
-  #matBox:has(>#matForm:not([hidden])){max-width:none;display:grid;grid-template-columns:minmax(0,440px) 289px;justify-content:space-between;align-items:start;column-gap:48px}
-  #matBox>#matForm{grid-column:2;grid-row:1}
-  #matBox>#matForm>:first-child,#matBox>#matIntro>:first-child{margin-top:0}
-}
 #matBox .ac-h:has(+.mat-go){margin-bottom:40px}   /* space above 'submit your brief' */
 #matBox .mat-q{display:block;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.4;color:var(--text);margin:0 0 10px}
 #matBox .ac-f{margin-bottom:32px}   /* space under each field of the brief form */
 #matBox .mat-go{background:#2E000D;color:#FAFBE3!important;-webkit-text-fill-color:#FAFBE3;font-family:var(--font-body);font-weight:400;font-size:13px;line-height:1.2;text-transform:lowercase;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
 #matBox .ac-ta{min-height:92px}
 /* the form is as narrow as the login form, so the text boxes are taller: same area as when it was wider */
-@media(min-width:1001px){#matBox .ac-ta{min-height:140px}}
 @media(max-width:1000px){#matBox #matForm{width:67.32vw;max-width:100%}}
 @media(max-width:500px){#matBox .ac-ta{min-height:123px}}
 #matBox .ac-row{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline}
@@ -2896,14 +2921,14 @@ function showHome(on){
   }
   function matGreet(){ var h=$('briefHello'), u=window.bureauUser; h.textContent=u?($('acctHello').textContent||'Hello, '+(u.displayName||'there')):'' }
   function matLoad(){
-    var run=++matRun, last=matLast(), shown=JSON.stringify(last), open=$('matForm'); if(!open||open.hidden||last.request) matShow(last);
+    var run=++matRun, last=matLast(), shown=JSON.stringify(last), open=$('matForm'); if(!open||(open.hidden&&!matWide())||last.request) matShow(last);
     matToken().then(function(t){ return api('matches',{token:t}) }).then(function(j){
       if(run!==matRun) return; matKeep(j);
-      var f=$('matForm'); if(f&&!f.hidden&&!j.request) return;   /* never wipe a form someone is filling in */
+      var f=$('matForm'); if(f&&(!f.hidden||matWide())&&!j.request) return;   /* never wipe a form someone is filling in */
       if(JSON.stringify(j)!==shown) matShow(j);
     },function(e){ if(run!==matRun) return; if((e&&e.message==='members only')||!$('matStart')) matFail(e) });
   }
-  function matField(id,label,max,ph){ return '<label class="ac-f"><span class="mat-q">'+label+'</span><textarea class="ac-ta" id="'+id+'" maxlength="'+max+'" placeholder="'+ph+'"></textarea></label>' }
+  function matField(id,label,max,ph){ return '<label class="ac-f"><span class="mat-q">'+label+'</span><textarea class="ac-ta" id="'+id+'" aria-label="'+label+'" maxlength="'+max+'" placeholder="'+ph+'"></textarea></label>' }
   /* business stage: the same list as the support topic */
   function matPicker(){
     var sel=$('matStage'); if(!sel) return;
@@ -2939,19 +2964,44 @@ function showHome(on){
     var b=$('matPick'); if(b&&$('matStage').value){ b.textContent=$('matStage').value; b.classList.remove('ph') }
     if(d.open) matView(true);
   }
+  function matWide(){ return window.matchMedia('(min-width:1001px)').matches }
+  function matSheetHtml(i,title,body){
+    return '<div class="sh" style="--i:'+i+'"><button type="button" class="sh-tab" aria-expanded="false">'+(i?'<span class="sh-n">0'+i+'</span>':'')+'<span class="sh-q">'+title+'</span><span class="sh-sum"></span></button><div class="sh-body">'+body+'</div></div>';
+  }
+  function matStar(){
+    var P='M-19 0C-19-100-43-150-43-225C-43-285-28-309 0-309C28-309 43-285 43-225C43-150 19-100 19 0Z', p='';
+    for(var i=0;i<6;i++) p+='<path transform="rotate('+(i*60)+')" d="'+P+'"/>';
+    return '<svg class="brief-star" aria-hidden="true" viewBox="-330 -330 660 660">'+p+'<polygon points="0,-62 54,-31 54,31 0,62 -54,31 -54,-31"/></svg>';
+  }
+  var matAt=0;
+  window.addEventListener('resize',function(){ matSheet(matAt) });   /* PC <-> phone width */
+  function matSheet(n){
+    var f=$('matForm'); if(!f) return; matAt=n;
+    [].forEach.call(f.querySelectorAll('.sh'),function(sh,i){
+      sh.classList.toggle('after',i>n);
+      sh.querySelector('.sh-tab').setAttribute('aria-expanded',i===n?'true':'false');
+      sh.querySelector('.sh-body').inert=matWide()&&i!==n;
+      var field=sh.querySelector('textarea,select');
+      sh.querySelector('.sh-sum').textContent=(field&&i!==n)?field.value:'';
+    });
+    var st=$('matStage'); [].forEach.call(f.querySelectorAll('.sh-words button'),function(b){ b.setAttribute('aria-pressed',b.textContent===st.value?'true':'false') });
+  }
+  var STAGES=['Idea or pre-launch','Launched in the last year','Growing','Established'];
   function matShow(j){
     if(!j.request&&formStep()) history.replaceState(null,'',location.href);
     var next=MONTHS[+j.month.slice(5,7)%12], h='';
     if(!j.request){
       h+='<div id="matIntro">'+MAT_ABOUT+'<button type="button" class="mat-go" id="matStart">request a brief</button></div>'
-        +'<form id="matForm" autocomplete="off" novalidate hidden>'
-        +'<div class="ac-f"><span class="mat-q" id="matStageQ">What stage is your business at?</span><select class="ac-sel" id="matStage"><option value="">select a stage</option><option>Idea or pre-launch</option><option>Launched in the last year</option><option>Growing</option><option>Established</option></select></div>'
-        +matField('matGoals','What are your goals?',1500,'growth, stockists, funding')
-        +matField('matProjects','What projects are coming up?',1500,'launches, campaigns, events')
-        +matField('matDeadlines','Any deadlines we should know about?',500,'any dates we should know')
-        +matField('matNotes','Anything else we should know?',1500,'budget, location, what you\u2019ve tried')
-        +'<p class="mat-small">Only the +bureau team can see your responses.<br>Read more in our <a href="https://www.sabi.london/legal" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">privacy policy</a>.</p>'
-        +'<div class="ac-row"><button type="submit" class="mat-go" id="matSend">send \u2192</button><span class="ac-note" id="matNote" role="status"></span></div></form>';
+        +'<form id="matForm" autocomplete="off" novalidate hidden><div class="mat-stack">'
+        +matSheetHtml(0,'Build your brief','<div class="sh-intro"><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do. Eiusmod tempor incididunt ut labore et dolore magna aliqua enim.</p></div>')
+        +matSheetHtml(1,'What stage is your business at?','<div class="ac-f"><span class="mat-q" id="matStageQ">What stage is your business at?</span><select class="ac-sel" id="matStage"><option value="">select a stage</option>'+STAGES.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></div><div class="sh-words">'+STAGES.map(function(x){return '<button type="button" aria-pressed="false">'+x+'</button>'}).join('')+'</div>')
+        +matSheetHtml(2,'What are your goals?',matField('matGoals','What are your goals?',1500,'growth, stockists, funding'))
+        +matSheetHtml(3,'What projects are coming up?',matField('matProjects','What projects are coming up?',1500,'launches, campaigns, events'))
+        +matSheetHtml(4,'Any deadlines we should know about?',matField('matDeadlines','Any deadlines we should know about?',500,'any dates we should know'))
+        +matSheetHtml(5,'Anything else we should know?',matField('matNotes','Anything else we should know?',1500,'budget, location, what you\u2019ve tried'))
+        +'</div><div class="mat-foot"><p class="mat-small">Only the +bureau team can see your responses.<br>Read more in our <a href="https://www.sabi.london/legal" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">privacy policy</a>.</p>'
+        +'<div class="ac-row"><button type="submit" class="mat-go" id="matSend">send \u2192</button><span class="ac-note" id="matNote" role="status"></span></div></div>'
+        +(j.sets.length?'':matStar())+'</form>';
     } else if(!j.request.sent){
       h+='<p class="ac-h">Your '+monthName(j.month)+' brief is in. Your five picks will be here by '+esc(j.request.due)+'.</p><p class="mat-small">We\u2019ll email you when they land. The form opens again on 1 '+next+'.</p>';
     } else h+='<p class="mat-small">The form opens again on 1 '+next+'.</p>';
@@ -2962,11 +3012,11 @@ function showHome(on){
           +(p.city?'<p class="mat-city">'+esc(p.city)+'</p>':'')+'<p class="mat-why">'+esc(p.why)+'</p></div>';
       }).join('');
     }).join('')+'</div>';
-    matPaint(h); matPicker(); matRestore();
+    matPaint(h); matPicker(); matRestore(); matSheet(0);
   }
   /* intro <-> form, so that "back" (the link, or the phone's own) returns from the form to the intro */
   function matView(form){ if(!$('matForm')) return false; $('matStart').hidden=form; $('matForm').hidden=!form; if(!form) window.scrollTo(0,0); return true }
-  function onForm(){ var f=$('matForm'); return !!f&&!f.hidden&&location.hash==='#/brief' }
+  function onForm(){ var f=$('matForm'); return !matWide()&&!!f&&!f.hidden&&location.hash==='#/brief' }
   function formStep(){ return !!(history.state&&history.state.matForm) }
   window.addEventListener('popstate',function(){
     if(location.hash!=='#/brief') return;
@@ -2974,6 +3024,13 @@ function showHome(on){
     matView(formStep()); if(here) matSave(formStep());
   });
   matBox.addEventListener('input',function(){ matSave() });
+  matBox.addEventListener('click',function(e){
+    var tab=e.target.closest('.sh-tab'), word=e.target.closest('.sh-words button');
+    if(word){ $('matStage').value=word.textContent; var p=$('matPick'); if(p){ p.textContent=word.textContent; p.classList.remove('ph') } matSave(); matSheet(2); tab=$('matForm').querySelectorAll('.sh-tab')[2] }
+    else if(tab) matSheet([].indexOf.call($('matForm').querySelectorAll('.sh-tab'),tab));
+    else return;
+    var ta=tab.parentNode.querySelector('textarea'); if(ta) ta.focus({preventScroll:true});
+  });
   document.addEventListener('click',function(e){
     if(!(e.target.closest&&e.target.closest('#matPage .back'))||!onForm()) return;
     e.preventDefault(); e.stopPropagation();
@@ -2987,7 +3044,7 @@ function showHome(on){
     e.preventDefault(); var b=$('matSend'), n=$('matNote'); if(b.classList.contains('busy')) return;
     var data={stage:$('matStage').value,goals:$('matGoals').value.trim(),projects:$('matProjects').value.trim(),deadlines:$('matDeadlines').value.trim(),notes:$('matNotes').value.trim()};
     n.classList.add('err');
-    if(!data.goals){ n.textContent='Tell us your goals first.'; return }
+    if(!data.goals){ n.textContent='Tell us your goals first.'; matSheet(2); return }
     n.textContent=''; b.classList.add('busy'); b.textContent='sending\u2026';
     matToken().then(function(t){ data.token=t; return api('brief',data) }).then(function(j){ try{ localStorage.removeItem(matKey()+'.draft') }catch(e){} matRun++; matKeep(j); matShow(j); window.scrollTo(0,0); if(formStep()) history.back() },function(){
       b.classList.remove('busy'); b.textContent='send \u2192'; n.textContent='Could not send. Please try again.';
