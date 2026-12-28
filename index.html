@@ -875,6 +875,9 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 #matBox{max-width:440px;--lb-fg:var(--text);--lb-line:rgba(33,29,29,.35);--err:#2E000D}
 #matBox{color:var(--lb-fg)}
 #matBox [hidden]{display:none}
+/* the intro is set like the homepage About paragraph: italic, justified, same measure; size unchanged */
+#matBox .mat-about{font-family:var(--font-body);font-style:italic;font-weight:300;font-size:15px;line-height:1.5;width:36ch;max-width:100%;text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+@media(max-width:1000px){#matBox .mat-about{width:66.7vw;line-height:1.55}}
 /* PC: with the form open, the intro stays on the left and the form sits on the right, their tops level */
 @media(min-width:1001px){
   #matBox:has(>#matForm:not([hidden])){max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,440px));justify-content:space-between;align-items:start;column-gap:48px}
@@ -2865,7 +2868,7 @@ function showHome(on){
   var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
   function monthName(m){ return MONTHS[+String(m).slice(5,7)-1]||'' }
   var matBox=$('matBox'), matRun=0;
-  var MAT_ABOUT='<p class="ac-h">Brief is a monthly members-only advisory service. You tell us a bit about your objectives and we pick five leads for you by hand from the directory, each with notes on why they\u2019re the best connections to support your brand or project.</p>';
+  var MAT_ABOUT='<p class="ac-h mat-about" lang="en">Brief is a monthly members-only advisory service. You tell us a bit about your objectives and we pick five leads for you by hand from the directory, each with notes on why they\u2019re the best connections to support your brand or project.</p>';
   var MAT_WAIT=MAT_ABOUT+'<button type="button" class="mat-go" style="visibility:hidden" aria-hidden="true" tabindex="-1">request a brief</button>';
   function matPaint(html){ matBox.innerHTML=html }
   function matToken(){ var s=window.bureauAuth; return s&&s.token?s.token():Promise.reject(new Error('please log in')) }
