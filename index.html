@@ -527,6 +527,7 @@ body:has(#loader.on) .pb-track{visibility:hidden}   /* no scroll thumb while the
   .row .ds{margin-bottom:18px}   /* details -> metadata gap: 24px */
   .row .nm{margin-bottom:3.5px}   /* space under the company name: 7px -> 10.5px (+50%) */
   .row .nm{order:-3}.row .ds{order:-2}.row .m:nth-child(4){order:-1}   /* phone: name, details, HQ, then categories & tags */
+  .row .m:nth-child(3){opacity:1}
   .row .m:nth-child(4){margin-bottom:12.6px;opacity:1}   /* HQ line: location in full black; 24px above it and 12.6px below it (30% less) */
   .row .hql{display:inline;margin-right:24px;opacity:.8}   /* "HQ" label in the same muted mono style as the categories & tags line */   /* 12px between HQ and categories & tags */
   .row:not(.hd){padding-bottom:54px}                 /* space under the last piece of metadata: 54px */
@@ -816,7 +817,8 @@ html.acct-open #home .lb-star{visibility:hidden}
 #acct .ac-pw{white-space:nowrap}
 #acct .lb-hello{margin-left:auto;text-transform:uppercase}
 /* Brief page: the account page's top strip in place of the dark one, and no line under the logo */
-.brief-top{display:none;position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 .5px 0 rgba(33,29,29,.35)}
+.brief-top{display:none;position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 1px 0 rgba(33,29,29,.35);font-family:var(--font-mono);font-weight:300}
+@media(max-width:1000px){.brief-top{box-shadow:0 .5px 0 rgba(33,29,29,.35)}body.is-brief{padding-top:0!important}}   /* no space held for the dark strip, which is hidden here */
 body.is-brief .brief-top{display:flex}
 body.is-brief>.strip,body.is-brief .strip{display:none}
 body.is-brief .head{border-bottom:0}
