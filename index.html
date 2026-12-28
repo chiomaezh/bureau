@@ -875,6 +875,12 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 #matBox{max-width:440px;--lb-fg:var(--text);--lb-line:rgba(33,29,29,.35);--err:#2E000D}
 #matBox{color:var(--lb-fg)}
 #matBox [hidden]{display:none}
+/* PC: with the form open, the intro stays on the left and the form sits on the right, their tops level */
+@media(min-width:1001px){
+  #matBox:has(>#matForm:not([hidden])){max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,440px));justify-content:space-between;align-items:start;column-gap:48px}
+  #matBox>#matForm{grid-column:2;grid-row:1}
+  #matBox>#matForm>:first-child,#matBox>#matIntro>:first-child{margin-top:0}
+}
 #matBox .ac-h:has(+.mat-go){margin-bottom:40px}   /* space above 'submit your brief' */
 #matBox .mat-q{display:block;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.4;color:var(--text);margin:0 0 10px}
 #matBox .ac-f{margin-bottom:32px}   /* space under each field of the brief form */
@@ -2934,7 +2940,7 @@ function showHome(on){
         +matField('matProjects','What projects are coming up?',1500,'launches, campaigns, events')
         +matField('matDeadlines','Any deadlines we should know about?',500,'any dates we should know')
         +matField('matNotes','Anything else we should know?',1500,'budget, location, what you\u2019ve tried')
-        +'<p class="mat-small">Only the +bureau team can see your responses. Read more in our <a href="https://www.sabi.london/legal" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">privacy policy</a>.</p>'
+        +'<p class="mat-small">Only the +bureau team can see your responses.<br>Read more in our <a href="https://www.sabi.london/legal" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">privacy policy</a>.</p>'
         +'<div class="ac-row"><button type="submit" class="mat-go" id="matSend">send \u2192</button><span class="ac-note" id="matNote" role="status"></span></div></form>';
     } else if(!j.request.sent){
       h+='<p class="ac-h">Your '+monthName(j.month)+' brief is in. Your five picks will be here by '+esc(j.request.due)+'.</p><p class="mat-small">We\u2019ll email you when they land. The form opens again on 1 '+next+'.</p>';
