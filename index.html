@@ -2898,7 +2898,7 @@ function showHome(on){
     ul.innerHTML=opts.map(function(o){ return '<li role="option">'+esc(o.textContent)+'</li>' }).join('');
     function mark(n){ var li=ul.children; hi=n<0?-1:(n+li.length)%li.length; [].forEach.call(li,function(x,k){ x.classList.toggle('on',k===hi) }) }
     function open(on){ ul.hidden=!on; btn.classList.toggle('open',on); if(!on) mark(-1) }
-    function pick(k){ sel.value=opts[k].value; btn.textContent=opts[k].textContent; btn.classList.remove('ph'); open(false) }
+    function pick(k){ sel.value=opts[k].value; btn.textContent=opts[k].textContent; btn.classList.remove('ph'); open(false); matSave() }
     btn.addEventListener('click',function(){ open(ul.hidden) });
     btn.addEventListener('blur',function(){ open(false) });
     btn.addEventListener('keydown',function(e){
@@ -2908,6 +2908,20 @@ function showHome(on){
     });
     ul.addEventListener('pointerdown',function(e){ e.preventDefault(); var li=e.target.closest('li'); if(li) pick([].indexOf.call(ul.children,li)) });
     ul.addEventListener('mousemove',function(e){ var li=e.target.closest('li'); if(li) mark([].indexOf.call(ul.children,li)) });
+  }
+  /* a half-finished brief is remembered on this device, so leaving and coming back shows it as it was */
+  var MAT_IDS=['matStage','matGoals','matProjects','matDeadlines','matNotes'];
+  function matDraft(){ try{ return JSON.parse(localStorage.getItem(matKey()+'.draft')) }catch(e){ return null } }
+  function matSave(open){
+    if(!$('matForm')) return;
+    var d={open:open===undefined?!$('matForm').hidden:open,v:{}}; MAT_IDS.forEach(function(id){ d.v[id]=$(id).value });
+    try{ localStorage.setItem(matKey()+'.draft',JSON.stringify(d)) }catch(e){}
+  }
+  function matRestore(){
+    var d=matDraft(); if(!d||!$('matForm')) return;
+    MAT_IDS.forEach(function(id){ $(id).value=d.v[id]||'' });
+    var b=$('matPick'); if(b&&$('matStage').value){ b.textContent=$('matStage').value; b.classList.remove('ph') }
+    if(d.open) matView(true);
   }
   function matShow(j){
     if(!j.request&&formStep()) history.replaceState(null,'',location.href);
@@ -2932,21 +2946,26 @@ function showHome(on){
           +(p.city?'<p class="mat-city">'+esc(p.city)+'</p>':'')+'<p class="mat-why">'+esc(p.why)+'</p></div>';
       }).join('');
     }).join('')+'</div>';
-    matPaint(h); matPicker();
+    matPaint(h); matPicker(); matRestore();
   }
   /* intro <-> form, so that "back" (the link, or the phone's own) returns from the form to the intro */
-  function matView(form){ if(!$('matForm')) return false; $('matIntro').hidden=form; $('matForm').hidden=!form; window.scrollTo(0,0); return true }
+  function matView(form){ if(!$('matForm')) return false; $('matStart').hidden=form; $('matForm').hidden=!form; if(!form) window.scrollTo(0,0); return true }
   function onForm(){ var f=$('matForm'); return !!f&&!f.hidden&&location.hash==='#/brief' }
   function formStep(){ return !!(history.state&&history.state.matForm) }
-  window.addEventListener('popstate',function(){ if(location.hash==='#/brief') matView(formStep()) });
+  window.addEventListener('popstate',function(){
+    if(location.hash!=='#/brief') return;
+    var here=$('matPage').getBoundingClientRect().height>0;   /* false when arriving from another page */
+    matView(formStep()); if(here) matSave(formStep());
+  });
+  matBox.addEventListener('input',function(){ matSave() });
   document.addEventListener('click',function(e){
     if(!(e.target.closest&&e.target.closest('#matPage .back'))||!onForm()) return;
     e.preventDefault(); e.stopPropagation();
-    if(formStep()) history.back(); else matView(false);
+    if(formStep()) history.back(); else { matView(false); matSave(false) }
   },true);
   matBox.addEventListener('click',function(e){
     if(!e.target.closest('#matStart')) return;
-    matView(true); history.pushState({matForm:1},'',location.href);
+    matView(true); matSave(true); history.pushState({matForm:1},'',location.href);
   });
   matBox.addEventListener('submit',function(e){
     e.preventDefault(); var b=$('matSend'), n=$('matNote'); if(b.classList.contains('busy')) return;
@@ -2954,7 +2973,7 @@ function showHome(on){
     n.classList.add('err');
     if(!data.goals){ n.textContent='Tell us your goals first.'; return }
     n.textContent=''; b.classList.add('busy'); b.textContent='sending\u2026';
-    matToken().then(function(t){ data.token=t; return api('brief',data) }).then(function(j){ matRun++; matKeep(j); matShow(j); window.scrollTo(0,0); if(formStep()) history.back() },function(){
+    matToken().then(function(t){ data.token=t; return api('brief',data) }).then(function(j){ try{ localStorage.removeItem(matKey()+'.draft') }catch(e){} matRun++; matKeep(j); matShow(j); window.scrollTo(0,0); if(formStep()) history.back() },function(){
       b.classList.remove('busy'); b.textContent='send \u2192'; n.textContent='Could not send. Please try again.';
     });
   });
