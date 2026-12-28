@@ -3102,7 +3102,7 @@ var _scrollT=0; document.addEventListener('scroll',function(){var n=Date.now(); 
 setInterval(checkExpiry,30000);
 $('resetBtn').addEventListener('click',function(){selCats={};selTags={};saveSel();renderSearch()});
 /* browser top bar: dark while the strip is in view, paper once it has scrolled away */
-(function(){var st=document.querySelector('.strip');function h(){document.documentElement.style.setProperty('--stripH',st.offsetHeight+'px')}h();addEventListener('resize',h);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(h)})();
+(function(){var st=document.querySelector('.strip');function h(){if(st.offsetHeight)document.documentElement.style.setProperty('--stripH',st.offsetHeight+'px')}h();if(window.ResizeObserver)new ResizeObserver(h).observe(st);addEventListener('resize',h);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(h)})();
 (function(){var m=document.getElementById('themeColor');function u(){m.setAttribute('content',(window.scrollY<36)?'#170006':'#FAFBE3')}addEventListener('scroll',u,{passive:true});addEventListener('hashchange',u);u()})();
 loadData(route);
 </script>
