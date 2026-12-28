@@ -824,6 +824,8 @@ body.is-brief>.strip,body.is-brief .strip{display:none}
 body.is-brief .head{border-bottom:0}
 .brief-top .ac-pw{white-space:nowrap}.brief-top .lb-hello{margin-left:auto;text-transform:uppercase}
 @media(min-width:1001px){.brief-top .ac-pw{display:none}}
+#acct .lb-hello,.brief-top .lb-hello{text-decoration:none}
+#acct .lb-hello:hover,.brief-top .lb-hello:hover{text-decoration:underline}
 #acct .lb-clockbox{display:none}   /* no London time on the account pages */
 #acct .lb-body{opacity:1}
 #acct .lb-stage{display:block;place-items:unset;overflow-y:auto;padding:26px 0 28px;scrollbar-width:none}
@@ -881,7 +883,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 @media(max-width:1000px){#matBox .mat-about{width:66.7vw;line-height:1.55}}
 /* PC: with the form open, the intro stays on the left and the form sits on the right, their tops level */
 @media(min-width:1001px){
-  #matBox:has(>#matForm:not([hidden])){max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,440px));justify-content:space-between;align-items:start;column-gap:48px}
+  #matBox:has(>#matForm:not([hidden])){max-width:none;display:grid;grid-template-columns:minmax(0,440px) 289px;justify-content:space-between;align-items:start;column-gap:48px}
   #matBox>#matForm{grid-column:2;grid-row:1}
   #matBox>#matForm>:first-child,#matBox>#matIntro>:first-child{margin-top:0}
 }
@@ -951,7 +953,7 @@ gaView(); window.addEventListener('hashchange',gaView);
 
 <div class="strip"><span class="s1">A curated directory<span class="ph-x"> for consumer enterprise and luxury</span></span><span class="s2"><span class="pw-ph">The Directory, </span><span class="pw-pc">Powered </span>by <a href="https://www.sabi.london" target="_blank" rel="noopener">sabi.london</a></span><button type="button" class="menu-btn" id="menuBtn" aria-haspopup="dialog" aria-controls="home"><span>Menu</span><i aria-hidden="true">+</i></button></div>
 
-<div class="lb-top brief-top"><span class="lb-tag">A resource for consumer enterprise and luxury</span><span class="ac-pw">Powered by <a href="https://www.sabi.london" target="_blank" rel="noopener">sabi.london</a></span><span class="lb-hello" id="briefHello"></span></div>
+<div class="lb-top brief-top"><span class="lb-tag">A resource for consumer enterprise and luxury</span><span class="ac-pw">Powered by <a href="https://www.sabi.london" target="_blank" rel="noopener">sabi.london</a></span><a class="lb-hello" id="briefHello" href="#/account"></a></div>
 <header class="head">
   <a class="logo" href="#/" aria-label="+bureau">+bureau</a>
   <div class="head-r">
@@ -1037,7 +1039,7 @@ gaView(); window.addEventListener('hashchange',gaView);
   <div class="lb-top">
     <span class="lb-tag">A resource for consumer enterprise and luxury</span>
     <span class="ac-pw">Powered by <a href="https://www.sabi.london" target="_blank" rel="noopener">sabi.london</a></span>
-    <span class="lb-hello" id="acctHello"></span>
+    <a class="lb-hello" id="acctHello" href="#/account"></a>
   </div>
   <div class="lb-body">
     <div class="lb-left">
@@ -2841,6 +2843,7 @@ function showHome(on){
   }
   /* open / close, called from route() */
   var waiting=null;
+  $('acctHello').addEventListener('click',function(e){ e.preventDefault(); var t=document.querySelector('#acctMenu [data-p="acc"]'); if(t) t.click() });   /* already on the account: go to your details */
   window.showAcct=function(on){
     ac.classList.toggle('on',on); ac.setAttribute('aria-hidden',on?'false':'true');
     document.documentElement.classList.toggle('acct-open',on);
