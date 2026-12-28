@@ -892,7 +892,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   .sh-tab:hover{opacity:1}
   .sh-n{flex:none;width:18px;font-family:var(--font-mono);font-weight:300;font-size:12px}
   .sh-q{flex:1;font-family:var(--font-body);font-weight:500;font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
-  .sh:not(:first-child) .sh-q{font-family:var(--font-mono);font-weight:300;font-size:12px}
+  .sh:not(:first-child) .sh-q{font-family:var(--font-mono);font-weight:300;font-size:13px}
   .sh-body{box-sizing:border-box;height:calc(100% - (6 - var(--i)) * var(--rh));overflow:hidden;padding:2px 32px 18px;visibility:hidden;transition:visibility 0s .55s}   /* a closed row shows its question only */
   .sh.open .sh-body{visibility:visible;transition:none}
   .sh-body .mat-q,.sh-body #matPick,.sh-body #matDrop{display:none!important}
@@ -905,7 +905,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   .sh-words button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
   .sh-intro{display:flex;align-items:flex-end;justify-content:flex-end;height:100%}
   .sh-intro p{width:36ch;max-width:100%;margin:0;text-align:justify;-webkit-hyphens:auto;hyphens:auto;font-family:var(--font-body);font-style:italic;font-weight:300;font-size:15px;line-height:1.5}
-  .mat-foot{position:absolute;left:0;right:0;bottom:0;height:var(--foot);box-sizing:border-box;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:20px 32px 0}
+  .mat-foot{position:absolute;left:0;right:0;bottom:0;height:var(--foot);box-sizing:border-box;border-top:1px solid rgba(33,29,29,.35);display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:20px 32px 0}
   #matBox .mat-foot .mat-small{margin:0;font-size:13px;opacity:.82}
   #matBox .mat-foot .ac-row{margin:4px 0 0}
   .brief-star{display:block;position:fixed;left:var(--gutter);bottom:28px;width:10.83vh;aspect-ratio:1;fill:var(--text);animation:brief-turn 10s linear infinite}
@@ -920,11 +920,11 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   #matBox>#matForm,#matBox>#matForm[hidden]{display:flex;flex-direction:column;width:auto;max-width:none;margin:32px calc(-1 * var(--gutter)) 0;padding:0}
   #matPage{position:relative}
   .brief-star{display:block;position:absolute;top:19px;right:var(--gutter);width:48px;height:48px;fill:var(--text);animation:brief-turn 10s linear infinite}
-  .sh:first-child .sh-tab{padding-bottom:58px}   /* with the body's 2px: 60px under 'Build your brief', three times the old 20px */
+  .sh:first-child .sh-tab{padding-bottom:22px}   /* with the body's 2px: 24px under 'Build your brief' */
   .sh{border-top:1px solid rgba(33,29,29,.35)}
   .sh-tab{display:block;width:100%;padding:18px var(--gutter);text-align:left;color:var(--text);cursor:pointer}
   .sh-q{font-family:var(--font-body);font-weight:500;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;line-height:1.5}
-  .sh:not(:first-child) .sh-q{font-family:var(--font-mono);font-weight:300;font-size:12px}
+  .sh:not(:first-child) .sh-q{font-family:var(--font-mono);font-weight:300;font-size:13px}
   .sh-body{display:none;padding:2px var(--gutter) 20px}
   .sh:first-child .sh-body,.sh.open .sh-body{display:block}
   .sh-body .mat-q,.sh-body #matPick,.sh-body #matDrop,#matBox .sh-body .ac-f:has(>#matStage){display:none!important}
@@ -3036,7 +3036,7 @@ function showHome(on){
         +matSheetHtml(4,'Any deadlines we should know about?',matField('matDeadlines','Any deadlines we should know about?',500,'any dates we should know'))
         +matSheetHtml(5,'Anything else we should know?',matField('matNotes','Anything else we should know?',1500,'budget, location, what you\u2019ve tried'))
         +'</div><div class="mat-foot"><p class="mat-small">Only the +bureau team can see your responses.<br>Read more in our <a href="https://www.sabi.london/legal" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">privacy policy</a>.</p>'
-        +'<div class="ac-row"><button type="submit" class="mat-go" id="matSend">send \u2192</button><span class="ac-note" id="matNote" role="status"></span></div></div>'
+        +'<div class="ac-row"><button type="submit" class="mat-go" id="matSend">submit \u2192</button><span class="ac-note" id="matNote" role="status"></span></div></div>'
         +(j.sets.length?'':matStar())+'</form>';
     } else if(!j.request.sent){
       h+='<p class="ac-h">Your '+monthName(j.month)+' brief is in. Your five picks will be here by '+esc(j.request.due)+'.</p><p class="mat-small">We\u2019ll email you when they land. The form opens again on 1 '+next+'.</p>';
@@ -3070,9 +3070,9 @@ function showHome(on){
     var data={stage:$('matStage').value,goals:$('matGoals').value.trim(),projects:$('matProjects').value.trim(),deadlines:$('matDeadlines').value.trim(),notes:$('matNotes').value.trim()};
     n.classList.add('err');
     if(!data.goals){ n.textContent='Tell us your goals first.'; matSheet(2); return }
-    n.textContent=''; b.classList.add('busy'); b.textContent='sending\u2026';
+    n.textContent=''; b.classList.add('busy'); b.textContent='submitting\u2026';
     matToken().then(function(t){ data.token=t; return api('brief',data) }).then(function(j){ try{ localStorage.removeItem(matKey()+'.draft') }catch(e){} matRun++; matKeep(j); matShow(j); window.scrollTo(0,0); if(formStep()) history.back() },function(){
-      b.classList.remove('busy'); b.textContent='send \u2192'; n.textContent='Could not send. Please try again.';
+      b.classList.remove('busy'); b.textContent='submit \u2192'; n.textContent='Could not send. Please try again.';
     });
   });
   /* the Matches page (route #/matches) */
