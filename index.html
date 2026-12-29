@@ -3013,6 +3013,10 @@ function showHome(on){
       if(!matWide()&&t.offsetParent&&t.scrollHeight>t.clientHeight) t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight)+'px';
     });
   }
+  /* every arrival on Brief starts with 'Build your brief' open, even when the form is still there from last time */
+  function matReset(){ if(location.hash==='#/brief') setTimeout(function(){ matSheet(0) },0) }
+  window.addEventListener('hashchange',matReset);
+  window.addEventListener('pageshow',matReset);
   window.addEventListener('resize',function(){ matSheet(matAt); matGrow() });   /* PC <-> phone width */
   function matSheet(n){
     var f=$('matForm'); if(!f) return; matAt=n;
