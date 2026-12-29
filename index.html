@@ -3062,7 +3062,7 @@ function showHome(on){
       matSheet(n);
     }
     else return;
-    var ta=tab.parentNode.querySelector('textarea'); if(ta) ta.focus({preventScroll:true});
+    var ta=tab.parentNode.querySelector('textarea'); if(ta&&matWide()) ta.focus({preventScroll:true});   /* phone: the keyboard waits for a tap in the field */
     if(!matWide()) tab.scrollIntoView({block:'nearest'});
   });
   matBox.addEventListener('submit',function(e){
