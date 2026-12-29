@@ -922,8 +922,8 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   #matPage{position:relative}
   .brief-star{display:block;position:absolute;top:19px;right:var(--gutter);width:48px;height:48px;fill:var(--text);animation:brief-turn 10s linear infinite}
   .sh.open:first-child .sh-tab{padding-bottom:22px}   /* with the body's 2px: 24px under 'Build your brief' */
-  .sh{border-top:1px solid rgba(33,29,29,.35)}
-  .sh:first-child{border-top:2px dotted rgba(33,29,29,.55)}   /* tear-off line */
+  .sh{border-top:.5px solid rgba(33,29,29,.35)}
+  .sh:first-child{border-top:0;background:repeating-linear-gradient(90deg,rgba(33,29,29,.35) 0 6px,transparent 6px 10px) top/100% .5px no-repeat}   /* tear-off line */
   .sh-tab{display:block;width:100%;padding:18px var(--gutter);text-align:left;color:var(--text);cursor:pointer}
   .sh-q{font-family:var(--font-body);font-weight:500;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;line-height:1.5}
   .sh:not(:first-child) .sh-q{font-family:var(--font-mono);font-weight:300;font-size:13px}
@@ -937,8 +937,12 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   .sh-words button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
   .sh-intro{display:flex;justify-content:flex-end}
   .sh-intro p{margin:0;text-align:right;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5}
-  .mat-foot{border-top:1px solid rgba(33,29,29,.35);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px var(--gutter)}
+  .mat-foot{border-top:.5px solid rgba(33,29,29,.35);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px var(--gutter)}
   #matBox .mat-foot .mat-small{margin:0;font-size:13px}
+  #matBox #matSend{white-space:nowrap;flex:none}
+  #matBox .mat-foot{align-items:flex-end}
+  body.is-brief #matPage{padding-bottom:0}   /* the last row runs down to the footer line */
+  #matBox .mat-foot .ac-row{margin:0 0 0 auto;align-self:flex-end;justify-content:flex-end}
 }
 @keyframes brief-turn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.sh{transition:none!important}.brief-star{animation:none!important}}
@@ -2944,7 +2948,7 @@ function showHome(on){
   }
   /* The intro and its button show at once. The server's answer (a few seconds) only changes the page if there is
      something to change: already sent this month, picks to show, or not a member. The last answer is remembered. */
-  function matKey(){ return 'bureau.brief.'+((window.bureauUser||{}).uid||'') }
+  function matKey(){ var u=(window.bureauUser||{}).uid; try{ if(u) localStorage.setItem('bureau.brief.uid',u); else if(!window.bureauAuthKnown) u=localStorage.getItem('bureau.brief.uid') }catch(e){} return 'bureau.brief.'+(u||'') }
   function matMonth(){ return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7) }
   function matKeep(j){ try{ localStorage.setItem(matKey(),JSON.stringify(j)) }catch(e){} }
   function matLast(){
@@ -2956,6 +2960,7 @@ function showHome(on){
   function matGreet(){ var h=$('briefHello'), u=window.bureauUser; h.textContent=u?($('acctHello').textContent||'Hello, '+(u.displayName||'there')):'' }
   function matLoad(){
     var run=++matRun, last=matLast(), shown=JSON.stringify(last), open=$('matForm'); if(!open||last.request) matShow(last);
+    else if(MAT_IDS.every(function(id){ return !$(id).value })){ matRestore(); matSheet(matAt) }   /* form went up before sign-in: bring back the draft */
     matToken().then(function(t){ return api('matches',{token:t}) }).then(function(j){
       if(run!==matRun) return; matKeep(j);
       var f=$('matForm'); if(f&&!j.request) return;   /* never wipe a form someone is filling in */
@@ -3085,7 +3090,7 @@ function showHome(on){
   function matOpen(){
     matGreet();
     if(window.bureauUser){ try{ sessionStorage.removeItem('bureau.toMatches') }catch(e){} matLoad(); return }
-    if(!window.bureauAuthKnown){ matPaint(MAT_WAIT); return }
+    if(!window.bureauAuthKnown){ if(!$('matForm')) matShow(matLast()); return }
     try{ sessionStorage.setItem('bureau.toMatches','1') }catch(e){}
     matRun++; matPaint(MAT_ABOUT+'<p class="mat-small"><a href="#/" style="color:inherit">Log in</a> to see your brief.</p>');
   }
