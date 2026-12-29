@@ -920,13 +920,13 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   #matBox>#matForm,#matBox>#matForm[hidden]{display:flex;flex-direction:column;width:auto;max-width:none;margin:32px calc(-1 * var(--gutter)) 0;padding:0}
   #matPage{position:relative}
   .brief-star{display:block;position:absolute;top:19px;right:var(--gutter);width:48px;height:48px;fill:var(--text);animation:brief-turn 10s linear infinite}
-  .sh:first-child .sh-tab{padding-bottom:22px}   /* with the body's 2px: 24px under 'Build your brief' */
+  .sh.open:first-child .sh-tab{padding-bottom:22px}   /* with the body's 2px: 24px under 'Build your brief' */
   .sh{border-top:1px solid rgba(33,29,29,.35)}
   .sh-tab{display:block;width:100%;padding:18px var(--gutter);text-align:left;color:var(--text);cursor:pointer}
   .sh-q{font-family:var(--font-body);font-weight:500;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;line-height:1.5}
   .sh:not(:first-child) .sh-q{font-family:var(--font-mono);font-weight:300;font-size:13px}
   .sh-body{display:none;padding:2px var(--gutter) 20px}
-  .sh:first-child .sh-body,.sh.open .sh-body{display:block}
+  .sh.open .sh-body{display:block}
   .sh-body .mat-q,.sh-body #matPick,.sh-body #matDrop,#matBox .sh-body .ac-f:has(>#matStage){display:none!important}
   #matBox .sh-body .ac-f{display:block;margin:0}
   #matBox .sh-body .ac-ta{display:block;width:100%;min-height:90px;box-sizing:border-box;padding:0;border:0;border-radius:0;outline:0;background:transparent;font-family:var(--font-body);font-weight:300;font-size:16px;line-height:1.5;color:var(--text)}
@@ -3022,7 +3022,7 @@ function showHome(on){
     matGrow();
     var st=$('matStage'); [].forEach.call(f.querySelectorAll('.sh-words button'),function(b){ b.setAttribute('aria-pressed',b.textContent===st.value?'true':'false') });
   }
-  var STAGES=['Idea or pre-launch','Launched in the last year','Growing','Established'];
+  var STAGES=['Pre-launch','Growth','Established'];
   function matShow(j){
     if(!j.request&&formStep()) history.replaceState(null,'',location.href);
     var next=MONTHS[+j.month.slice(5,7)%12], h='';
@@ -3055,10 +3055,10 @@ function showHome(on){
   matBox.addEventListener('input',function(e){ matLimit(e); matSave(); matGrow() });
   matBox.addEventListener('click',function(e){
     var tab=e.target.closest('.sh-tab'), word=e.target.closest('.sh-words button');
-    if(word){ $('matStage').value=word.textContent; var p=$('matPick'); if(p){ p.textContent=word.textContent; p.classList.remove('ph') } matSave(); matSheet(2); tab=$('matForm').querySelectorAll('.sh-tab')[2] }
+    if(word){ $('matStage').value=word.textContent; var p=$('matPick'); if(p){ p.textContent=word.textContent; p.classList.remove('ph') } matSave(); matSheet(matAt); return }
     else if(tab){
       var n=[].indexOf.call($('matForm').querySelectorAll('.sh-tab'),tab);
-      if(matWide()&&n&&n===matAt){ matSheet(0); return }
+      if(n&&n===matAt){ matSheet(0); return }
       matSheet(n);
     }
     else return;
