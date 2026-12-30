@@ -1953,9 +1953,11 @@ function doUndo(){var u=undoStack.pop();if(!u)return;u.undo();redoStack.push(u);
 function doRedo(){var u=redoStack.pop();if(!u)return;u.redo();undoStack.push(u);renderSaved();refreshSaveBtn();toast(u.gone+' — tap to ','undo',doUndo,true)}
 document.addEventListener('click',function(e){
   var d=e.target.closest&&e.target.closest('.row .del');if(!d)return;e.preventDefault();e.stopPropagation();
-  var id=+d.getAttribute('data-id'),snap=libRemoveLead(id);if(!snap)return;
+  openLeadDel(+d.getAttribute('data-id'))},true);
+function leadDelete(id){
+  var snap=libRemoveLead(id);if(!snap)return;
   undoStack.push({undo:function(){libRestoreLead(snap)},redo:function(){libRemoveLead(id)},msg:'restored to library',gone:'removed from library'});redoStack=[];
-  renderSaved();toast('removed from library — tap to ','undo',doUndo,true)},true);
+  renderSaved();toast('removed from library — tap to ','undo',doUndo,true)}
 document.addEventListener('click',function(e){
   var d=e.target.closest&&e.target.closest('.row .rm');if(!d)return;e.preventDefault();e.stopPropagation();
   var id=+d.getAttribute('data-id'),pid=libProj,p=pid&&projById(pid);if(!p||p.leads.indexOf(id)<0)return;
@@ -2186,6 +2188,14 @@ function openProjDel(pid){
   pjEl.innerHTML='<div class="pj-card" role="dialog" aria-modal="true" aria-label="Confirm delete"><h2 class="pj-t pj-t-del">confirm delete</h2><p class="pj-sub">Are you sure you would like to delete this project?</p><div class="pj-confirm"><button type="button" class="pj-done" data-pj-close>cancel</button><button type="button" class="pj-done pj-del" data-pj-del>delete</button></div></div>';
   document.body.appendChild(pjEl);
 }
+/* the same box for the bin on a lead */
+function openLeadDel(id){
+  closePop(); pjClose(true);
+  pjSt={lead:id,view:'del'}; pjDirty=false;
+  pjEl=document.createElement('div'); pjEl.className='pj-lb';
+  pjEl.innerHTML='<div class="pj-card" role="dialog" aria-modal="true" aria-label="Confirm delete"><h2 class="pj-t pj-t-del">confirm delete</h2><p class="pj-sub">Are you sure you would like to delete this lead?</p><div class="pj-confirm"><button type="button" class="pj-done" data-pj-close>cancel</button><button type="button" class="pj-done pj-del" data-pj-del>delete</button></div></div>';
+  document.body.appendChild(pjEl);
+}
 function projDelete(pid){
   var snap=projRemove(pid); if(!snap) return;
   undoStack.push({undo:function(){projRestore(snap)},redo:function(){projRemove(snap.proj.id)},msg:'project restored',gone:'project deleted'});redoStack=[];
@@ -2200,7 +2210,7 @@ document.addEventListener('mousedown',function(e){ if(pjEl&&e.target===pjEl) pjC
 document.addEventListener('click',function(e){
   if(!pjEl||!e.target.closest) return;
   if(e.target.closest('[data-pj-close]')){ pjClose(); return }
-  if(e.target.closest('[data-pj-del]')){ var dp=pjSt.del; pjClose(true); projDelete(dp); return }
+  if(e.target.closest('[data-pj-del]')){ var dp=pjSt.del, dl=pjSt.lead; pjClose(true); if(dl!==undefined) leadDelete(dl); else projDelete(dp); return }
   var pk=e.target.closest('[data-pj-pick]');
   if(pk){ projToggle(pk.getAttribute('data-pj-pick'),pjSt.id); pjDirty=true; refreshBar(); pjDraw(); return }
   if(e.target.closest('[data-pj-new]')){ if(LIB.projects.length>=CONFIG.MAX_PROJECTS){ toast('you can have up to '+CONFIG.MAX_PROJECTS+' projects',null,null,false,4000); return } pjSt.view='name'; pjDraw() }
