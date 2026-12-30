@@ -947,12 +947,14 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   #matBox .mat-foot .ac-row{margin:0 0 0 auto;align-self:flex-end;justify-content:flex-end}
 }
 #matForm.still,#matForm.still *{transition:none!important}
-#matBox .sh-words{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:32px}   /* question one: side by side, centred */
+#matBox .sh-words{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;column-gap:32px}   /* question one: side by side, left */
+@media(min-width:1001px){#matBox .sh-words{margin-top:28px}}   /* 56px above the options, twice the old 28px */
 #matBox .sh:first-child .sh-q{font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1.5px;text-transform:uppercase}   /* Gemeli Mono caps */
 @media(max-width:1000px){#matBox .sh-body .ac-ta::placeholder{color:#211D1D;opacity:.75;font-style:normal}}   /* prompts as on PC */
 /* phone: no dimming or flash when a question or an option is tapped */
 @media(max-width:1000px){#matBox .sh-tab,#matBox .sh-words button{-webkit-tap-highlight-color:transparent}
   #matBox .sh-tab:hover,#matBox .sh-tab:active,#matBox .sh-words button:hover,#matBox .sh-words button:active{opacity:1;background:transparent}}
+@media(max-width:1000px){#matBox #matSend .mat-arr{position:relative;top:1px}}   /* arrow level with the middle of 'submit' */
 @keyframes brief-turn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.sh{transition:none!important}.brief-star{animation:none!important}}
 @media(max-width:1000px){#matBox #matForm{padding-top:20px}}   /* phone: 60px between the intro and the form (was 40px) */
@@ -3062,7 +3064,7 @@ function showHome(on){
         +matSheetHtml(4,'Any deadlines we should know about?',matField('matDeadlines','Any deadlines we should know about?',500,'any dates we should know'))
         +matSheetHtml(5,'Anything else we should know?',matField('matNotes','Anything else we should know?',1500,'budget, location, what you\u2019ve tried'))
         +'</div><div class="mat-foot"><p class="mat-small">Only the +bureau team can see your responses.<br>Read more in our <a href="https://www.sabi.london/legal" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">privacy policy</a>.</p>'
-        +'<div class="ac-row"><button type="submit" class="mat-go" id="matSend">submit \u2192</button><span class="ac-note" id="matNote" role="status"></span></div></div>'
+        +'<div class="ac-row"><button type="submit" class="mat-go" id="matSend">submit <span class="mat-arr">\u2192</span></button><span class="ac-note" id="matNote" role="status"></span></div></div>'
         +(j.sets.length?'':matStar())+'</form>';
     } else if(!j.request.sent){
       h+='<p class="ac-h">Your '+monthName(j.month)+' brief is in. Your five picks will be here by '+esc(j.request.due)+'.</p><p class="mat-small">We\u2019ll email you when they land. The form opens again on 1 '+next+'.</p>';
@@ -3098,7 +3100,7 @@ function showHome(on){
     if(!data.goals){ n.textContent='Tell us your goals first.'; matSheet(2); return }
     n.textContent=''; b.classList.add('busy'); b.textContent='submitting\u2026';
     matToken().then(function(t){ data.token=t; return api('brief',data) }).then(function(j){ try{ localStorage.removeItem(matKey()+'.draft') }catch(e){} matRun++; matKeep(j); matShow(j); window.scrollTo(0,0); if(formStep()) history.back() },function(){
-      b.classList.remove('busy'); b.textContent='submit \u2192'; n.textContent='Could not send. Please try again.';
+      b.classList.remove('busy'); b.innerHTML='submit <span class="mat-arr">\u2192</span>'; n.textContent='Could not send. Please try again.';
     });
   });
   /* the Matches page (route #/matches) */
