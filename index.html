@@ -1165,14 +1165,17 @@ gaView(); window.addEventListener('hashchange',gaView);
         </div>
         <div class="sub-card sub-dark">
           <p class="sub-eye">membership</p>
-          <p class="sub-big">£XX</p>
+          <p class="sub-big" id="subPrice">£18</p>
+          <div id="subPlans" hidden><button type="button" data-plan="month" data-price="£18" aria-pressed="true">monthly</button><button type="button" data-plan="quarter" data-price="£40">3 months</button><button type="button" data-plan="year" data-price="£150">annual</button></div>
           <ul class="sub-list">
             <li>Unlimited directory searches</li>
             <li>Extended library features</li>
             <li>Personalised monthly recommendations</li>
           </ul>
-          <button type="button" class="sub-btn" disabled>coming soon</button>
+          <button type="button" class="sub-btn" id="subJoin" disabled>coming soon</button>
         </div>
+        <p id="subNote" role="status"></p>
+        <div id="subPay"></div>
       </section>
       <section class="ac-panel" data-panel="sup" aria-label="Support">
         <form id="spForm" autocomplete="off" novalidate>
@@ -1371,7 +1374,7 @@ function guestFresh(){   /* a tab left open over Sunday 00:00 clears too */
 }
 LIB=guestLoad();
 
-function isMember(){ if(MEMBER) return true; try{ return localStorage.getItem('bureau.devMember')==='1' }catch(e){ return false } }   /* the devMember line is for testing: remove it when payments exist */
+function isMember(){ return MEMBER }
 function libCap(){ return isMember()?CONFIG.MAX_BOOKMARKS_MEMBER:CONFIG.MAX_BOOKMARKS }
 
 /* saving: on the device for visitors, on the account for logged-in people */
@@ -3510,6 +3513,54 @@ onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.bureauAuth
   th.addEventListener('pointerup',end); th.addEventListener('pointercancel',end);
   q();
 })();
+</script>
+<style>
+#subPlans{display:flex;gap:16px;margin:0 0 16px}
+#subPlans[hidden]{display:none}
+#subPlans button{font:inherit;font-family:var(--font-mono);font-size:13px;text-transform:uppercase;color:inherit;cursor:pointer;padding:4px 0}
+#subPlans button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+#subNote,#subPay{grid-column:1/-1;width:100%}
+</style>
+<script src="https://js.stripe.com/endive/stripe.js" async></script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+const PK='pk_test_51TEG0fENyKULqtzKyADayIaaGv7jliLhCJhBJM8OanTdib9BpM8HtIgsIdnaIB6tlsRfvGC6vYlEPyzx436mk0Rq00zgeeOuMD';   /* pk_test_... while testing, pk_live_... to launch. Never the sk_ key. */
+const ready=PK.startsWith('pk_live_')||(PK.startsWith('pk_test_')&&/[?&]paytest=1/.test(location.search));
+const app=getApp(), auth=getAuth(app), db=getFirestore(app), fns=getFunctions(app,'europe-west2');
+const $=id=>document.getElementById(id), join=$('subJoin'), note=$('subNote');
+let plan='month', member=false, checkout=null, stop=null;
+function close(){ if(checkout){ checkout.destroy(); checkout=null } }
+function draw(){
+  $('subPlans').hidden=!ready||member;
+  join.disabled=!member&&!ready;
+  join.textContent=member?'manage subscription':ready?'join':'coming soon';
+  const free=document.querySelector('.sub-card:not(.sub-dark) .sub-btn'); if(free) free.hidden=member;
+}
+$('subPlans').addEventListener('click',e=>{
+  const b=e.target.closest('[data-plan]'); if(!b) return;
+  plan=b.dataset.plan; close(); $('subPrice').textContent=b.dataset.price;
+  $('subPlans').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+});
+join.addEventListener('click',async()=>{
+  if(!auth.currentUser){ note.textContent='Please log in first.'; return }
+  join.disabled=true; note.textContent='';
+  try{
+    if(member){ location.href=(await httpsCallable(fns,'createPortal')()).data.url; return }
+    close();
+    const {clientSecret}=(await httpsCallable(fns,'createCheckout')({plan})).data;
+    checkout=await Stripe(PK).createEmbeddedCheckoutPage({fetchClientSecret:async()=>clientSecret,
+      onComplete:()=>{ note.textContent='Thank you, welcome to membership.'; setTimeout(close,2500) }});
+    checkout.mount('#subPay');
+  }catch(e){ note.textContent='That didn’t work. Please try again or contact support.'; console.error(e) }
+  draw();
+});
+onAuthStateChanged(auth,u=>{
+  if(stop) stop(); stop=null; member=false; close(); note.textContent=''; draw();
+  if(u) stop=onSnapshot(doc(db,'users',u.uid),d=>{ member=(d.data()||{}).plan==='member'; draw() });
+});
 </script>
 </body>
 </html>
