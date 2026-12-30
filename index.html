@@ -946,6 +946,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   body.is-brief #matPage{padding-bottom:0}   /* the last row runs down to the footer line */
   #matBox .mat-foot .ac-row{margin:0 0 0 auto;align-self:flex-end;justify-content:flex-end}
 }
+#matForm.still,#matForm.still *{transition:none!important}
 @keyframes brief-turn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.sh{transition:none!important}.brief-star{animation:none!important}}
 @media(max-width:1000px){#matBox #matForm{padding-top:20px}}   /* phone: 60px between the intro and the form (was 40px) */
@@ -3021,7 +3022,13 @@ function showHome(on){
     });
   }
   /* every arrival on Brief starts with 'Build your brief' open, even when the form is still there from last time */
-  function matReset(){ if(location.hash==='#/brief') setTimeout(function(){ matSheet(0) },0) }
+  /* open 'Build your brief' with no animation; rows animate only when clicked */
+  function matStill(){
+    var f=$('matForm'); if(!f) return;
+    f.classList.add('still'); matSheet(0); void f.offsetHeight;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ f.classList.remove('still') }) });
+  }
+  function matReset(){ if(location.hash==='#/brief') setTimeout(matStill,0) }
   window.addEventListener('hashchange',matReset);
   window.addEventListener('pageshow',matReset);
   window.addEventListener('resize',function(){ matSheet(matAt); matGrow() });   /* PC <-> phone width */
@@ -3061,7 +3068,7 @@ function showHome(on){
           +(p.city?'<p class="mat-city">'+esc(p.city)+'</p>':'')+'<p class="mat-why">'+esc(p.why)+'</p></div>';
       }).join('');
     }).join('')+'</div>';
-    matPaint(h); matPicker(); matRestore(); matSheet(0); matGrow();
+    matPaint(h); matPicker(); matRestore(); matStill(); matGrow();
   }
   function formStep(){ return !!(history.state&&history.state.matForm) }
   matBox.addEventListener('beforeinput',function(e){ if(e.target.tagName==='TEXTAREA') e.target.dataset.ok=e.target.value });
