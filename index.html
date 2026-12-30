@@ -950,6 +950,9 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 #matBox .sh-words{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:32px}   /* question one: side by side, centred */
 #matBox .sh:first-child .sh-q{font-family:var(--font-mono);font-weight:300;font-size:13px;letter-spacing:1.5px;text-transform:uppercase}   /* Gemeli Mono caps */
 @media(max-width:1000px){#matBox .sh-body .ac-ta::placeholder{color:#211D1D;opacity:.75;font-style:normal}}   /* prompts as on PC */
+/* phone: no dimming or flash when a question or an option is tapped */
+@media(max-width:1000px){#matBox .sh-tab,#matBox .sh-words button{-webkit-tap-highlight-color:transparent}
+  #matBox .sh-tab:hover,#matBox .sh-tab:active,#matBox .sh-words button:hover,#matBox .sh-words button:active{opacity:1;background:transparent}}
 @keyframes brief-turn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.sh{transition:none!important}.brief-star{animation:none!important}}
 @media(max-width:1000px){#matBox #matForm{padding-top:20px}}   /* phone: 60px between the intro and the form (was 40px) */
