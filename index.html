@@ -3523,6 +3523,7 @@ onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.bureauAuth
 #subNote{grid-column:1/-1;width:100%}
 #subOver{position:fixed;inset:0;z-index:1000;overflow-y:auto;background:rgba(33,29,29,.55);padding:40px 16px;box-sizing:border-box}
 #subOver[hidden]{display:none}
+@media(max-width:1000px){#subOver::before{content:'';position:fixed;left:0;right:0;top:0;height:12px;background:#838176}}   /* as on the search-limit lightbox: a solid top edge for the phone to take its top strip colour from */
 html.paying,html.paying body{background:#838176!important}   /* the page colour under the dim, so the phone's top strip matches */
 html.acct-open body>#subOver:not([hidden]){visibility:visible}   /* phone hides everything outside the account screen */
 #subBox{max-width:480px;margin:0 auto;background:#fff;border-radius:14px;padding:8px 0 16px;overflow:hidden}
