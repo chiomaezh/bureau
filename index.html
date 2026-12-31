@@ -1148,7 +1148,7 @@ gaView(); window.addEventListener('hashchange',gaView);
       <section class="ac-panel" data-panel="news" aria-label="Newsletter">
         <div class="nl-ad">
           <h2 class="nl-name">Off Paper<sup class="nl-tm">™</sup></h2>
-          <p class="nl-tag">Talk therapy for brand people</p>
+          <p class="nl-tag">Talk Therapy for Brand People</p>
           <p class="nl-by">All about signatures. The stuff we see and love on paper. But also, the often intangible, always perceptible quotient of great branding:<br>The Off Paper.</p>
           <a class="nl-btn" href="https://offpaper.substack.com/" target="_blank" rel="noopener">read on Substack &rarr;</a>
         </div>
@@ -2964,7 +2964,7 @@ function showHome(on){
   var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
   function monthName(m){ return MONTHS[+String(m).slice(5,7)-1]||'' }
   var matBox=$('matBox'), matRun=0;
-  var MAT_ABOUT='<p class="ac-h mat-about" lang="en">Brief is a monthly members-only advisory service. You tell us a bit about your objectives and we pick five leads for you by hand from the directory, each with notes on why they\u2019re the best connections to support your brand or project.</p>';
+  var MAT_ABOUT='<p class="ac-h mat-about" lang="en">Brief is a monthly members-only advisory feature. You tell us a bit about your objectives and we pick five leads for you by hand from the directory, each with notes on why they\u2019re the best connections to support your brand or project.</p>';
   var MAT_WAIT=MAT_ABOUT+'<button type="button" class="mat-go" style="visibility:hidden" aria-hidden="true" tabindex="-1">request a brief</button>';
   function matPaint(html){ matBox.innerHTML=html }
   function matToken(){ var s=window.bureauAuth; return s&&s.token?s.token():Promise.reject(new Error('please log in')) }
@@ -3529,9 +3529,10 @@ onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.bureauAuth
 html.paying,html.paying body{background:#838176!important}   /* the page colour under the dim, so the phone's top strip matches */
 html.acct-open body>#subOver:not([hidden]){visibility:visible}   /* phone hides everything outside the account screen */
 #subBox{max-width:480px;margin:0 auto;background:#fff;border-radius:14px;padding:8px 0 16px;overflow:hidden}
-#subClose{display:block;margin:0 0 0 auto;padding:8px 18px;font-family:var(--font-mono);font-size:13px;color:#211D1D;cursor:pointer}
+#subClose{display:flex;width:max-content;margin:8px 18px 0 auto;font-size:12.5px;letter-spacing:1.6px;color:#211D1D;cursor:pointer}   /* the rest comes from .lb-close, as on the homepage */
+@media(max-width:1000px){#subClose{letter-spacing:1.4px}}
 </style>
-<div id="subOver" hidden><div id="subBox" role="dialog" aria-modal="true" aria-label="Payment"><button type="button" id="subClose">close ×</button><div id="subPay"></div></div></div>
+<div id="subOver" hidden><div id="subBox" role="dialog" aria-modal="true" aria-label="Payment"><button type="button" class="lb-close" id="subClose"><span>Close</span><i aria-hidden="true">×</i></button><div id="subPay"></div></div></div>
 <script src="https://js.stripe.com/endive/stripe.js" async></script>
 <script type="module">
 import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
