@@ -3533,7 +3533,7 @@ import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
-const PK='pk_test_51TEG0fENyKULqtzKyADayIaaGv7jliLhCJhBJM8OanTdib9BpM8HtIgsIdnaIB6tlsRfvGC6vYlEPyzx436mk0Rq00zgeeOuMD';   /* pk_test_... while testing, pk_live_... to launch. Never the sk_ key. */
+const PK='pk_live_51TEG0fENyKULqtzKIYvRjfMvBLe3yRPidKi0dy7W4GoajQBj8IxCwMCkw11zvwJrIC2t5T1QB5cHkx8dwAVk3JPP004uR0h0cL';   /* pk_test_... while testing, pk_live_... to launch. Never the sk_ key. */
 const ready=PK.startsWith('pk_live_')||(PK.startsWith('pk_test_')&&/[?&]paytest=1/.test(location.search));
 const app=getApp(), auth=getAuth(app), db=getFirestore(app), fns=getFunctions(app,'europe-west2');
 const $=id=>document.getElementById(id), join=$('subJoin'), note=$('subNote');
@@ -3542,7 +3542,7 @@ function close(){ if(checkout){ checkout.destroy(); checkout=null } $('subOver')
 $('subClose').addEventListener('click',close);
 window.addEventListener('hashchange',close);
 function draw(){
-  $('subPlans').hidden=!ready||member;
+  $('subPlans').hidden=true;   /* monthly only for now */
   join.disabled=!member&&!ready;
   join.textContent=member?'manage subscription':ready?'join':'coming soon';
   const free=document.querySelector('.sub-card:not(.sub-dark) .sub-btn'); if(free){ free.textContent=member?'subscribe':'your current subscription'; free.disabled=!member }
