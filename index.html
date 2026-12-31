@@ -3523,6 +3523,7 @@ onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.bureauAuth
 #subNote{grid-column:1/-1;width:100%}
 #subOver{position:fixed;inset:0;z-index:1000;overflow-y:auto;background:rgba(33,29,29,.55);padding:40px 16px;box-sizing:border-box}
 #subOver[hidden]{display:none}
+html.paying,html.paying body{background:#838176!important}   /* the page colour under the dim, so the phone's top strip matches */
 html.acct-open body>#subOver:not([hidden]){visibility:visible}   /* phone hides everything outside the account screen */
 #subBox{max-width:480px;margin:0 auto;background:#fff;border-radius:14px;padding:8px 0 16px;overflow:hidden}
 #subClose{display:block;margin:0 0 0 auto;padding:8px 18px;font-family:var(--font-mono);font-size:13px;color:#211D1D;cursor:pointer}
@@ -3539,7 +3540,10 @@ const ready=PK.startsWith('pk_live_')||(PK.startsWith('pk_test_')&&/[?&]paytest=
 const app=getApp(), auth=getAuth(app), db=getFirestore(app), fns=getFunctions(app,'europe-west2');
 const $=id=>document.getElementById(id), join=$('subJoin'), note=$('subNote');
 let plan='month', member=false, checkout=null, stop=null;
-function close(){ if(checkout){ checkout.destroy(); checkout=null } $('subOver').hidden=true; document.body.style.overflow='' }
+function close(){ if(checkout){ checkout.destroy(); checkout=null } $('subOver').hidden=true; document.body.style.overflow=''; tint(false) }
+let oldTheme=null;
+function tint(on){ const m=$('themeColor'); document.documentElement.classList.toggle('paying',on); if(!m) return;
+  if(on){ if(oldTheme===null) oldTheme=m.content; m.content='#838176' } else if(oldTheme!==null){ m.content=oldTheme; oldTheme=null } }
 $('subClose').addEventListener('click',close);
 window.addEventListener('hashchange',close);
 function draw(){
@@ -3562,7 +3566,7 @@ join.addEventListener('click',async()=>{
     const {clientSecret}=(await httpsCallable(fns,'createCheckout')({plan})).data;
     checkout=await Stripe(PK).createEmbeddedCheckoutPage({fetchClientSecret:async()=>clientSecret,
       onComplete:()=>{ note.textContent='Thank you, welcome to membership.'; setTimeout(close,2500) }});
-    $('subOver').hidden=false; document.body.style.overflow='hidden'; checkout.mount('#subPay');
+    $('subOver').hidden=false; document.body.style.overflow='hidden'; tint(true); checkout.mount('#subPay');
   }catch(e){ note.textContent='That didn’t work. Please try again or contact support. ('+(e.code||e.message||e)+')'; console.error(e) }
   draw();
 });
