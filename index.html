@@ -1165,8 +1165,8 @@ gaView(); window.addEventListener('hashchange',gaView);
         </div>
         <div class="sub-card sub-dark">
           <p class="sub-eye">membership</p>
-          <p class="sub-big" id="subPrice">£18</p>
-          <div id="subPlans" hidden><button type="button" data-plan="month" data-price="£18" aria-pressed="true">monthly</button><button type="button" data-plan="quarter" data-price="£40">3 months</button><button type="button" data-plan="year" data-price="£150">annual</button></div>
+          <p class="sub-big" id="subPrice">£18 <small>per month</small></p>
+          <div id="subPlans" hidden><button type="button" data-plan="month" data-price="£18" data-per="per month" aria-pressed="true">monthly</button><button type="button" data-plan="quarter" data-price="£40" data-per="every 3 months">3 months</button><button type="button" data-plan="year" data-price="£150" data-per="per year">annual</button></div>
           <ul class="sub-list">
             <li>Unlimited directory searches</li>
             <li>Extended library features</li>
@@ -1175,7 +1175,6 @@ gaView(); window.addEventListener('hashchange',gaView);
           <button type="button" class="sub-btn" id="subJoin" disabled>coming soon</button>
         </div>
         <p id="subNote" role="status"></p>
-        <div id="subPay"></div>
       </section>
       <section class="ac-panel" data-panel="sup" aria-label="Support">
         <form id="spForm" autocomplete="off" novalidate>
@@ -3515,12 +3514,19 @@ onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.bureauAuth
 })();
 </script>
 <style>
+#subPrice small{font-size:12px;opacity:.75;margin-left:4px}
+.sub-card .sub-btn[hidden]{display:none}
 #subPlans{display:flex;gap:16px;margin:0 0 16px}
 #subPlans[hidden]{display:none}
 #subPlans button{font:inherit;font-family:var(--font-mono);font-size:13px;text-transform:uppercase;color:inherit;cursor:pointer;padding:4px 0}
 #subPlans button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
-#subNote,#subPay{grid-column:1/-1;width:100%}
+#subNote{grid-column:1/-1;width:100%}
+#subOver{position:fixed;inset:0;z-index:1000;overflow-y:auto;background:rgba(33,29,29,.55);padding:40px 16px;box-sizing:border-box}
+#subOver[hidden]{display:none}
+#subBox{max-width:480px;margin:0 auto;background:#fff;border-radius:14px;padding:8px 0 16px;overflow:hidden}
+#subClose{display:block;margin:0 0 0 auto;padding:8px 18px;font-family:var(--font-mono);font-size:13px;color:#211D1D;cursor:pointer}
 </style>
+<div id="subOver" hidden><div id="subBox" role="dialog" aria-modal="true" aria-label="Payment"><button type="button" id="subClose">close ×</button><div id="subPay"></div></div></div>
 <script src="https://js.stripe.com/endive/stripe.js" async></script>
 <script type="module">
 import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -3532,16 +3538,18 @@ const ready=PK.startsWith('pk_live_')||(PK.startsWith('pk_test_')&&/[?&]paytest=
 const app=getApp(), auth=getAuth(app), db=getFirestore(app), fns=getFunctions(app,'europe-west2');
 const $=id=>document.getElementById(id), join=$('subJoin'), note=$('subNote');
 let plan='month', member=false, checkout=null, stop=null;
-function close(){ if(checkout){ checkout.destroy(); checkout=null } }
+function close(){ if(checkout){ checkout.destroy(); checkout=null } $('subOver').hidden=true; document.body.style.overflow='' }
+$('subClose').addEventListener('click',close);
+window.addEventListener('hashchange',close);
 function draw(){
   $('subPlans').hidden=!ready||member;
   join.disabled=!member&&!ready;
   join.textContent=member?'manage subscription':ready?'join':'coming soon';
-  const free=document.querySelector('.sub-card:not(.sub-dark) .sub-btn'); if(free) free.hidden=member;
+  const free=document.querySelector('.sub-card:not(.sub-dark) .sub-btn'); if(free){ free.textContent=member?'subscribe':'your current subscription'; free.disabled=!member }
 }
 $('subPlans').addEventListener('click',e=>{
   const b=e.target.closest('[data-plan]'); if(!b) return;
-  plan=b.dataset.plan; close(); $('subPrice').textContent=b.dataset.price;
+  plan=b.dataset.plan; close(); $('subPrice').innerHTML=b.dataset.price+' <small>'+b.dataset.per+'</small>';
   $('subPlans').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 });
 join.addEventListener('click',async()=>{
@@ -3553,10 +3561,12 @@ join.addEventListener('click',async()=>{
     const {clientSecret}=(await httpsCallable(fns,'createCheckout')({plan})).data;
     checkout=await Stripe(PK).createEmbeddedCheckoutPage({fetchClientSecret:async()=>clientSecret,
       onComplete:()=>{ note.textContent='Thank you, welcome to membership.'; setTimeout(close,2500) }});
-    checkout.mount('#subPay');
+    $('subOver').hidden=false; document.body.style.overflow='hidden'; checkout.mount('#subPay');
   }catch(e){ note.textContent='That didn’t work. Please try again or contact support.'; console.error(e) }
   draw();
 });
+const freeBtn=document.querySelector('.sub-card:not(.sub-dark) .sub-btn');
+if(freeBtn) freeBtn.addEventListener('click',()=>{ if(member) join.click() });   /* member moving to Basic: the Stripe portal, to cancel */
 onAuthStateChanged(auth,u=>{
   if(stop) stop(); stop=null; member=false; close(); note.textContent=''; draw();
   if(u) stop=onSnapshot(doc(db,'users',u.uid),d=>{ member=(d.data()||{}).plan==='member'; draw() });
