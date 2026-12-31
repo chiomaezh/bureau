@@ -3523,6 +3523,7 @@ onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.bureauAuth
 #subNote{grid-column:1/-1;width:100%}
 #subOver{position:fixed;inset:0;z-index:1000;overflow-y:auto;background:rgba(33,29,29,.55);padding:40px 16px;box-sizing:border-box}
 #subOver[hidden]{display:none}
+html.acct-open body>#subOver:not([hidden]){visibility:visible}   /* phone hides everything outside the account screen */
 #subBox{max-width:480px;margin:0 auto;background:#fff;border-radius:14px;padding:8px 0 16px;overflow:hidden}
 #subClose{display:block;margin:0 0 0 auto;padding:8px 18px;font-family:var(--font-mono);font-size:13px;color:#211D1D;cursor:pointer}
 </style>
@@ -3562,7 +3563,6 @@ join.addEventListener('click',async()=>{
     checkout=await Stripe(PK).createEmbeddedCheckoutPage({fetchClientSecret:async()=>clientSecret,
       onComplete:()=>{ note.textContent='Thank you, welcome to membership.'; setTimeout(close,2500) }});
     $('subOver').hidden=false; document.body.style.overflow='hidden'; checkout.mount('#subPay');
-    setTimeout(()=>{ const f=$('subPay').querySelector('iframe'); note.textContent='check: box '+($('subOver').hidden?'closed':'open')+' '+$('subOver').offsetHeight+', form '+(f?f.offsetWidth+'x'+f.offsetHeight:'missing'); },6000);   /* temporary phone check */
   }catch(e){ note.textContent='That didn’t work. Please try again or contact support. ('+(e.code||e.message||e)+')'; console.error(e) }
   draw();
 });
