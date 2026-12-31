@@ -3523,7 +3523,9 @@ onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.bureauAuth
 #subNote{grid-column:1/-1;width:100%}
 #subOver{position:fixed;inset:0;z-index:1000;overflow-y:auto;background:rgba(33,29,29,.55);padding:40px 16px;box-sizing:border-box}
 #subOver[hidden]{display:none}
-@media(max-width:1000px){#subOver::before{content:'';position:fixed;left:0;right:0;top:0;height:12px;background:#838176}}   /* as on the search-limit lightbox: a solid top edge for the phone to take its top strip colour from */
+/* iPhone Safari ignores a see-through full-screen layer when colouring its top strip: it needs a real, solid element at the top edge */
+@media(max-width:1000px){#subOver{background:transparent;box-shadow:inset 0 0 0 100vmax rgba(33,29,29,.55)}
+  #subEdge{position:fixed;left:0;right:0;top:0;height:12px;background-color:#838176}}
 html.paying,html.paying body{background:#838176!important}   /* the page colour under the dim, so the phone's top strip matches */
 html.acct-open body>#subOver:not([hidden]){visibility:visible}   /* phone hides everything outside the account screen */
 #subBox{max-width:480px;margin:0 auto;background:#fff;border-radius:14px;padding:8px 0 16px;overflow:hidden}
@@ -3543,7 +3545,10 @@ const $=id=>document.getElementById(id), join=$('subJoin'), note=$('subNote');
 let plan='month', member=false, checkout=null, stop=null;
 function close(){ if(checkout){ checkout.destroy(); checkout=null } $('subOver').hidden=true; document.body.style.overflow=''; tint(false) }
 let oldTheme=null;
-function tint(on){ const m=$('themeColor'); document.documentElement.classList.toggle('paying',on); if(!m) return;
+function tint(on){ const m=$('themeColor'); document.documentElement.classList.toggle('paying',on);
+  const old=$('subEdge'); if(old) old.remove();
+  if(on){ const e=document.createElement('div'); e.id='subEdge'; $('subOver').appendChild(e) }   /* a new element each time, so Safari reads it again */
+  if(!m) return;
   if(on){ if(oldTheme===null) oldTheme=m.content; m.content='#838176' } else if(oldTheme!==null){ m.content=oldTheme; oldTheme=null } }
 $('subClose').addEventListener('click',close);
 window.addEventListener('hashchange',close);
