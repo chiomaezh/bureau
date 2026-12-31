@@ -3554,7 +3554,7 @@ $('subPlans').addEventListener('click',e=>{
 });
 join.addEventListener('click',async()=>{
   if(!auth.currentUser){ note.textContent='Please log in first.'; return }
-  join.disabled=true; note.textContent='';
+  join.disabled=true; note.textContent=''; join.textContent='opening\u2026';
   try{
     if(member){ location.href=(await httpsCallable(fns,'createPortal')()).data.url; return }
     close();
@@ -3562,7 +3562,7 @@ join.addEventListener('click',async()=>{
     checkout=await Stripe(PK).createEmbeddedCheckoutPage({fetchClientSecret:async()=>clientSecret,
       onComplete:()=>{ note.textContent='Thank you, welcome to membership.'; setTimeout(close,2500) }});
     $('subOver').hidden=false; document.body.style.overflow='hidden'; checkout.mount('#subPay');
-  }catch(e){ note.textContent='That didn’t work. Please try again or contact support.'; console.error(e) }
+  }catch(e){ note.textContent='That didn’t work. Please try again or contact support. ('+(e.code||e.message||e)+')'; console.error(e) }
   draw();
 });
 const freeBtn=document.querySelector('.sub-card:not(.sub-dark) .sub-btn');
