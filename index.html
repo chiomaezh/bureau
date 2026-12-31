@@ -3562,6 +3562,7 @@ join.addEventListener('click',async()=>{
     checkout=await Stripe(PK).createEmbeddedCheckoutPage({fetchClientSecret:async()=>clientSecret,
       onComplete:()=>{ note.textContent='Thank you, welcome to membership.'; setTimeout(close,2500) }});
     $('subOver').hidden=false; document.body.style.overflow='hidden'; checkout.mount('#subPay');
+    setTimeout(()=>{ const f=$('subPay').querySelector('iframe'); note.textContent='check: box '+($('subOver').hidden?'closed':'open')+' '+$('subOver').offsetHeight+', form '+(f?f.offsetWidth+'x'+f.offsetHeight:'missing'); },6000);   /* temporary phone check */
   }catch(e){ note.textContent='That didn’t work. Please try again or contact support. ('+(e.code||e.message||e)+')'; console.error(e) }
   draw();
 });
