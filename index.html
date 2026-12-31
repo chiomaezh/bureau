@@ -3534,6 +3534,7 @@ html.acct-open body>#subOver:not([hidden]){visibility:visible}   /* phone hides 
 #subBox{max-width:480px;margin:0 auto;background:#fff;border-radius:14px;padding:8px 0 16px;overflow:hidden}
 #subClose{display:flex;width:max-content;margin:8px 18px 0 auto;font-size:12.5px;letter-spacing:1.6px;color:#211D1D;cursor:pointer}   /* the rest comes from .lb-close, as on the homepage */
 @media(max-width:1000px){#subClose{letter-spacing:1.4px}}
+#subClose i{top:0}   /* × level with the middle of the capitals */
 </style>
 <div id="subOver" hidden><div id="subBox" role="dialog" aria-modal="true" aria-label="Payment"><button type="button" class="lb-close" id="subClose"><span>Close</span><i aria-hidden="true">×</i></button><div id="subPay"></div></div></div>
 <script src="https://js.stripe.com/endive/stripe.js" async></script>
