@@ -3521,6 +3521,7 @@ onAuthStateChanged(auth, (user) => { window.bureauUser = user; window.bureauAuth
 #subPlans button{font:inherit;font-family:var(--font-mono);font-size:13px;text-transform:uppercase;color:inherit;cursor:pointer;padding:4px 0}
 #subPlans button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
 #subNote{grid-column:1/-1;width:100%}
+#subNote.err{margin-top:14px;font-family:var(--font-body);font-style:italic;font-weight:300;font-size:14px;line-height:1.45;color:var(--err,#2E000D)}   /* as on the log in form */
 #subOver{position:fixed;inset:0;z-index:1000;overflow-y:auto;background:rgba(33,29,29,.55);padding:40px 16px;box-sizing:border-box}
 #subOver[hidden]{display:none}
 /* phone: no see-through layer. The account page itself, including the sticky header Safari takes its top strip colour from, is painted the dimmed colour */
@@ -3568,7 +3569,7 @@ $('subPlans').addEventListener('click',e=>{
 });
 join.addEventListener('click',async()=>{
   if(!auth.currentUser){ note.textContent='Please log in first.'; return }
-  join.disabled=true; note.textContent=''; join.textContent='opening\u2026';
+  join.disabled=true; note.textContent=''; note.className=''; join.textContent='opening\u2026';
   try{
     if(member){ location.href=(await httpsCallable(fns,'createPortal')()).data.url; return }
     close();
@@ -3576,7 +3577,7 @@ join.addEventListener('click',async()=>{
     checkout=await Stripe(PK).createEmbeddedCheckoutPage({fetchClientSecret:async()=>clientSecret,
       onComplete:()=>{ note.textContent='Thank you, welcome to membership.'; setTimeout(close,2500) }});
     $('subOver').hidden=false; document.body.style.overflow='hidden'; tint(true); checkout.mount('#subPay');
-  }catch(e){ note.textContent='That didn’t work. Please try again or contact support. ('+(e.code||e.message||e)+')'; console.error(e) }
+  }catch(e){ note.className='err'; note.textContent='That didn’t work. Please try again or contact support.'; console.error(e) }
   draw();
 });
 const freeBtn=document.querySelector('.sub-card:not(.sub-dark) .sub-btn');
