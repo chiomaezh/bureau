@@ -2913,6 +2913,7 @@ function showHome(on){
     [].forEach.call(ac.querySelectorAll('.ac-panel'),function(p){ p.classList.toggle('on',p.getAttribute('data-panel')===id) });
     [].forEach.call($('acctMenu').querySelectorAll('.lb-item'),function(b){ b.classList.toggle('sel',b.getAttribute('data-p')===id) });
     stage.scrollTop=0;
+    try{ history.replaceState(Object.assign({},history.state,{acTab:id}),'') }catch(e){}   /* so a refresh comes back to this tab */
   }
   function paint(d){
     setTimeout(updateSave,0);
@@ -2941,7 +2942,7 @@ function showHome(on){
     document.documentElement.classList.toggle('acct-open',on);
     clearInterval(clockT);
     if(!on){ clearTimeout(waiting); return }
-    clockTick(); clockT=setInterval(clockTick,1000); panel('acc'); [0,100,400,1000,2500].forEach(function(t){ setTimeout(alignTop,t) });
+    clockTick(); clockT=setInterval(clockTick,1000); panel((history.state&&history.state.acTab)||'acc'); [0,100,400,1000,2500].forEach(function(t){ setTimeout(alignTop,t) });
     $('acNote').textContent=''; $('spNote').textContent='';
     if(window.bureauUser){ load(); if(toMatches()) location.hash='#/brief'; return }
     /* not known yet (page just loaded, or the sign-in is finishing): wait briefly, otherwise back to the homepage */
