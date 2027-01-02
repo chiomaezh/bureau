@@ -820,7 +820,6 @@ html.acct-open #home .lb-star{visibility:hidden}
 @media(max-width:1000px){.brief-top{box-shadow:0 .5px 0 rgba(33,29,29,.35)}body.is-brief{padding-top:0!important}}   /* no space held for the dark strip, which is hidden here */
 body.is-brief .brief-top{display:flex}
 body.is-brief>.strip,body.is-brief .strip{display:none}
-body.is-brief .head{border-bottom:0}
 .brief-top .ac-pw{white-space:nowrap}.brief-top .lb-hello{margin-left:auto;text-transform:uppercase}
 @media(min-width:1001px){.brief-top .ac-pw{display:none}}
 #acct .lb-hello,.brief-top .lb-hello{text-decoration:none}
@@ -883,7 +882,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 @media(min-width:1001px){
   #matBox #matStart{display:none}
   body.is-brief:has(#v-matches.on #matForm) footer.foot{display:none}
-  #matBox>#matForm,#matBox>#matForm[hidden]{display:block;position:fixed;left:50%;right:0;top:36px;bottom:0;z-index:30;padding:0;background:var(--bg);border-left:1px solid rgba(33,29,29,.35);border-top:1px solid rgba(33,29,29,.35);--rh:clamp(40px,7.8vh,52px);--foot:80px}
+  #matBox>#matForm,#matBox>#matForm[hidden]{display:block;position:fixed;left:50%;right:0;top:var(--head-b,36px);bottom:0;z-index:30;padding:0;background:var(--bg);border-left:1px solid rgba(33,29,29,.35);--rh:clamp(40px,7.8vh,52px);--foot:80px}
   .mat-stack{position:absolute;left:0;right:0;top:0;bottom:var(--foot);overflow:hidden}
   /* each row is a flat sheet lying on the one before it */
   .sh{position:absolute;left:0;right:0;bottom:0;top:calc(var(--i) * var(--rh));z-index:calc(var(--i) + 1);border-top:1px solid rgba(33,29,29,.35);background:var(--bg);transition:top .55s cubic-bezier(.3,.8,.2,1)}
@@ -2999,7 +2998,11 @@ function showHome(on){
   var matBox=$('matBox'), matRun=0;
   var MAT_ABOUT='<p class="ac-h mat-about" lang="en">Brief is a monthly members-only advisory feature. You tell us a bit about your objectives and we pick five leads for you by hand from the directory, each with notes on why they\u2019re the best connections to support your brand or project.</p>';
   var MAT_WAIT=MAT_ABOUT+'<button type="button" class="mat-go" style="visibility:hidden" aria-hidden="true" tabindex="-1">request a brief</button>';
-  function matPaint(html){ matBox.innerHTML=html; matMark() }
+  /* PC: the two halves start under the header line, wherever it is (it scrolls; the dark strip does not) */
+  function matHead(){ var h=document.querySelector('header.head'); if(h&&document.body.classList.contains('is-brief')) document.documentElement.style.setProperty('--head-b',Math.max(36,h.getBoundingClientRect().bottom)+'px') }
+  window.addEventListener('scroll',matHead,{passive:true}); window.addEventListener('resize',matHead);
+  if(window.ResizeObserver) new ResizeObserver(matHead).observe(document.querySelector('header.head'));
+  function matPaint(html){ matBox.innerHTML=html; matMark(); matHead() }
   function matToken(){ var s=window.bureauAuth; return s&&s.token?s.token():Promise.reject(new Error('please log in')) }
   /* non-members see the page as a member first would; using anything on it shows the library's 'member feature' pill */
   var lockUid=null;
