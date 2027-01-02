@@ -12,7 +12,7 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#FAFBE3;--text:#211D1D;--border:#423A3A;--dark:#170006;
+  --bg:#FAFBE3;--text:#211D1D;--border:rgba(66,58,58,.85);--dark:#170006;
   --tint:rgba(33,29,29,.07);--sel:rgba(183,184,168,.4);
   --font-body:'owners-text',sans-serif;--font-mono:'gemeli-mono',ui-monospace,monospace;
   --font-logo:'all-round-gothic',sans-serif;--gutter:32px;
@@ -426,14 +426,14 @@ body:has(#loader.on) .pb-track{visibility:hidden}   /* no scroll thumb while the
 .ps-dl dt{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;opacity:.6;padding-top:2px}
 .ps-dl dd{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:.8px;text-transform:uppercase;line-height:1.6;margin:0;min-width:0;overflow-wrap:anywhere}
 .ps-dl dd .ps-site{text-transform:none;letter-spacing:.4px}
-.ps-similar{border-top:.5px solid #423A3A;padding:24px var(--g) 22px}
+.ps-similar{border-top:.5px solid var(--border);padding:24px var(--g) 22px}
 .ps-title{font-family:var(--font-mono);font-weight:300;font-size:14px;line-height:1.1;letter-spacing:1.3px;text-transform:uppercase}
 .ps-sim{margin-top:14px}
-.ps-sim-i{display:block;padding:14px 0;border-bottom:.5px solid #423A3A;text-decoration:none;break-inside:avoid}
-.ps-sim-i:first-child{border-top:.5px solid #423A3A}
+.ps-sim-i{display:block;padding:14px 0;border-bottom:.5px solid var(--border);text-decoration:none;break-inside:avoid}
+.ps-sim-i:first-child{border-top:.5px solid var(--border)}
 .ps-sim-i b{font-weight:500;font-size:15px}
 .ps-sim-i p{font-family:var(--font-mono);font-weight:300;font-size:11px;letter-spacing:.8px;text-transform:uppercase;opacity:.7;margin:5px 0 0;line-height:1.5}
-.ps-foot{margin-top:auto;padding:22px var(--g);border-top:.5px solid #423A3A;break-inside:avoid}
+.ps-foot{margin-top:auto;padding:22px var(--g);border-top:.5px solid var(--border);break-inside:avoid}
 .ps-foot p{font-weight:400;font-size:14px;line-height:1.5;margin:0}
 .ps-foot .c{font-family:var(--font-mono);font-weight:300;font-size:12px;letter-spacing:.5px;margin-top:.6rem}
 /* the saved PDF: exactly A4 (794 x 1123 px), the generous spacing of the approved draft, footer pinned to the bottom */
