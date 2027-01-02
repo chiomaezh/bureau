@@ -816,7 +816,7 @@ html.acct-open #home .lb-star{visibility:hidden}
 #acct .ac-pw{white-space:nowrap}
 #acct .lb-hello{margin-left:auto;text-transform:uppercase}
 /* Brief page: the account page's top strip in place of the dark one, and no line under the logo */
-.brief-top{display:none;position:sticky;top:0;z-index:20;background:var(--bg);box-shadow:0 1px 0 rgba(33,29,29,.35);font-family:var(--font-mono);font-weight:300}
+.brief-top{display:none;position:sticky;top:0;z-index:40;background:var(--bg);box-shadow:0 1px 0 rgba(33,29,29,.35);font-family:var(--font-mono);font-weight:300}
 @media(max-width:1000px){.brief-top{box-shadow:0 .5px 0 rgba(33,29,29,.35)}body.is-brief{padding-top:0!important}}   /* no space held for the dark strip, which is hidden here */
 body.is-brief .brief-top{display:flex}
 body.is-brief>.strip,body.is-brief .strip{display:none}
@@ -961,6 +961,8 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   #savedBox .sv-filter:hover,#savedBox .sv-filter:active,#libAcc:hover,#libAcc:active,#libAcc :hover,#libAcc :active,.sv-filter:hover svg{opacity:1}}
 @keyframes brief-turn{to{transform:rotate(360deg)}}
 /* ═══ Dossier (phone) and the phone screen after a brief is sent ═══ */
+.foot-main,body.is-dossier .foot-dir{display:none}
+body.is-dossier .foot-main{display:block}   /* Monthly picks carries the homepage footer */
 .dos-link{display:none;position:relative;z-index:31;color:var(--text);padding:8px 0 8px 12px;-webkit-tap-highlight-color:transparent}
 .dos-link svg{display:block}
 .dos-link:hover{opacity:1}
@@ -1247,7 +1249,11 @@ gaView(); window.addEventListener('hashchange',gaView);
 </div>
 
 <footer class="foot">
-  <div>
+  <div class="foot-main">
+    <p>+bureau is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling.</p>
+    <p class="c">© 2027 SABI LDN</p>
+  </div>
+  <div class="foot-dir">
     <p>A directory curated by SABI<br class="br-ph"> for the world of consumer enterprise and luxury.<br>Selected by hand, not exhaustive.</p>
     <p class="c">© 2027 SABI LDN</p>
   </div>
@@ -3313,7 +3319,7 @@ function route(){
   if(view!=='search') $('goBtn').hidden=true;
   $('bmLink').hidden=!(view==='results'||view==='profile'||view==='saved'); updateBm();
   document.body.classList.toggle('is-search',view==='search');
-  document.body.classList.toggle('is-saved',view==='saved'||view==='matches'||view==='dossier'); document.body.classList.toggle('is-brief',view==='matches'||view==='dossier'); $('dosLink').hidden=!(view==='matches'||view==='dossier'); if(window.dosSync) window.dosSync();
+  document.body.classList.toggle('is-saved',view==='saved'||view==='matches'||view==='dossier'); document.body.classList.toggle('is-brief',view==='matches'||view==='dossier'); $('dosLink').hidden=!(view==='matches'||view==='dossier'); document.body.classList.toggle('is-dossier',view==='dossier'); if(window.dosSync) window.dosSync();
   $('v-'+view).classList.add('on');
   if(view==='search'){ var fl=document.querySelector('.fields'); if(fl) fl.scrollTop=0 }   /* the search page always opens with the categories in view */
   window.scrollTo(0,0);
