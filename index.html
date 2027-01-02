@@ -882,7 +882,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 .sh-tab,.sh-intro,.sh-words,.brief-star{display:none}
 @media(min-width:1001px){
   #matBox #matStart{display:none}
-  body.is-brief:has(#matForm) footer.foot{display:none}
+  body.is-brief:has(#v-matches.on #matForm) footer.foot{display:none}
   #matBox>#matForm,#matBox>#matForm[hidden]{display:block;position:fixed;left:50%;right:0;top:36px;bottom:0;z-index:30;padding:0;background:var(--bg);border-left:1px solid rgba(33,29,29,.35);border-top:1px solid rgba(33,29,29,.35);--rh:clamp(40px,7.8vh,52px);--foot:80px}
   .mat-stack{position:absolute;left:0;right:0;top:0;bottom:var(--foot);overflow:hidden}
   /* each row is a flat sheet lying on the one before it */
@@ -969,7 +969,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 #matBox .mat-msg{width:36ch;max-width:100%;text-align:left;font-size:14px;opacity:.82}   /* as the privacy note under the form */
 /* PC: after sending, the message sits bottom right, level with the foot of the asterisk */
 @media(min-width:1001px){
-  body.is-brief:has(.mat-done) footer.foot{display:none}
+  body.is-brief:has(#v-matches.on .mat-done) footer.foot{display:none}
   #matBox .mat-done .mat-msg{position:fixed;right:var(--gutter);bottom:calc(21px + .54vh);margin:0;line-height:1.5;text-align:right}
 }
 @media(max-width:1000px){
