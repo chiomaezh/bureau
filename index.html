@@ -959,6 +959,22 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 @media(max-width:1000px){#savedBox,#libBar,#libAcc,.sv-filter{-webkit-tap-highlight-color:transparent}
   #savedBox .sv-filter:hover,#savedBox .sv-filter:active,#libAcc:hover,#libAcc:active,#libAcc :hover,#libAcc :active,.sv-filter:hover svg{opacity:1}}
 @keyframes brief-turn{to{transform:rotate(360deg)}}
+/* ═══ Dossier (phone) and the phone screen after a brief is sent ═══ */
+.dos-link{display:none;color:var(--text);padding:8px 0 8px 12px;-webkit-tap-highlight-color:transparent}
+.dos-link svg{display:block}
+.dos-link:hover{opacity:1}
+#dosBox{flex:1;display:flex;flex-direction:column;--lb-fg:var(--text)}
+#matBox .mat-msg{width:36ch;max-width:100%;text-align:left}
+@media(min-width:1001px){#matBox .mat-done .brief-star,#matBox #matForm .brief-star.has-picks{display:none}}
+@media(max-width:1000px){
+  .dos-link:not([hidden]){display:block}
+  #matBox .mat-sets{display:none}   /* the picks live in the dossier on phone */
+  #matPage>#matBox:has(.mat-done),#matBox .mat-done{flex:1;display:flex;flex-direction:column}
+  #matBox .mat-done p.mat-about.ac-h{margin-bottom:32px}
+  #matBox .mat-msg{width:66.7vw;line-height:1.55;margin-bottom:40px}
+  #matBox .mat-done .brief-star{position:static;flex:none;margin-top:auto}   /* bottom left, above the footer line */
+  body.is-brief #matPage:has(.mat-done){padding-bottom:28px}
+}
 @media(prefers-reduced-motion:reduce){.sh{transition:none!important}.brief-star{animation:none!important}}
 @media(max-width:1000px){#matBox #matForm{padding-top:20px}}   /* phone: 60px between the intro and the form (was 40px) */
 /* the intro is set like the homepage About paragraph: italic, justified, same measure; size unchanged */
@@ -1038,6 +1054,7 @@ gaView(); window.addEventListener('hashchange',gaView);
   <a class="logo" href="#/" aria-label="+bureau">+bureau</a>
   <div class="head-r">
     <a class="bm-link" id="bmLink" href="#/library" aria-label="Saved companies" hidden><span class="bm-n" id="bmN" aria-hidden="true">0</span><svg viewBox="0 0 14 18" width="16.8" height="21.6" fill="currentColor" stroke="currentColor" stroke-width="1.196" stroke-linejoin="round" aria-hidden="true"><path d="M3.4 1.65H10.6A1.75 1.75 0 0 1 12.35 3.4V15.9Q12.35 16.6 11.8 16.2L7 12.5L2.2 16.2Q1.65 16.6 1.65 15.9V3.4A1.75 1.75 0 0 1 3.4 1.65Z"/></svg></a>
+    <a class="dos-link" id="dosLink" href="#/brief" aria-label="Your dossier" hidden><svg viewBox="0 0 448 448" width="24" height="24" fill="none" stroke="currentColor" stroke-width="25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 385V126Q13 104 35 104H39Q54 104 59 90L64 76Q72 47 99 47H155Q176 47 188 69Q199 103 229 103H345Q367 103 367 125V153"/><path d="M13 380L80 185Q87 165 108 165H417Q441 165 434 188L374 378Q367 398 346 398H30Q7 398 13 380Z"/></svg></a>
     <button class="go go-head" id="goBtn" type="button"><span>See results</span><svg class="mag" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.4" cy="5.6" r="4.2"/><path d="M7.3 8.7 1.5 14.5"/></svg></button>
   </div>
 </header>
@@ -1080,6 +1097,9 @@ gaView(); window.addEventListener('hashchange',gaView);
 
   <!-- MATCHES -->
   <section class="view" id="v-matches" aria-label="Brief"><div class="wide" id="matPage"><div><a class="back" href="#/directory">← Back</a><h1 class="r-title sv-title"><span>Brief</span></h1></div><div id="matBox"></div></div></section>
+
+  <!-- DOSSIER: the picks, route #/brief/<month> -->
+  <section class="view" id="v-dossier" aria-label="Dossier"><div class="wide" id="dosPage"><div><a class="back" href="#/brief">← Back</a><h1 class="r-title sv-title"><span>Dossier</span></h1></div><div id="dosBox"></div></div></section>
 </main>
 
 <!-- ═══ Homepage lightbox (route #/): the +bureau front door. Opens over whichever page the visitor was on; × returns there ═══ -->
@@ -1108,7 +1128,7 @@ gaView(); window.addEventListener('hashchange',gaView);
   <div class="lb-foot">
     <div>
       <p>+bureau is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling.</p>
-      <p class="c">© 2026 SABI LDN</p>
+      <p class="c">© 2027 SABI LDN</p>
     </div>
   </div>
 </div>
@@ -1190,7 +1210,7 @@ gaView(); window.addEventListener('hashchange',gaView);
   <div class="lb-foot">
     <div>
       <p>+bureau is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling.</p>
-      <p class="c">© 2026 SABI LDN</p>
+      <p class="c">© 2027 SABI LDN</p>
     </div>
   </div>
 </div>
@@ -1216,7 +1236,7 @@ gaView(); window.addEventListener('hashchange',gaView);
   <div class="lb-foot">
     <div>
       <p>A directory curated by SABI<br class="br-ph"> for the world of consumer enterprise and luxury.<br>Selected by hand, not exhaustive.</p>
-      <p class="c">© 2026 SABI LDN</p>
+      <p class="c">© 2027 SABI LDN</p>
     </div>
   </div>
 </div>
@@ -1224,7 +1244,7 @@ gaView(); window.addEventListener('hashchange',gaView);
 <footer class="foot">
   <div>
     <p>A directory curated by SABI<br class="br-ph"> for the world of consumer enterprise and luxury.<br>Selected by hand, not exhaustive.</p>
-    <p class="c">© 2026 SABI LDN</p>
+    <p class="c">© 2027 SABI LDN</p>
   </div>
   <div class="fav-wrap"><div google-favorites-btn data-theme="dark"></div></div>   <!-- Google's own "Add to favorites" button (dark) -->
 </footer>
@@ -1866,7 +1886,7 @@ function printSheetHtml(c){
   }).join('');
   return '<div class="ps-main"><h1 class="ps-name">'+esc(c.name)+'</h1><p class="ps-desc">'+esc(c.desc)+'</p>'+(rows?'<dl class="ps-dl">'+rows+'</dl>':'')+'</div>'+
     (sim?'<div class="ps-similar"><span class="ps-title">Similar leads</span><div class="ps-sim">'+sim+'</div></div>':'')+
-    '<div class="ps-foot"><p><a href="https://bureau.sabi.london" style="text-decoration:none">+bureau</a> is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling.</p><p class="c">© 2026 SABI LDN</p></div>';
+    '<div class="ps-foot"><p><a href="https://bureau.sabi.london" style="text-decoration:none">+bureau</a> is a platform built by SABI,<br>a creative consultancy offering strategy and design<br>for culture shaping presence and storytelling.</p><p class="c">© 2027 SABI LDN</p></div>';
 }
 /* PDF: the page draws the A4 sheet off-screen with the site's own fonts, turns it into an image, and saves it as a PDF with the links laid over it.
    Two small libraries (html2canvas, jsPDF) are loaded from cdnjs the first time a lead page is opened. If anything fails, the browser's Print dialog opens instead. */
@@ -1991,7 +2011,7 @@ document.addEventListener('keydown',function(e){
 })();
 var navCount=0;
 window.addEventListener('hashchange',function(){navCount++;hideUndo();undoStack=[];redoStack=[]});
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#savedBox .back, #matPage .back');if(!b)return;if(navCount>0){e.preventDefault();history.back()}});   /* library back button returns to wherever the user was; falls back to the search page if the library was opened directly */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#savedBox .back, #matPage .back, #dosPage .back');if(!b)return;if(navCount>0){e.preventDefault();history.back()}});   /* library back button returns to wherever the user was; falls back to the search page if the library was opened directly */
 /* ── Library page: projects, notes, sorting, export ── */
 var popEl=null,popKind=null,popId=null,popDirty=false,popEdit=false;
 function canNote(){ return isMember()||!!(LIBUID&&LIBLOADED) }   /* private notes: any logged-in account */
@@ -2977,7 +2997,7 @@ function showHome(on){
      something to change: already sent this month, picks to show, or not a member. The last answer is remembered. */
   function matKey(){ var u=(window.bureauUser||{}).uid; try{ if(u) localStorage.setItem('bureau.brief.uid',u); else if(!window.bureauAuthKnown) u=localStorage.getItem('bureau.brief.uid') }catch(e){} return 'bureau.brief.'+(u||'') }
   function matMonth(){ return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7) }
-  function matKeep(j){ try{ localStorage.setItem(matKey(),JSON.stringify(j)) }catch(e){} }
+  function matKeep(j){ try{ localStorage.setItem(matKey(),JSON.stringify(j)) }catch(e){} dosLink() }
   function matLast(){
     var j=null; try{ j=JSON.parse(localStorage.getItem(matKey())) }catch(e){}
     if(!j||!j.sets) j={month:matMonth(),request:null,sets:[]};
@@ -3033,10 +3053,10 @@ function showHome(on){
   function matSheetHtml(i,title,body){
     return '<div class="sh" style="--i:'+i+'"><button type="button" class="sh-tab" aria-expanded="false">'+'<span class="sh-q">'+title+'</span></button><div class="sh-body">'+body+'</div></div>';
   }
-  function matStar(){
+  function matStar(cls){
     var P='M-19 0C-19-100-43-150-43-225C-43-285-28-309 0-309C28-309 43-285 43-225C43-150 19-100 19 0Z', p='';
     for(var i=0;i<6;i++) p+='<path transform="rotate('+(i*60)+')" d="'+P+'"/>';
-    return '<svg class="brief-star" aria-hidden="true" viewBox="-330 -330 660 660">'+p+'<polygon points="0,-62 54,-31 54,31 0,62 -54,31 -54,-31"/></svg>';
+    return '<svg class="brief-star '+cls+'" aria-hidden="true" viewBox="-330 -330 660 660">'+p+'<polygon points="0,-62 54,-31 54,31 0,62 -54,31 -54,-31"/></svg>';
   }
   var matAt=0;
   function matGrow(){
@@ -3067,6 +3087,42 @@ function showHome(on){
     var st=$('matStage'); [].forEach.call(f.querySelectorAll('.sh-words button'),function(b){ b.setAttribute('aria-pressed',b.textContent===st.value?'true':'false') });
   }
   var STAGES=['Pre-launch','Growth','Established'];
+  function matSetsHtml(sets){
+    return sets.map(function(set){
+      return '<p class="mat-month" data-m="'+monthName(set.month).toLowerCase()+'">'+monthName(set.month)+' '+esc(set.month.slice(0,4))+'</p>'+set.picks.map(function(p){
+        var name='<span>'+esc(p.name)+'</span>';
+        return '<div class="mat-pick">'+(p.id===null?'<span class="mat-name">'+name+'</span>':'<a class="mat-name" href="#/c/'+p.id+'">'+name+'<span aria-hidden="true">\u2192</span></a>')
+          +(p.city?'<p class="mat-city">'+esc(p.city)+'</p>':'')+'<p class="mat-why">'+esc(p.why)+'</p></div>';
+      }).join('');
+    }).join('');
+  }
+  /* the dossier: #/brief/<month>, named for the newest set of picks (this month while there are none) */
+  var dosRun=0;
+  function latestMonth(j){ var m=j.sets.map(function(x){ return x.month }).sort().pop(); return monthName(m||matMonth()).toLowerCase() }
+  function dosLink(){ $('dosLink').href='#/brief/'+latestMonth(matLast()) }
+  function dosEmpty(html){ return '<div class="sv-empty"><p class="empty">'+html+'</p></div>' }
+  function dosShow(j){
+    $('dosBox').innerHTML=j.sets.length?'<div>'+matSetsHtml(j.sets)+'</div>':dosEmpty('Your dossier is empty.<br>Check back soon.');
+    var want=(location.hash.match(/^#\/brief\/([a-z]+)$/)||[])[1]; if(!want) return;
+    var head=$('dosBox').querySelector('[data-m="'+want+'"]');
+    if(head){ if(want!==latestMonth(j)) head.scrollIntoView(); return }
+    var h='#/brief/'+latestMonth(j);   /* no picks for that month: correct the address */
+    if(h!==location.hash){ history.replaceState(history.state,'',h); underHash=h }
+  }
+  window.showDossier=function(){
+    var run=++dosRun; matGreet(); dosLink();
+    if(!window.bureauUser&&window.bureauAuthKnown){ $('dosBox').innerHTML=dosEmpty('<a href="#/" class="saved-login">Log in</a> to see your dossier.'); return }
+    var saved=null; try{ saved=localStorage.getItem(matKey()) }catch(e){}
+    if(saved) dosShow(matLast()); else $('dosBox').innerHTML='';
+    if(!window.bureauUser) return;
+    matToken().then(function(t){ return api('matches',{token:t}) }).then(function(j){
+      if(run!==dosRun||!/^#\/brief\//.test(location.hash)) return; matKeep(j); dosShow(j);
+    },function(e){
+      if(run!==dosRun) return;
+      if(e&&e.message==='members only') $('dosBox').innerHTML=dosEmpty('Brief is part of membership.');
+      else if(!saved) $('dosBox').innerHTML=dosEmpty('We couldn\u2019t load your dossier.<br>Please try again in a moment.');
+    });
+  };
   function matShow(j){
     if(!j.request&&formStep()) history.replaceState(null,'',location.href);
     var next=MONTHS[+j.month.slice(5,7)%12], h='';
@@ -3081,17 +3137,13 @@ function showHome(on){
         +matSheetHtml(5,'Anything else we should know?',matField('matNotes','Anything else we should know?',1500,'budget, location, what you\u2019ve tried'))
         +'</div><div class="mat-foot"><p class="mat-small">Only the +bureau team can see your responses.<br>Read more in our <a href="https://www.sabi.london/legal" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">privacy policy</a>.</p>'
         +'<div class="ac-row"><button type="submit" class="mat-go" id="matSend">submit <span class="mat-arr">\u2192</span></button><span class="ac-note" id="matNote" role="status"></span></div></div>'
-        +(j.sets.length?'':matStar())+'</form>';
-    } else if(!j.request.sent){
-      h+='<p class="ac-h">Your '+monthName(j.month)+' brief is in. Your five picks will be here by '+esc(j.request.due)+'.</p><p class="mat-small">We\u2019ll email you when they land. The form opens again on 1 '+next+'.</p>';
-    } else h+='<p class="mat-small">The form opens again on 1 '+next+'.</p>';
-    if(j.sets.length) h+='<div style="margin-top:'+(j.request&&j.request.sent?0:40)+'px">'+j.sets.map(function(set){
-      return '<p class="mat-month">'+monthName(set.month)+' '+esc(set.month.slice(0,4))+'</p>'+set.picks.map(function(p){
-        var name='<span>'+esc(p.name)+'</span>';
-        return '<div class="mat-pick">'+(p.id===null?'<span class="mat-name">'+name+'</span>':'<a class="mat-name" href="#/c/'+p.id+'">'+name+'<span aria-hidden="true">\u2192</span></a>')
-          +(p.city?'<p class="mat-city">'+esc(p.city)+'</p>':'')+'<p class="mat-why">'+esc(p.why)+'</p></div>';
-      }).join('');
-    }).join('')+'</div>';
+        +matStar(j.sets.length?'has-picks':'')+'</form>';
+    } else {
+      var msg=j.request.sent?'The form opens again on 1 '+next+'.'
+        :'Your '+monthName(j.month)+' brief is in. Your five picks will be here by '+esc(j.request.due)+'. We\u2019ll email you when they land. The form opens again on 1 '+next+'.';
+      h+='<div class="mat-done">'+MAT_ABOUT+'<p class="ac-h mat-msg">'+msg+'</p>'+matStar('')+'</div>';
+    }
+    if(j.sets.length) h+='<div class="mat-sets" style="margin-top:'+(j.request&&j.request.sent?0:40)+'px">'+matSetsHtml(j.sets)+'</div>';
     matPaint(h); matPicker(); matRestore(); matStill(); matGrow();
   }
   function formStep(){ return !!(history.state&&history.state.matForm) }
@@ -3121,7 +3173,7 @@ function showHome(on){
   });
   /* the Matches page (route #/matches) */
   function matOpen(){
-    matGreet();
+    matGreet(); dosLink();
     if(window.bureauUser){ try{ sessionStorage.removeItem('bureau.toMatches') }catch(e){} matLoad(); return }
     if(!window.bureauAuthKnown){ if(!$('matForm')) matShow(matLast()); return }
     try{ sessionStorage.setItem('bureau.toMatches','1') }catch(e){}
@@ -3129,8 +3181,8 @@ function showHome(on){
   }
   window.showMatches=matOpen;
   /* Brief needs no directory data: draw it now instead of waiting for that download */
-  if(/^#\/(brief|matches)$/.test(location.hash)) setTimeout(route,0);
-  window.addEventListener('bureau:auth',function(){ if(location.hash==='#/brief') matOpen() });
+  if(/^#\/(brief(\/[a-z]+)?|matches)$/.test(location.hash)) setTimeout(route,0);
+  window.addEventListener('bureau:auth',function(){ if(location.hash==='#/brief') matOpen(); else if(/^#\/brief\//.test(location.hash)) window.showDossier() });
   function toMatches(){ var w=false; try{ w=sessionStorage.getItem('bureau.toMatches')==='1'; if(w&&window.bureauUser) sessionStorage.removeItem('bureau.toMatches') }catch(e){} return w }
   function acDirty(){ var L=loaded||{}, kindNew=(!$('acKindSel').hidden&&$('acKindSel').value)||''; return ($('acLast').value.trim()!==(L.lastName||''))||(ctryCode()!==(L.country||''))||!!(kindNew&&kindNew!==(L.kind||'')) }
   function updateSave(){ var b=$('acSave'); if(b) b.classList.toggle('show',acDirty()) }   /* the save button only appears once something has been changed */
@@ -3246,12 +3298,14 @@ function route(){
   else if(m=h.match(/^#\/c\/(\d+)$/)){ view='profile'; renderProfile(+m[1]); }
   else if(h==='#/saved'){ location.replace('#/library'); return }
   else if(h==='#/library'){ view='saved'; renderSaved(); }
+  else if(/^#\/brief\/(january|february|march|april|may|june|july|august|september|october|november|december)$/.test(h)){ view='dossier'; if(window.showDossier) try{ window.showDossier() }catch(e){ console.error(e) } }
   else if(h==='#/brief'||h==='#/matches'){ view='matches'; if(window.showMatches) try{ window.showMatches() }catch(e){ console.error(e) } }   /* an error in the form must not blank the page */
   else renderSearch();
   if(view!=='search') $('goBtn').hidden=true;
   $('bmLink').hidden=!(view==='results'||view==='profile'||view==='saved'); updateBm();
+  $('dosLink').hidden=!(view==='matches'||view==='dossier');
   document.body.classList.toggle('is-search',view==='search');
-  document.body.classList.toggle('is-saved',view==='saved'||view==='matches'); document.body.classList.toggle('is-brief',view==='matches');
+  document.body.classList.toggle('is-saved',view==='saved'||view==='matches'||view==='dossier'); document.body.classList.toggle('is-brief',view==='matches'||view==='dossier');
   $('v-'+view).classList.add('on');
   if(view==='search'){ var fl=document.querySelector('.fields'); if(fl) fl.scrollTop=0 }   /* the search page always opens with the categories in view */
   window.scrollTo(0,0);
