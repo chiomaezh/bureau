@@ -2999,10 +2999,35 @@ function showHome(on){
   var matBox=$('matBox'), matRun=0;
   var MAT_ABOUT='<p class="ac-h mat-about" lang="en">Brief is a monthly members-only advisory feature. You tell us a bit about your objectives and we pick five leads for you by hand from the directory, each with notes on why they\u2019re the best connections to support your brand or project.</p>';
   var MAT_WAIT=MAT_ABOUT+'<button type="button" class="mat-go" style="visibility:hidden" aria-hidden="true" tabindex="-1">request a brief</button>';
-  function matPaint(html){ matBox.innerHTML=html }
+  function matPaint(html){ matBox.innerHTML=html; matMark() }
   function matToken(){ var s=window.bureauAuth; return s&&s.token?s.token():Promise.reject(new Error('please log in')) }
+  /* non-members see the page as a member first would; using anything on it shows the library's 'member feature' pill */
+  var lockUid=null;
+  function matBlank(){ return {month:matMonth(),request:null,sets:[]} }
+  function matLocked(){
+    if(!window.bureauAuthKnown) return false;
+    var u=window.bureauUser; if(!u||lockUid===u.uid) return true;
+    var seen=null; try{ seen=localStorage.getItem(matKey()) }catch(e){}
+    return !isMember()&&!seen;   /* only members ever have a saved answer */
+  }
+  function matRefused(){ lockUid=(window.bureauUser||{}).uid; try{ localStorage.removeItem(matKey()) }catch(e){} dosLink() }
+  function matGate(e){
+    var t=e.target; if(!/^#\/(brief|matches)/.test(location.hash)||!t.closest||!matLocked()) return;
+    if(e.type==='keydown'){ if(e.key==='Tab'||e.key==='Escape'||!t.closest('#matForm,#matStart,#dosLink')) return }
+    else if(!t.closest('#dosLink,#matForm,#v-matches a,#v-matches button,#v-dossier a,#v-dossier button')||t.closest('.back,a[href="#/"]')) return;
+    e.preventDefault(); e.stopPropagation(); if(t.blur) t.blur(); lockTip(t.closest('a,button,textarea,input,label')||t);
+  }
+  function matMark(){   /* the mouse pointer shows the pill on hover, as on the library's locked filter */
+    var on=matLocked();
+    [$('matForm'),$('matStart'),$('dosLink')].forEach(function(el){
+      if(!el) return;
+      if(on){ el.setAttribute('data-cursor-note','member feature'); el.setAttribute('data-locked','') }
+      else if(el.hasAttribute('data-locked')){ el.removeAttribute('data-cursor-note'); el.removeAttribute('data-locked') }
+    });
+  }
+  document.addEventListener('click',matGate,true); document.addEventListener('keydown',matGate,true);
   function matFail(e){
-    if(e&&e.message==='members only') matPaint(MAT_ABOUT+'<p class="mat-small">Brief is part of membership.</p>');
+    if(e&&e.message==='members only'){ matRefused(); matShow(matBlank()) }
     else matPaint('<p class="ac-h">We couldn\u2019t load your brief.</p><p class="mat-small">Please try again in a moment.</p>');
   }
   /* The intro and its button show at once. The server's answer (a few seconds) only changes the page if there is
@@ -3113,7 +3138,7 @@ function showHome(on){
   function latestMonth(j){ var m=j.sets.map(function(x){ return x.month }).sort().pop(); return monthName(m||matMonth()).toLowerCase() }
   function dosLink(){
     var j=matLast(), a=$('dosLink');
-    a.href='#/brief/'+latestMonth(j);
+    a.href='#/brief/'+latestMonth(j); matMark();
   }
   window.dosSync=dosLink;
   function dosEmpty(html){ return '<div class="sv-empty"><p class="empty">'+html+'</p></div>' }
@@ -3135,7 +3160,7 @@ function showHome(on){
       if(run!==dosRun||!/^#\/brief\//.test(location.hash)) return; matKeep(j); dosShow(j);
     },function(e){
       if(run!==dosRun) return;
-      if(e&&e.message==='members only') $('dosBox').innerHTML=dosEmpty('Brief is part of membership.');
+      if(e&&e.message==='members only'){ matRefused(); $('dosBox').innerHTML=dosEmpty('Brief is part of membership.') }
       else if(!saved) $('dosBox').innerHTML=dosEmpty('We couldn\u2019t load your dossier.<br>Please try again in a moment.');
     });
   };
@@ -3192,7 +3217,7 @@ function showHome(on){
     if(window.bureauUser){ try{ sessionStorage.removeItem('bureau.toMatches') }catch(e){} matLoad(); return }
     if(!window.bureauAuthKnown){ if(!$('matForm')) matShow(matLast()); return }
     try{ sessionStorage.setItem('bureau.toMatches','1') }catch(e){}
-    matRun++; matPaint(MAT_ABOUT+'<p class="mat-small"><a href="#/" style="color:inherit">Log in</a> to see your brief.</p>');
+    matRun++; matShow(matBlank());
   }
   window.showMatches=matOpen;
   /* Brief needs no directory data: draw it now instead of waiting for that download */
@@ -3462,7 +3487,7 @@ loadData(route);
       function showNote(t) {
         noteTarget = t;
         note.textContent = t.getAttribute('data-cursor-note');
-        note.classList.toggle('is-wine', !!t.closest('.nt, .pj, .sv-locked'));
+        note.classList.toggle('is-wine', !!t.closest('.nt, .pj, .sv-locked, [data-locked]'));
         note.classList.add('is-visible');
         noteW = note.offsetWidth; noteH = note.offsetHeight;
         queue();
