@@ -960,19 +960,23 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   #savedBox .sv-filter:hover,#savedBox .sv-filter:active,#libAcc:hover,#libAcc:active,#libAcc :hover,#libAcc :active,.sv-filter:hover svg{opacity:1}}
 @keyframes brief-turn{to{transform:rotate(360deg)}}
 /* ═══ Dossier (phone) and the phone screen after a brief is sent ═══ */
-.dos-link{display:none;color:var(--text);padding:8px 0 8px 12px;-webkit-tap-highlight-color:transparent}
+.dos-link{display:none;position:relative;z-index:31;color:var(--text);padding:8px 0 8px 12px;-webkit-tap-highlight-color:transparent}
 .dos-link svg{display:block}
 .dos-link:hover{opacity:1}
+.dos-link:not([hidden]){display:block;margin-left:auto}
 #dosBox{flex:1;display:flex;flex-direction:column;--lb-fg:var(--text)}
 #matBox .mat-msg{width:36ch;max-width:100%;text-align:left}
-@media(min-width:1001px){#matBox .mat-done .brief-star,#matBox #matForm .brief-star.has-picks{display:none}}
+/* PC: after sending, the message sits bottom right, level with the foot of the asterisk */
+@media(min-width:1001px){
+  body.is-brief:has(.mat-done) footer.foot{display:none}
+  #matBox .mat-done .mat-msg{position:fixed;right:var(--gutter);bottom:calc(21px + .54vh);margin:0;line-height:1.55;text-align:right}
+}
 @media(max-width:1000px){
-  .dos-link:not([hidden]){display:block}
-  #matBox .mat-sets{display:none}   /* the picks live in the dossier on phone */
   #matPage>#matBox:has(.mat-done),#matBox .mat-done{flex:1;display:flex;flex-direction:column}
   #matBox .mat-done p.mat-about.ac-h{margin-bottom:32px}
-  #matBox .mat-msg{width:66.7vw;line-height:1.55;margin-bottom:40px}
-  #matBox .mat-done .brief-star{position:static;flex:none;margin-top:auto}   /* bottom left, above the footer line */
+  #matBox .mat-end{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:auto;padding-top:24px}   /* asterisk bottom left, message bottom right */
+  #matBox .mat-msg{width:66.7vw;line-height:1.55;margin:0;text-align:right;text-wrap:pretty;position:relative;top:4px}   /* last line level with the foot of the asterisk */
+  #matBox .mat-done .brief-star{position:static;flex:none}
   body.is-brief #matPage:has(.mat-done){padding-bottom:28px}
 }
 @media(prefers-reduced-motion:reduce){.sh{transition:none!important}.brief-star{animation:none!important}}
@@ -1099,7 +1103,7 @@ gaView(); window.addEventListener('hashchange',gaView);
   <section class="view" id="v-matches" aria-label="Brief"><div class="wide" id="matPage"><div><a class="back" href="#/directory">← Back</a><h1 class="r-title sv-title"><span>Brief</span></h1></div><div id="matBox"></div></div></section>
 
   <!-- DOSSIER: the picks, route #/brief/<month> -->
-  <section class="view" id="v-dossier" aria-label="Dossier"><div class="wide" id="dosPage"><div><a class="back" href="#/brief">← Back</a><h1 class="r-title sv-title"><span>Dossier</span></h1></div><div id="dosBox"></div></div></section>
+  <section class="view" id="v-dossier" aria-label="Monthly picks"><div class="wide" id="dosPage"><div><a class="back" href="#/brief">← Back</a><h1 class="r-title sv-title"><span>Monthly picks</span></h1></div><div id="dosBox"></div></div></section>
 </main>
 
 <!-- ═══ Homepage lightbox (route #/): the +bureau front door. Opens over whichever page the visitor was on; × returns there ═══ -->
@@ -3099,7 +3103,12 @@ function showHome(on){
   /* the dossier: #/brief/<month>, named for the newest set of picks (this month while there are none) */
   var dosRun=0;
   function latestMonth(j){ var m=j.sets.map(function(x){ return x.month }).sort().pop(); return monthName(m||matMonth()).toLowerCase() }
-  function dosLink(){ $('dosLink').href='#/brief/'+latestMonth(matLast()) }
+  function dosLink(){
+    var j=matLast(), a=$('dosLink');
+    a.href='#/brief/'+latestMonth(j);
+    a.hidden=!(document.body.classList.contains('is-brief')&&window.bureauUser&&(j.request||j.sets.length));
+  }
+  window.dosSync=dosLink;
   function dosEmpty(html){ return '<div class="sv-empty"><p class="empty">'+html+'</p></div>' }
   function dosShow(j){
     $('dosBox').innerHTML=j.sets.length?'<div>'+matSetsHtml(j.sets)+'</div>':dosEmpty('Your dossier is empty.<br>Check back soon.');
@@ -3137,13 +3146,12 @@ function showHome(on){
         +matSheetHtml(5,'Anything else we should know?',matField('matNotes','Anything else we should know?',1500,'budget, location, what you\u2019ve tried'))
         +'</div><div class="mat-foot"><p class="mat-small">Only the +bureau team can see your responses.<br>Read more in our <a href="https://www.sabi.london/legal" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">privacy policy</a>.</p>'
         +'<div class="ac-row"><button type="submit" class="mat-go" id="matSend">submit <span class="mat-arr">\u2192</span></button><span class="ac-note" id="matNote" role="status"></span></div></div>'
-        +matStar(j.sets.length?'has-picks':'')+'</form>';
+        +matStar('')+'</form>';
     } else {
-      var msg=j.request.sent?'The form opens again on 1 '+next+'.'
-        :'Your '+monthName(j.month)+' brief is in. Your five picks will be here by '+esc(j.request.due)+'. We\u2019ll email you when they land. The form opens again on 1 '+next+'.';
-      h+='<div class="mat-done">'+MAT_ABOUT+'<p class="ac-h mat-msg">'+msg+'</p>'+matStar('')+'</div>';
+      var msg=j.request.sent?'The form opens again on 1\u00a0'+next+'.'
+        :'Your '+monthName(j.month)+' brief has been submitted. Your five picks will be here by '+esc(j.request.due)+'. We\u2019ll email you when they land. The form opens again on 1\u00a0'+next+'.';
+      h+='<div class="mat-done">'+MAT_ABOUT+'<div class="mat-end">'+matStar('')+'<p class="ac-h mat-msg">'+msg+'</p></div></div>';
     }
-    if(j.sets.length) h+='<div class="mat-sets" style="margin-top:'+(j.request&&j.request.sent?0:40)+'px">'+matSetsHtml(j.sets)+'</div>';
     matPaint(h); matPicker(); matRestore(); matStill(); matGrow();
   }
   function formStep(){ return !!(history.state&&history.state.matForm) }
@@ -3303,9 +3311,8 @@ function route(){
   else renderSearch();
   if(view!=='search') $('goBtn').hidden=true;
   $('bmLink').hidden=!(view==='results'||view==='profile'||view==='saved'); updateBm();
-  $('dosLink').hidden=!(view==='matches'||view==='dossier');
   document.body.classList.toggle('is-search',view==='search');
-  document.body.classList.toggle('is-saved',view==='saved'||view==='matches'||view==='dossier'); document.body.classList.toggle('is-brief',view==='matches'||view==='dossier');
+  document.body.classList.toggle('is-saved',view==='saved'||view==='matches'||view==='dossier'); document.body.classList.toggle('is-brief',view==='matches'||view==='dossier'); if(window.dosSync) window.dosSync();
   $('v-'+view).classList.add('on');
   if(view==='search'){ var fl=document.querySelector('.fields'); if(fl) fl.scrollTop=0 }   /* the search page always opens with the categories in view */
   window.scrollTo(0,0);
