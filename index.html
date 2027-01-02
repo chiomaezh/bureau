@@ -1682,7 +1682,7 @@ function filtersHtml(c){
   return a.map(function(v,i){return '<span class="ct">'+esc(v)+(i<a.length-1?',':'')+'</span>'}).join(' ');
 }
 function rowHtml(c,saved){
-  return '<a class="row" href="#/c/'+c.id+'"'+(saved===true?' target="_blank" rel="noopener"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?libActs(c.id)+(libProj&&isMember()?'<span class="rm" role="button" tabindex="0" aria-label="Remove from project" data-cursor-note="remove from project" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.5L13.5 14.5M13.5 3.5L2.5 14.5"/></svg></span>':'<span class="del" role="button" tabindex="0" aria-label="Delete from saved" data-cursor-note="delete" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span>'):'')+'</a>';
+  return '<a class="row" href="#/c/'+c.id+(saved===true?'/library':'')+'"'+(saved===true?' target="_blank" rel="noopener"':'')+'><span class="nm">'+esc(c.name)+'</span><span class="ds">'+c.dh+'</span><span class="m">'+filtersHtml(c)+'</span><span class="m">'+(hqRaw(c)?'<span class="hql">HQ</span><span class="hqv">'+esc(hqRaw(c))+'</span>':'')+'</span><span class="bk" aria-hidden="true">'+'→'+'</span>'+(saved===true?libActs(c.id)+(libProj&&isMember()?'<span class="rm" role="button" tabindex="0" aria-label="Remove from project" data-cursor-note="remove from project" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" aria-hidden="true"><path d="M2.5 3.5L13.5 14.5M13.5 3.5L2.5 14.5"/></svg></span>':'<span class="del" role="button" tabindex="0" aria-label="Delete from saved" data-cursor-note="delete" data-id="'+c.id+'"><svg viewBox="0 0 16 18" width="16" height="18" fill="none" stroke="currentColor" stroke-width="1.196" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 4.2H14.5M5.6 4.2V2.4Q5.6 1.6 6.4 1.6H9.6Q10.4 1.6 10.4 2.4V4.2M3 4.2L3.8 15.4Q3.9 16.4 4.9 16.4H11.1Q12.1 16.4 12.2 15.4L13 4.2M6.4 7.4V13M9.6 7.4V13"/></svg></span>'):'')+'</a>';
 }
 function renderResults(){
   if(resultsObserver){resultsObserver.disconnect();resultsObserver=null}
@@ -1848,7 +1848,7 @@ function renderProfile(id){
   if(!c||!c.full){
     $('profBox').innerHTML='';
     var w=api('lead',{id:id}).then(function(j){ var l=put(j.lead); l.site=j.lead.site||''; l.sim=j.similar; l.full=true });
-    showLoader(function(){ if(location.hash!=='#/c/'+id) return; if(DB[id]&&DB[id].full) renderProfile(id); else location.hash=DIR },w,true);
+    showLoader(function(){ if(location.hash.replace(/\/library$/,'')!=='#/c/'+id) return; if(DB[id]&&DB[id].full) renderProfile(id); else location.hash=DIR },w,true);
     return;
   }
   var sim=c.sim;
@@ -1856,7 +1856,8 @@ function renderProfile(id){
   var simHtml=sim.map(function(x,i){
     return '<a class="sim-i" href="#/c/'+x.id+'"'+(hasSearch?' target="_blank" rel="noopener"':'')+'><span><b>'+esc(x.name)+'</b><p>'+esc(x.why)+'</p></span></a>';
   }).join('');
-  var back='<a class="back" href="'+(hasSearch?'#/results':DIR)+'">← Back to search'+(hasSearch?' results':'')+'</a>';
+  var fromLib=/\/library$/.test(location.hash);
+  var back=fromLib?'<a class="back" href="#/library">← Back</a>':'<a class="back" href="'+(hasSearch?'#/results':DIR)+'">← Back to search'+(hasSearch?' results':'')+'</a>';
   var pick=function(all,sel){return all.filter(function(x){return sel[x]})};
   var dash=function(a){return a.length?esc(a.join(', ')):'—'};
   var selC=pick(c.cats,selCats), selT=pick(c.tags,selTags);
@@ -3303,7 +3304,7 @@ function route(){
   document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')});
   var view='search';
   if(h==='#/results'){ if(keys(selCats).length<CONFIG.MIN_CATEGORIES){location.hash=DIR;return} view='results'; renderResults(); }
-  else if(m=h.match(/^#\/c\/(\d+)$/)){ view='profile'; renderProfile(+m[1]); }
+  else if(m=h.match(/^#\/c\/(\d+)(?:\/library)?$/)){ view='profile'; renderProfile(+m[1]); }
   else if(h==='#/saved'){ location.replace('#/library'); return }
   else if(h==='#/library'){ view='saved'; renderSaved(); }
   else if(/^#\/brief\/(january|february|march|april|may|june|july|august|september|october|november|december)$/.test(h)){ view='dossier'; if(window.showDossier) try{ window.showDossier() }catch(e){ console.error(e) } }
