@@ -829,6 +829,7 @@ body.is-brief .head{border-bottom:0}
 #acct .lb-body{opacity:1}
 #acct .lb-stage{display:block;place-items:unset;overflow-y:auto;padding:26px 0 28px;scrollbar-width:none}
 #acct .lb-stage::-webkit-scrollbar{display:none}
+@media(min-width:1001px){#acct .ac-panel[data-panel="news"]{position:fixed;top:50%;transform:translate(-50%,-50%)}}   /* PC: the newsletter sits in the middle of the screen, both ways */
 .ac-panel{display:none;width:100%;max-width:352px;font-family:var(--font-body)}
 .ac-panel.on{display:block}
 @media(min-width:1001px){   /* PC: the two subscription cards sit side by side, membership on the right */
@@ -906,7 +907,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   .sh-intro{display:flex;align-items:flex-end;justify-content:flex-end;height:100%}
   .sh-intro p{width:36ch;max-width:100%;margin:0;text-align:justify;-webkit-hyphens:auto;hyphens:auto;font-family:var(--font-body);font-style:italic;font-weight:300;font-size:15px;line-height:1.5}
   .mat-foot{position:absolute;left:0;right:0;bottom:0;height:var(--foot);box-sizing:border-box;border-top:1px solid rgba(33,29,29,.35);display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:20px 32px 0}
-  #matBox .mat-foot .mat-small{margin:0;font-size:13px;opacity:.82}
+  #matBox .mat-foot .mat-small{margin:0;font-size:14px;opacity:.82}
   #matBox .mat-foot .ac-row{margin:4px 0 0}
   .brief-star{display:block;position:fixed;left:var(--gutter);bottom:28px;width:10.83vh;aspect-ratio:1;fill:var(--text);animation:brief-turn 10s linear infinite}
 }
@@ -940,7 +941,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
   .sh-intro{display:flex;justify-content:flex-end}
   .sh-intro p{margin:0;text-align:right;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.5}
   .mat-foot{border-top:.5px solid rgba(33,29,29,.35);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px var(--gutter) 40px}
-  #matBox .mat-foot .mat-small{margin:0;font-size:13px;opacity:.82}
+  #matBox .mat-foot .mat-small{margin:0;font-size:14px;opacity:.82}
   #matBox #matSend{white-space:nowrap;flex:none}
   #matBox .mat-foot{align-items:flex-end}
   body.is-brief #matPage{padding-bottom:0}   /* the last row runs down to the footer line */
@@ -965,7 +966,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 .dos-link:hover{opacity:1}
 .dos-link:not([hidden]){display:block;margin-left:auto}
 #dosBox{flex:1;display:flex;flex-direction:column;--lb-fg:var(--text)}
-#matBox .mat-msg{width:36ch;max-width:100%;text-align:left;font-size:13px;opacity:.82}   /* as the privacy note under the form */
+#matBox .mat-msg{width:36ch;max-width:100%;text-align:left;font-size:14px;opacity:.82}   /* as the privacy note under the form */
 /* PC: after sending, the message sits bottom right, level with the foot of the asterisk */
 @media(min-width:1001px){
   body.is-brief:has(.mat-done) footer.foot{display:none}
@@ -1014,7 +1015,7 @@ input.ac-sel::-webkit-calendar-picker-indicator{opacity:0;position:absolute;righ
 .sub-list{list-style:none;margin:0 0 22px;padding:0}
 .sub-list li{position:relative;padding-left:20px;margin:0 0 10px;font-family:var(--font-body);font-weight:300;font-size:15px;line-height:1.45;color:var(--lb-fg)}
 .sub-list li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:1.5px;background:#2E000D}
-.sub-btn{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(33,29,29,.4);border-radius:12px;background:rgba(33,29,29,.04);font-family:var(--font-mono);font-size:13px;letter-spacing:1.2px;text-transform:lowercase;color:var(--lb-fg);opacity:.7;cursor:default}
+.sub-btn{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(33,29,29,.4);border-radius:12px;background:rgba(33,29,29,.04);font-family:var(--font-mono);font-size:14px;letter-spacing:1.2px;text-transform:lowercase;color:var(--lb-fg);opacity:.7;cursor:default}
 .sub-card+.sub-card{margin-top:32px}   /* phone: space under the basic access card (doubled) */
 .sub-dark{background:color-mix(in srgb,var(--dark) 90%,transparent);border-color:rgba(250,251,227,.3);color:#FAFBE3}   /* the membership card: dark wine, paper-white text */
 .sub-dark .sub-eye{color:rgba(250,251,227,.62)}
